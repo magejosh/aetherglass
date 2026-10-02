@@ -1,0 +1,303 @@
+{
+  "baseline_commit": "23b14eae7e7a3c9468103cda0c4f2dabe4235bb5",
+  "engine": "4.8.dev6.mono.official.8898c2b3d",
+  "renderer": "Compatibility / Intel Iris Plus / OpenGL 3.3 Build 31.0.101.2145",
+  "encoding": "Original PNG crops, WebP lossy quality 0.94, native resolution; no retouching or upscaling",
+  "captures": [
+    {
+      "crop": [
+        20,
+        720,
+        171,
+        147
+      ],
+      "edited_scene": "res://demo/panel_demo.tscn",
+      "focus": "files",
+      "id": "install_files",
+      "kind": "real Godot editor",
+      "raw_size": [
+        1600,
+        1000
+      ],
+      "asset": "screenshots/install_files.webp",
+      "raw_png_sha256": "58f43e5f5900f1c1171c296af2cff7f9999627db7bdbcf5ea1ae839e0d42ea8a",
+      "webp_sha256": "d8c5a54f20ce10bf680b48329435d83a5284eea78c0d2a9dcbb5d7abe932cc73",
+      "bytes": 4664
+    },
+    {
+      "crop": [
+        0,
+        45,
+        200,
+        230
+      ],
+      "edited_scene": "res://demo/panel_demo.tscn",
+      "focus": "scene",
+      "id": "panel_scene",
+      "kind": "real Godot editor",
+      "raw_size": [
+        1600,
+        1000
+      ],
+      "asset": "screenshots/panel_scene.webp",
+      "raw_png_sha256": "51b66d34b039e66326f54479be8c7876d6f02f8b30627010c0057a02606a878f",
+      "webp_sha256": "29e5b07db446ae594e568f973b67da65634b4459ac4b4c2457d3832db7933087",
+      "bytes": 7944
+    },
+    {
+      "crop": [
+        1158,
+        138,
+        442,
+        83
+      ],
+      "edited_scene": "res://demo/panel_demo.tscn",
+      "focus": "inspector",
+      "id": "panel_inspector",
+      "kind": "real Godot editor",
+      "raw_size": [
+        1600,
+        1000
+      ],
+      "asset": "screenshots/panel_inspector.webp",
+      "raw_png_sha256": "51b66d34b039e66326f54479be8c7876d6f02f8b30627010c0057a02606a878f",
+      "webp_sha256": "c9b0d0255e6294345166619274b55ae2821d25906677e80f9b94df9567e4dc9c",
+      "bytes": 3554
+    },
+    {
+      "crop": [
+        1158,
+        138,
+        442,
+        310
+      ],
+      "edited_scene": "res://demo/panel_demo.tscn",
+      "focus": "inspector",
+      "id": "style_inspector",
+      "kind": "real Godot editor",
+      "raw_size": [
+        1600,
+        1000
+      ],
+      "asset": "screenshots/style_inspector.webp",
+      "raw_png_sha256": "8719027bfdcbf5d01c4f8c4a0e01d6b84db11d457aab94fc319dd0afe5cc539a",
+      "webp_sha256": "4b1cb086b75facd8f2b1fa5fed0c5f0c6167deb0644294b9878a9474ca31c362",
+      "bytes": 9780
+    },
+    {
+      "crop": [
+        1158,
+        138,
+        442,
+        238
+      ],
+      "edited_scene": "res://demo/capacity_demo.tscn",
+      "focus": "inspector",
+      "id": "capacity_inspector",
+      "kind": "real Godot editor",
+      "raw_size": [
+        1600,
+        1000
+      ],
+      "asset": "screenshots/capacity_inspector.webp",
+      "raw_png_sha256": "301d39848d02c79cb39e10d7f48e46a93d4f0015bd3b248a2432eb252d41244b",
+      "webp_sha256": "c981c0516cea5c4ddd600b35511d383b1de16e75b51af6e0ce76e02eaad476dd",
+      "bytes": 9630
+    },
+    {
+      "crop": [
+        1158,
+        138,
+        442,
+        326
+      ],
+      "edited_scene": "res://demo/capacity_demo.tscn",
+      "focus": "inspector",
+      "id": "icons_inspector",
+      "kind": "real Godot editor",
+      "raw_size": [
+        1600,
+        1000
+      ],
+      "asset": "screenshots/icons_inspector.webp",
+      "raw_png_sha256": "1e8b413b6c25b51c6c3c278ad47bac22ea226ed10de627db253e0025fd57139d",
+      "webp_sha256": "8a7ec60818a579331eb697baf77eb6b8d289fe029f0d1bacdf4d886e667bb491",
+      "bytes": 9346
+    },
+    {
+      "crop": [
+        756,
+        670,
+        400,
+        250
+      ],
+      "edited_scene": "res://demo/capacity_demo.tscn",
+      "focus": "full",
+      "id": "theme_editor",
+      "kind": "real Godot editor",
+      "raw_size": [
+        1600,
+        1000
+      ],
+      "asset": "screenshots/theme_editor.webp",
+      "raw_png_sha256": "0a2ae1ff8d336255282484b68ddbce5d07d94f032f410bea81eb9f24c4645a34",
+      "webp_sha256": "85eca7a2d83abe05119ce6c13d3478ad7e90f3ed1715a6fa6ae92267aa948842",
+      "bytes": 10356
+    },
+    {
+      "crop": [
+        1158,
+        138,
+        442,
+        310
+      ],
+      "edited_scene": "res://demo/capacity_demo.tscn",
+      "focus": "inspector",
+      "id": "custom_style_inspector",
+      "kind": "real Godot editor",
+      "raw_size": [
+        1600,
+        1000
+      ],
+      "asset": "screenshots/custom_style_inspector.webp",
+      "raw_png_sha256": "421a3d086aa031ad06ad943a3cb086d7976bf58761b01900ee19817386723966",
+      "webp_sha256": "a0301ebd42178a09e585ca16c4542093d4888a7a13cdc7b58f2cbd70cc696890",
+      "bytes": 9958
+    },
+    {
+      "crop": [
+        1158,
+        138,
+        442,
+        326
+      ],
+      "edited_scene": "res://demo/capacity_demo.tscn",
+      "focus": "inspector",
+      "id": "custom_icons_inspector",
+      "kind": "real Godot editor",
+      "raw_size": [
+        1600,
+        1000
+      ],
+      "asset": "screenshots/custom_icons_inspector.webp",
+      "raw_png_sha256": "8bb07013edd07d8f3cbb25b15b808194f556f03337b864fdfca2a8de8a066026",
+      "webp_sha256": "dd33bca39fa2171159203095b0996349c83757963a361a7080a7da0e9c90467f",
+      "bytes": 9344
+    },
+    {
+      "crop": [
+        756,
+        670,
+        400,
+        250
+      ],
+      "edited_scene": "res://demo/capacity_demo.tscn",
+      "focus": "full",
+      "id": "custom_theme_editor",
+      "kind": "real Godot editor",
+      "raw_size": [
+        1600,
+        1000
+      ],
+      "asset": "screenshots/custom_theme_editor.webp",
+      "raw_png_sha256": "81c77568f2e50011aa86a90b9eac38f106e338032f428f6c0ed0e8e49d2d9d9f",
+      "webp_sha256": "0aad3dff0aea3984c7621737b1ae2723b287d538c2b6ced2ce7cf02862268347",
+      "bytes": 10322
+    },
+    {
+      "crop": [
+        0,
+        0,
+        1200,
+        470
+      ],
+      "fixture": "Documentation composition of unchanged public components",
+      "id": "showcase",
+      "kind": "actual runtime render",
+      "raw_size": [
+        1200,
+        760
+      ],
+      "asset": "screenshots/showcase.webp",
+      "raw_png_sha256": "f57539896491838f0a51dbabfaa74b8f5bbf8f725136475ae14c0390dbb93de3",
+      "webp_sha256": "4592ce95dd8cf48ac383a848c9f591a36c1d65fe2942aec27b08c1c779d9e44a",
+      "bytes": 53960
+    },
+    {
+      "crop": [
+        0,
+        0,
+        1200,
+        760
+      ],
+      "fixture": "Six public capacity states, including empty as normal and invalid maximum as unavailable",
+      "id": "capacity_states",
+      "kind": "actual runtime render",
+      "raw_size": [
+        1200,
+        760
+      ],
+      "asset": "screenshots/capacity_states.webp",
+      "raw_png_sha256": "a72fe5a3a442d2e110703960bd29caf26ab05e3efa753ed0466bfb7938a5579d",
+      "webp_sha256": "c83d35f6e2e426f259210e9d46690e9ace69dc479b964536003caaa49bdbb650",
+      "bytes": 92214
+    },
+    {
+      "crop": [
+        0,
+        0,
+        1200,
+        470
+      ],
+      "fixture": "Same near-full value; saved custom style/Theme and included over_capacity.svg used as replacement texture",
+      "id": "resource_swap",
+      "kind": "actual runtime render",
+      "raw_size": [
+        1200,
+        760
+      ],
+      "asset": "screenshots/resource_swap.webp",
+      "raw_png_sha256": "e02eb0ee5cd5c73aae97089cfdcdd1cb04f9c7988ae25b98441cd02bb7403932",
+      "webp_sha256": "07a32bf7c8086e8cc65db53119b2b3136568e57f4a43ba56155b04ecdd0a5fc3",
+      "bytes": 57502
+    },
+    {
+      "crop": [
+        0,
+        0,
+        1200,
+        470
+      ],
+      "fixture": "Unmodified demo/demo.tscn at initial slider values",
+      "id": "examples_initial",
+      "kind": "actual runtime render",
+      "raw_size": [
+        1200,
+        760
+      ],
+      "asset": "screenshots/examples_initial.webp",
+      "raw_png_sha256": "9ef12e15041b09209bbb87880f8c6a5bea3eebdaa0f067de11051a44292f0bb4",
+      "webp_sha256": "1af6b074def7938adc8815bf069dffb628be6f35fb3bf09982701a6ac5013dc6",
+      "bytes": 83292
+    },
+    {
+      "crop": [
+        0,
+        0,
+        1200,
+        470
+      ],
+      "fixture": "Same unmodified demo after both existing slider value_changed signals update host data",
+      "id": "examples_updated",
+      "kind": "actual runtime render",
+      "raw_size": [
+        1200,
+        760
+      ],
+      "asset": "screenshots/examples_updated.webp",
+      "raw_png_sha256": "9114d787576104650f18ce9792f4871e77cc4ceb29565d5f632dc9d4bc816267",
+      "webp_sha256": "31c19fcabbc845ab9307c6420794ed50ffbf021af189215bed9b9b67d8717e21",
+      "bytes": 85072
+    }
+  ]
+}
