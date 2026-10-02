@@ -1,0 +1,36 @@
+@tool
+class_name AetherglassStyle
+extends Resource
+## Shared styles intentionally update all panels. Duplicate before local edits.
+@export_range(0.0, 1.0) var opacity: float = 0.94:
+	set(value):
+		opacity = clampf(value, 0.0, 1.0)
+		emit_changed()
+@export var tint: Color = Color(0.91, 0.93, 0.95):
+	set(value):
+		tint = value
+		emit_changed()
+@export_range(0.0, 64.0) var corner_radius: float = 12.0:
+	set(value):
+		corner_radius = maxf(value, 0.0)
+		emit_changed()
+@export_range(0.0, 16.0) var blur_spacing: float = 7.0:
+	set(value):
+		blur_spacing = clampf(value, 0.0, 16.0)
+		emit_changed()
+@export_range(0.0, 5.0) var blur_lod: float = 3.0:
+	set(value):
+		blur_lod = clampf(value, 0.0, 5.0)
+		emit_changed()
+@export var diffusion_enabled: bool = true:
+	set(value):
+		diffusion_enabled = value
+		emit_changed()
+@export var live_backdrop: bool = true:
+	set(value):
+		live_backdrop = value
+		emit_changed()
+@export_range(0.0, 1.0) var rim_strength: float = 1.0:
+	set(value):
+		rim_strength = clampf(value, 0.0, 1.0)
+		emit_changed()

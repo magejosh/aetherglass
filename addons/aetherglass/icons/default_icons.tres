@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AetherglassCapacityIcons" load_steps=6 format=3]
+[ext_resource type="Script" path="res://addons/aetherglass/capacity/capacity_icons.gd" id="1"]
+[ext_resource type="Texture2D" path="res://addons/aetherglass/icons/capacity.svg" id="2"]
+[ext_resource type="Texture2D" path="res://addons/aetherglass/icons/warning.svg" id="3"]
+[ext_resource type="Texture2D" path="res://addons/aetherglass/icons/full.svg" id="4"]
+[ext_resource type="Texture2D" path="res://addons/aetherglass/icons/over_capacity.svg" id="5"]
+[resource]
+script = ExtResource("1")
+normal = ExtResource("2")
+near_full = ExtResource("3")
+full = ExtResource("4")
+over_capacity = ExtResource("5")

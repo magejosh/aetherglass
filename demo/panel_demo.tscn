@@ -1,0 +1,30 @@
+[gd_scene load_steps=5 format=3]
+[ext_resource type="Script" path="res://addons/aetherglass/glass/glass_panel.gd" id="1"]
+[ext_resource type="Script" path="res://addons/aetherglass/glass/glass_backdrop.gd" id="2"]
+[ext_resource type="Resource" path="res://addons/aetherglass/themes/frost.tres" id="3"]
+[ext_resource type="Theme" path="res://addons/aetherglass/themes/default_theme.tres" id="4"]
+[node name="PanelExample" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("4")
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 960.0
+offset_bottom = 640.0
+mouse_filter = 2
+color = Color(0.16, 0.3, 0.4, 1)
+[node name="Backdrop" type="BackBufferCopy" parent="."]
+script = ExtResource("2")
+[node name="GlassPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 32.0
+offset_right = 500.0
+offset_bottom = 180.0
+script = ExtResource("1")
+glass_style = ExtResource("3")
+[node name="Content" type="Label" parent="GlassPanel"]
+layout_mode = 2
+text = "AetherglassPanel\nOrdinary container content stays sharp."

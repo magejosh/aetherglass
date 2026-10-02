@@ -1,0 +1,34 @@
+{
+  "name": "Aetherglass",
+  "stage": "private-first-milestone",
+  "engine_test_target": "4.8.dev6.mono.official.8898c2b3d",
+  "project_renderer": "gl_compatibility",
+  "editor_plugin_required": false,
+  "runtime_dependencies": [],
+  "components": [
+    {
+      "class": "AetherglassPanel",
+      "base": "PanelContainer",
+      "script": "glass/glass_panel.gd",
+      "demo": "res://demo/panel_demo.tscn",
+      "test": "res://tests/regression.gd",
+      "configuration": "AetherglassStyle"
+    },
+    {
+      "class": "AetherglassCapacity",
+      "base": "HBoxContainer",
+      "script": "capacity/capacity_indicator.gd",
+      "demo": "res://demo/capacity_demo.tscn",
+      "test": "res://tests/regression.gd",
+      "configuration": "AetherglassCapacityIcons",
+      "host_update": "set_capacity(amount: float, maximum: float)",
+      "signal": "status_changed(status: StringName, ratio: float)"
+    }
+  ],
+  "helpers": [
+    "AetherglassBackdrop",
+    "AetherglassStyle",
+    "AetherglassCapacityIcons"
+  ],
+  "license": "owner decision pending"
+}
