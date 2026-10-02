@@ -14,6 +14,7 @@ func check(condition: bool, message: String) -> void:
 func _initialize() -> void:
 	call_deferred("run")
 func run() -> void:
+	await reported_regressions()
 	var widget := CAPACITY.new()
 	root.add_child(widget)
 	for sample in [[0.0, "normal"], [89.9, "normal"], [90.0, "near_full"], [99.9, "near_full"], [100.0, "full"], [120.0, "over_capacity"]]:
@@ -91,3 +92,37 @@ func run() -> void:
 	instance.queue_free()
 	await process_frame
 	quit(0 if failures == 0 else 1)
+
+func reported_regressions() -> void:
+	var panel := PANEL.new()
+	panel.size = Vector2(400, 160)
+	root.add_child(panel)
+	var content := Label.new()
+	content.text = "Content with padding"
+	panel.add_child(content)
+	await process_frame
+	await process_frame
+	check(panel._surface.position == Vector2.ZERO, "QA1: glass origin covers panel, not content inset")
+	check(panel._surface.size == panel.size, "QA2: glass size covers full panel")
+	check(panel._glass_material.get_shader_parameter("quad_size") == panel._surface.size, "QA3: shader quad matches actual surface")
+	panel.size = Vector2(500, 220)
+	await process_frame
+	await process_frame
+	check(Rect2(panel._surface.position, panel._surface.size) == Rect2(Vector2.ZERO, panel.size), "QA4: resize retains full glass bounds")
+	var fallback_style: AetherglassStyle = STYLE
+	var original_opacity: float = fallback_style.opacity
+	fallback_style.opacity = 0.42
+	check(is_equal_approx(panel._glass_material.get_shader_parameter("opacity"), 0.42), "QA5: fallback style changes refresh display")
+	fallback_style.opacity = original_opacity
+	var capacity := CAPACITY.new()
+	capacity.set_capacity(95.0, 100.0)
+	root.add_child(capacity)
+	var fallback_icons: AetherglassCapacityIcons = ICONS
+	var original_texture: Texture2D = fallback_icons.near_full
+	var replacement := ImageTexture.create_from_image(Image.create(8, 8, false, Image.FORMAT_RGBA8))
+	fallback_icons.near_full = replacement
+	check(capacity._icon.texture == replacement, "QA6: fallback icon changes refresh display")
+	fallback_icons.near_full = original_texture
+	capacity.queue_free()
+	panel.queue_free()
+	await process_frame

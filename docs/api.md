@@ -10,7 +10,7 @@ One `COPY_MODE_VIEWPORT` capture before panels in the same CanvasLayer/draw orde
 |---|---|---|---|
 | glass_style | AetherglassStyle | null, saved frost fallback | Background shader settings |
 
-Add ordinary Control children as content. Internal ColorRect ignores input and container layout; each panel owns its material. Type variation `AetherglassPanel` supplies a transparent StyleBox with 18px content margins in the saved default Theme. Apply it at the UI root; ordinary Theme inheritance styles child controls.
+Add ordinary Control children as content. The glass ColorRect lives under a non-Control wrapper so PanelContainer lays out only content, leaving the glass at the full panel bounds. It ignores input; each panel owns its material. Type variation `AetherglassPanel` supplies a transparent StyleBox with 18px content margins in the saved default Theme. Apply it at the UI root; ordinary Theme inheritance styles child controls.
 
 ## AetherglassStyle : Resource
 
@@ -25,7 +25,7 @@ Add ordinary Control children as content. Internal ColorRect ignores input and c
 | live_backdrop | bool | true | Live screen shader vs flat tint/rim shader |
 | rim_strength | float | 1 | 0-1 rim lighting |
 
-Changes emit `Resource.changed` and refresh attached panels. Shared Resources intentionally update all users; call `duplicate(true)` for independent edits. Save custom styles as `.tres`. Flat mode does not read the screen. Frost and ember presets remain shared defaults; do not mutate them for per-panel variation.
+Changes emit `Resource.changed` and refresh attached panels, including panels using the null-property fallback. Switching to a custom style detaches the fallback subscription; switching back to null restores it. Shared Resources intentionally update all users; call `duplicate(true)` for independent edits. Save custom styles as `.tres`. Flat mode does not read the screen. Frost and ember presets remain shared defaults; do not mutate them for per-panel variation.
 
 ## AetherglassCapacity : HBoxContainer
 
@@ -54,7 +54,7 @@ Theme type `AetherglassCapacity` has colors `normal`, `near_full`, `full`, `over
 
 ## AetherglassCapacityIcons : Resource
 
-Typed exports `normal`, `near_full`, `full`, `over_capacity`, all Texture2D and null by default. `icons/default_icons.tres` assigns the library SVGs. Assign a custom saved Resource or `duplicate(true)` before editing a shared set. Null hides the associated icon without removing its layout slot; unavailable has no icon. `Resource.changed` refreshes ready widgets.
+Typed exports `normal`, `near_full`, `full`, `over_capacity`, all Texture2D and null by default. `icons/default_icons.tres` assigns the library SVGs. Assign a custom saved Resource or `duplicate(true)` before editing a shared set. Null hides the associated icon without removing its layout slot; unavailable has no icon. `Resource.changed` refreshes ready widgets, including those using the null-property fallback. Switching icon sets detaches the previous effective Resource subscription.
 
 ## Host ownership
 

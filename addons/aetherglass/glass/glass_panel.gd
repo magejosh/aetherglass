@@ -7,28 +7,39 @@ const DEFAULT_STYLE: Resource = preload("res://addons/aetherglass/themes/frost.t
 const DEFAULT_THEME: Theme = preload("res://addons/aetherglass/themes/default_theme.tres")
 @export var glass_style: AetherglassStyle:
 	set(value):
-		if glass_style != null and glass_style.changed.is_connected(_sync_surface):
-			glass_style.changed.disconnect(_sync_surface)
 		glass_style = value
-		if glass_style != null:
-			glass_style.changed.connect(_sync_surface)
+		_observe_style()
 		_sync_surface()
+var _observed_style: AetherglassStyle
 var _surface: ColorRect
 var _glass_material: ShaderMaterial
 func _init() -> void:
 	theme_type_variation = &"AetherglassPanel"
 func _ready() -> void:
+	_observe_style()
+	# A non-Control wrapper prevents PanelContainer from sorting/insetting the glass.
+	var surface_layer := Node2D.new()
+	surface_layer.name = "GlassLayer"
+	surface_layer.show_behind_parent = true
+	add_child(surface_layer, false, Node.INTERNAL_MODE_FRONT)
 	_surface = ColorRect.new()
 	_surface.name = "GlassSurface"
 	_surface.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_surface.show_behind_parent = true
-	add_child(_surface, false, Node.INTERNAL_MODE_FRONT)
+	surface_layer.add_child(_surface)
 	_surface.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	_glass_material = ShaderMaterial.new()
 	_surface.material = _glass_material
 	resized.connect(_sync_surface)
 	_sync_padding()
 	_sync_surface()
+func _observe_style() -> void:
+	var effective: AetherglassStyle = glass_style if glass_style != null else DEFAULT_STYLE
+	if _observed_style == effective:
+		return
+	if _observed_style != null and _observed_style.changed.is_connected(_sync_surface):
+		_observed_style.changed.disconnect(_sync_surface)
+	_observed_style = effective
+	_observed_style.changed.connect(_sync_surface)
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_THEME_CHANGED and is_node_ready():
 		_sync_padding()

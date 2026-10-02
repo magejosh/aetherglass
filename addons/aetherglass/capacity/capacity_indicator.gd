@@ -27,12 +27,10 @@ const DEFAULT_ICONS: Resource = preload("res://addons/aetherglass/icons/default_
 		_refresh()
 @export var icon_set: AetherglassCapacityIcons:
 	set(value):
-		if icon_set != null and icon_set.changed.is_connected(_refresh):
-			icon_set.changed.disconnect(_refresh)
 		icon_set = value
-		if icon_set != null:
-			icon_set.changed.connect(_refresh)
+		_observe_icons()
 		_refresh()
+var _observed_icons: AetherglassCapacityIcons
 var _icon: TextureRect
 var _amount: Label
 var _warning: Label
@@ -42,6 +40,7 @@ var _batch_update: bool = false
 func _init() -> void:
 	theme_type_variation = &"AetherglassCapacity"
 func _ready() -> void:
+	_observe_icons()
 	_icon = TextureRect.new()
 	_icon.name = "StatusIcon"
 	_icon.custom_minimum_size = Vector2(36, 36)
@@ -64,6 +63,14 @@ func _ready() -> void:
 	_warning.name = "Warning"
 	content.add_child(_warning)
 	_refresh()
+func _observe_icons() -> void:
+	var effective: AetherglassCapacityIcons = icon_set if icon_set != null else DEFAULT_ICONS
+	if _observed_icons == effective:
+		return
+	if _observed_icons != null and _observed_icons.changed.is_connected(_refresh):
+		_observed_icons.changed.disconnect(_refresh)
+	_observed_icons = effective
+	_observed_icons.changed.connect(_refresh)
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_THEME_CHANGED or what == NOTIFICATION_TRANSLATION_CHANGED:
 		_refresh()
