@@ -13,9 +13,9 @@ Regression acceptance cases: normal/near/full/over boundaries; zero/negative/non
 
 Local raw logs are in ignored `evidence/import.log`, `evidence/regression.log`, `evidence/demo.log`. An initial import attempt completed class registration/asset import but crashed during shutdown with `0xC0000005` in `Godot.NativeInterop.NativeFuncs.godotsharp_internal_object_get_associated_gchandle` / `GodotObject.Finalize`. The final import and runtime checks exited cleanly; the initial shutdown failure has not been attributed to a confirmed cause.
 
-Both Dwarf shader references matched SHA-256 `7638ad3d00735005f864ff9127f9548af30c04bc2b02bbeea05385c0f24529d1d` when read. References were not modified; only isolated Aetherglass files were written. Shader derivation is recorded in `source_provenance.json`.
+Both Dwarf shader references matched SHA-256 `7638ad3d00735005f864ff9127f9548af30c04bc2b02beea05385c0f24529d1d` when read. References were not modified; only isolated Aetherglass files were written. Shader derivation is recorded in `source_provenance.json`.
 
-Not yet verified: rendered Compatibility appearance, screen-copy ordering on a GPU, shader edge/overlap/scale behavior, device frame times and other Godot versions/renderers. No performance guarantee or universal compatibility claim is made. No game integration, release or distribution license is included.
+Not yet verified: rendered Compatibility appearance, screen-copy ordering on a GPU, shader edge/overlap/scale behavior, device frame times and other Godot versions/renderers. No performance guarantee or universal compatibility claim is made. No game integration or release was included in this initial milestone. The owner subsequently selected [MIT](../LICENSE) on 2026-10-02.
 
 ## Reviewed QA corrections
 

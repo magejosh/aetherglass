@@ -59,3 +59,41 @@ Typed exports `normal`, `near_full`, `full`, `over_capacity`, all Texture2D and 
 ## Host ownership
 
 Inventory, energy, counts, unit conversion and maximum calculation stay outside the add-on. Feed changed values explicitly. No game-manager, autoload, filesystem, persistence, network or AI dependency exists in the runtime classes. No editor plugin is needed.
+
+## AetherglassEffectPanel : AetherglassPanel
+
+Adds exported `effects: AetherglassEffectStyle`, default null. Null or both effect flags off uses the original live glass shader. The inherited `glass_style` and Theme behavior remain unchanged. Flat mode uses the original flat shader. Each panel tracks its own `elapsed` phase; switching resources preserves phase. `motion_enabled` freezes/resumes it, and visibility pauses updates. Hosts may call `apply_effects()` for an immediate refresh, although ordinary Resource changes already refresh the panel.
+
+## AetherglassEffectStyle : Resource
+
+| Export | Type | Default | Meaning |
+|---|---|---|---|
+| edge_light_enabled | bool | false | Independent opt-in to inward edge lighting |
+| frost_drift_enabled | bool | false | Independent opt-in to blur variation |
+| motion_enabled | bool | true | Freeze/resume material phase |
+| palette_mode | PaletteMode | SINGLE | SINGLE, CYCLE, SIMULTANEOUS |
+| palette | PackedColorArray | cyan, lilac, amber | Up to eight RGB colors; empty uses white |
+| intensities | PackedFloat32Array | 1, 0.8, 0.65 | Nonnegative per-color strength; missing uses 1 |
+| brightness | float | 0.28 | Nonnegative strength; 0–1 common Inspector range |
+| spread_px | float | 42 | At least 1 px; 1–180 common Inspector range |
+| cycle_speed | float | 0.12 | Nonnegative transitions/sec; 0–1 common Inspector range |
+| drift_amount | float | 0.035 | Nonnegative modulation; 0–1 demo track, 0.035 gentle default |
+| drift_speed | float | 0.16 | Nonnegative rate; 0–2 common Inspector range |
+
+Property setters emit `Resource.changed`. Reassign packed arrays after editing elements so notification occurs. New effect scalar/color inputs are finite and nonnegative; invalid scalar values use zero (spread remains at least 1). Visual upper ranges are recommendations and allow greater values. RGB values above 1 are allowed; output behavior depends on the viewport/renderer. Palette count remains capped at eight declared slots. Palette alpha is ignored. Cycle interpolation includes per-color intensity. Animation runs only for visible live panels with effective animated drift or a nonzero cycle using multiple colors. A host reduced-motion preference must explicitly set `motion_enabled`; no gameplay or global preference lookup occurs.
+
+## AetherglassSidebar : Control
+
+Exported `heading: String = "Controls"`, `collapsed: bool = false`, `collapsed_width: float = 52`, and `glass_style: AetherglassStyle = null`. Rail width is at least 44 px for the button/inset; the visible rail never exceeds the host-defined expanded Control width. `get_content_container() -> VBoxContainer` builds/returns retained content, including before tree entry. `toggle() -> void` reverses state. `collapsed_changed(collapsed: bool)` emits on a state transition after ready, not repeated assignments or initial construction.
+
+The internal box is the original AetherglassPanel. The header reserves toggle space; collapse hides the body/header and fixes the same right edge. No capture, host model, persistence, reflow policy or collapse animation is added. Use ordinary Control position/size/anchors for the expanded overlay. See [sidebar reuse](sidebar.md) and [component catalog](components.md).
+
+Sidebar `toggle_effects: AetherglassEffectStyle` defaults to null. Assign it to the separate mouse-ignoring glass layer behind the toggle Button; this uses the same existing effect-panel API and shared backdrop. It does not change the content panel effects.
+
+## Material-aware common widgets
+
+See the [functional widget guide](widgets.md) for complete properties, signal use, Inspector setup, scrollbar binding, shared/local precedence and host game conditions. The runtime classes are AetherglassMaterial (Resource), AetherglassMaterialPanel (AetherglassEffectPanel), AetherglassMaterialSidebar (AetherglassSidebar), AetherglassButton (Button), AetherglassCheckBox (CheckBox) and AetherglassScrollBar (VScrollBar). All five controls export `shared_material: AetherglassMaterial` and `local_material: AetherglassMaterial`; local replaces the full appearance. The material exports `glass_style`, `effects`, `tint_color`, `tint_strength`, with `resolve_style()` and `make_local()`. The scrollbar exports `scroll_target: ScrollContainer`, with `bind_scroll_container()` and `get_thumb_rect()`.
+
+Capacity Theme StyleBoxes: `gauge_background` and `gauge_fill`, under type `AetherglassCapacity`, style the internal native ProgressBar. Host Theme entries override the translucent library defaults. See [gauge styling](widgets.md#capacity-and-energy-gauge-theme).
+
+AetherglassSlider extends HSlider; exports `shared_material`, `local_material`; exposes `get_thumb_rect()` and native Range/Slider signals. Its Theme colors/constants are listed in [widgets](widgets.md#glass-material-sliders-and-checkboxes). MaterialPanel `tint_scale: Color` defaults to white and multiplies a copied effective style for themed child surfaces, without modifying the material Resource. AetherglassCheckBox adds `content_padding` and a themed checkmark color.

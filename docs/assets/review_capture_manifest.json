@@ -1,0 +1,62 @@
+{
+  "engine": "4.8.dev6.mono.official.8898c2b3d",
+  "renderer": "Compatibility",
+  "capture_size": [
+    1280,
+    800
+  ],
+  "native_checks": {
+    "captures": [
+      "sidebar_expanded",
+      "sidebar_collapsed",
+      "sidebar_live_controls",
+      "standalone_shaders"
+    ],
+    "checks": 27,
+    "default_changed_samples": 0,
+    "failures": 0,
+    "fps_sample": "FPS 27"
+  },
+  "safety": {
+    "mode": "sidebar_review",
+    "exit_code": 0,
+    "samples": 543,
+    "owned_foreground_samples": 0,
+    "foreground_before_pid": 13196,
+    "foreground_after_pid": 13196,
+    "capture_count": 4,
+    "diagnostics": [],
+    "driver": [
+      "OpenGL API 3.3.0 - Build 31.0.101.2145 - Compatibility - Using Device: Intel - Intel(R) Iris(R) Plus Graphics"
+    ]
+  },
+  "captures": [
+    {
+      "name": "sidebar_expanded",
+      "image": "screenshots/sidebar_expanded.webp",
+      "source_png_sha256": "8ee3582d2b216b0d2fbbf3ba6ef33d9b26f7c4d1ec843b7070ce85a1bdf71d54",
+      "webp_sha256": "42fa73dd7f7c23c3531bd2b4481142dee9cb7ecfcef2212564a964debb63b201"
+    },
+    {
+      "name": "sidebar_collapsed",
+      "image": "screenshots/sidebar_collapsed.webp",
+      "source_png_sha256": "6c29442f50902a7256bb6befb8c37fa03fe77800b82bb8e34a72b4af87018647",
+      "webp_sha256": "d0b1d9ef1c82a94a8fa370864f7ce9cc81bd15b93c25eec6afb40f81c84044d9"
+    },
+    {
+      "name": "sidebar_live_controls",
+      "image": "screenshots/sidebar_live_controls.webp",
+      "source_png_sha256": "8f50767dc539fc2809a7e2f8af59ad9148ebfa6607209d3d7b4cf56835fb65df",
+      "webp_sha256": "eaab1e085789a20cd3d4ce5e5a1c7ecc90a6b0d7c200a361c2e6e62123c6e2d0"
+    },
+    {
+      "name": "standalone_shaders",
+      "image": "screenshots/standalone_shaders.webp",
+      "source_png_sha256": "dee37ccaa4f824b566daeff0516837e814ae3b4e39a7257307a5ae637da4c118",
+      "webp_sha256": "b3c2d6724bb1da1aa4cd39e881b8f1a80094b8ffc2314dc540102523ad028176"
+    }
+  ],
+  "aliases": {
+    "screenshots/light_study.webp": "screenshots/sidebar_live_controls.webp"
+  }
+}

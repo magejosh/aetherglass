@@ -1,0 +1,180 @@
+{
+  "record_status": "current restyle pass: 76 checks, 8 captures",
+  "addon_source_identity": "0480b0d52d0a76f7e072313abf7f9f7d08370bf90a761365488821948db37c7c",
+  "addon_file_count": 53,
+  "identity_algorithm": "SHA256 of sorted compact JSON {addon-relative-path:SHA256}, excluding generated .import files",
+  "source_identity_recorded": "recorded after native test in the consumer handoff; reverified by the documentation-fix agent on 2026-10-05, not a Git commit",
+  "engine": "4.8.dev6.mono.official.8898c2b3d",
+  "renderer": "Compatibility",
+  "capture_script": {
+    "path": "native_capture/restyle_capture.gd",
+    "sha256": "fd8e247cd8c4d66cb6248e9f08fb7fdf2a1bd7a0801e8dc4102800f2514f02da"
+  },
+  "capture_log_sha256": "30802e03b2a138cb2ef08f24248f97e557a196b98ce8c4ffb581385d8c204e0b",
+  "conversion": {
+    "api": "Image.save_webp(path,true)",
+    "lossy": true,
+    "quality": 0.75,
+    "encoding": "lossy VP8",
+    "quality_basis": "pinned engine default argument",
+    "api_reference": "https://github.com/godotengine/godot/blob/8898c2b3d/core/io/image.cpp#L3784"
+  },
+  "provenance_basis": "paired PNG and WebP exports from the same Image in the unchanged restyle fixture;8 logged capture names;success checks and safety record;both file containers are1280x800",
+  "checks": {
+    "captures": [
+      "widgets_default",
+      "widgets_button_focus",
+      "widgets_scrolled",
+      "widgets_shared_material",
+      "widgets_local_warning",
+      "widgets_collapsed",
+      "restyle_slider_focus",
+      "restyle_slider_disabled"
+    ],
+    "checks": 76,
+    "failures": 0,
+    "scroll_range": [
+      0.0,
+      706.0,
+      228.0
+    ],
+    "thumb_ratio": 0.322946160240511
+  },
+  "safety": {
+    "mode": "restyle_review",
+    "exit_code": 0,
+    "samples": 1070,
+    "owned_foreground_samples": 0,
+    "foreground_before_pid": 13196,
+    "foreground_after_pid": 13196,
+    "capture_count": 8,
+    "diagnostics": [],
+    "driver": [
+      "OpenGL API 3.3.0 - Build 31.0.101.2145 - Compatibility - Using Device: Intel - Intel(R) Iris(R) Plus Graphics"
+    ]
+  },
+  "captures": [
+    {
+      "name": "widgets_default",
+      "png_sha256": "9a39ef44905e77f87f79f896c7db7f72fadec9de27e1ee12c93dd52c95a23255",
+      "webp_sha256": "325f3a9ce7bf5a5f307e082e66aff43b0e58708a477b024d492c1a701f97569d",
+      "chunks": [
+        "VP8 "
+      ],
+      "dimensions": [
+        1280,
+        800
+      ],
+      "encoding": "lossy VP8",
+      "image": "screenshots/restyle_widgets_default.webp",
+      "source_png": "native_capture/widgets_default.png"
+    },
+    {
+      "name": "widgets_button_focus",
+      "png_sha256": "eb9fac1cc9015571fd0ada5df62412252d5029783a0932a255a023acdcb167cc",
+      "webp_sha256": "804d33c97b6923d57825ee1ce83b71aa39d9beb67e3da27a16eed503c674e004",
+      "chunks": [
+        "VP8 "
+      ],
+      "dimensions": [
+        1280,
+        800
+      ],
+      "encoding": "lossy VP8",
+      "image": "screenshots/restyle_widgets_button_focus.webp",
+      "source_png": "native_capture/widgets_button_focus.png"
+    },
+    {
+      "name": "widgets_scrolled",
+      "png_sha256": "4535b1a89b0e3c98a27903d66d7eb524ab84334f1376577a6f4191ec4e84e8aa",
+      "webp_sha256": "700e8e9495a2bf2939ab3434661d4121bc233ec56fdf64c5736e2fb407880846",
+      "chunks": [
+        "VP8 "
+      ],
+      "dimensions": [
+        1280,
+        800
+      ],
+      "encoding": "lossy VP8",
+      "image": "screenshots/restyle_widgets_scrolled.webp",
+      "source_png": "native_capture/widgets_scrolled.png"
+    },
+    {
+      "name": "widgets_shared_material",
+      "png_sha256": "48352f4e62b55715b1aa0eb6cea704cce4eeee29a7bac6f4e5477b123c47f76b",
+      "webp_sha256": "b6b6f2ebea0ad6cde1833be6fa309070470607ea17ab7aef9d13f915e80cf5bb",
+      "chunks": [
+        "VP8 "
+      ],
+      "dimensions": [
+        1280,
+        800
+      ],
+      "encoding": "lossy VP8",
+      "image": "screenshots/restyle_widgets_shared_material.webp",
+      "source_png": "native_capture/widgets_shared_material.png"
+    },
+    {
+      "name": "widgets_local_warning",
+      "png_sha256": "243a669c851f1b1a3f076f9b2ab195139ba6f170cc5c054a5f966ec85961a38f",
+      "webp_sha256": "2203a119d8d6190a5370edb37facabf5bd7d01266806c820f73968f376e59a09",
+      "chunks": [
+        "VP8 "
+      ],
+      "dimensions": [
+        1280,
+        800
+      ],
+      "encoding": "lossy VP8",
+      "image": "screenshots/restyle_widgets_local_warning.webp",
+      "source_png": "native_capture/widgets_local_warning.png"
+    },
+    {
+      "name": "widgets_collapsed",
+      "png_sha256": "e66de766adedaac55c830c552da7b4f36645bec35b2a8d6482e18405722e65de",
+      "webp_sha256": "b1ca09f702af2f13dee723b1137d8da55ae352327009d1538099aa66cda9556b",
+      "chunks": [
+        "VP8 "
+      ],
+      "dimensions": [
+        1280,
+        800
+      ],
+      "encoding": "lossy VP8",
+      "image": "screenshots/restyle_widgets_collapsed.webp",
+      "source_png": "native_capture/widgets_collapsed.png"
+    },
+    {
+      "name": "restyle_slider_focus",
+      "png_sha256": "f449ca6ea9ffd3533991e3e9960ebed91aa6692a86733bb7951984767064de3d",
+      "webp_sha256": "d447fe6bfd31ffc2005d17dfeb496135143071d9373edb21d6126294219ffe72",
+      "chunks": [
+        "VP8 "
+      ],
+      "dimensions": [
+        1280,
+        800
+      ],
+      "encoding": "lossy VP8",
+      "image": "screenshots/restyle_slider_focus.webp",
+      "source_png": "native_capture/restyle_slider_focus.png"
+    },
+    {
+      "name": "restyle_slider_disabled",
+      "png_sha256": "6cd095255c6a6acdcba61083c32750ce79d9d52e7b1664c5ca027888cdcfbedc",
+      "webp_sha256": "e104e7a552e2f1116abef474e955762fdf68253287296ce183db56638e6de57d",
+      "chunks": [
+        "VP8 "
+      ],
+      "dimensions": [
+        1280,
+        800
+      ],
+      "encoding": "lossy VP8",
+      "image": "screenshots/restyle_slider_disabled.webp",
+      "source_png": "native_capture/restyle_slider_disabled.png"
+    }
+  ],
+  "native_evidence_root_relative_to_project": "../AetherglassProgressReview/native_capture",
+  "evidence_location_note": "Raw PNGs/scripts/logs are retained in the existing local review evidence folders; they are not copied into the runtime add-on."
+}

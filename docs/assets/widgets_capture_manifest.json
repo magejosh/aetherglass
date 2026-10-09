@@ -1,0 +1,125 @@
+{
+  "engine": "4.8.dev6.mono.official.8898c2b3d",
+  "renderer": "Compatibility",
+  "size": [
+    1280,
+    800
+  ],
+  "build": "isolated uncommitted widget-review candidate",
+  "checks": {
+    "captures": [
+      "widgets_default",
+      "widgets_button_focus",
+      "widgets_scrolled",
+      "widgets_shared_material",
+      "widgets_local_warning",
+      "widgets_collapsed"
+    ],
+    "checks": 56,
+    "failures": 0,
+    "scroll_range": [
+      0.0,
+      706.0,
+      216.0
+    ],
+    "thumb_ratio": 0.30594902395088
+  },
+  "safety": {
+    "mode": "widgets_review",
+    "exit_code": 0,
+    "samples": 645,
+    "owned_foreground_samples": 0,
+    "foreground_before_pid": 13196,
+    "foreground_after_pid": 13196,
+    "capture_count": 6,
+    "diagnostics": [],
+    "driver": [
+      "OpenGL API 3.3.0 - Build 31.0.101.2145 - Compatibility - Using Device: Intel - Intel(R) Iris(R) Plus Graphics"
+    ]
+  },
+  "captures": [
+    {
+      "name": "widgets_default",
+      "image": "screenshots/widgets56/widgets_default.webp",
+      "png_sha256": "a1ab134b6ca5043a204f438993281e2d5c2fae224eec983a970c85a97e6191a5",
+      "webp_sha256": "925ba0f88c56d5ac2ab34b715797a1417abf3164bff6fdc7c13ad4d44beaa56c",
+      "dimensions": [
+        1280,
+        800
+      ],
+      "encoding": "lossy VP8",
+      "capture_source": "preserved widget-review native_capture/widgets_default.png"
+    },
+    {
+      "name": "widgets_button_focus",
+      "image": "screenshots/widgets56/widgets_button_focus.webp",
+      "png_sha256": "c573d1af0976264360c1fd29a9606fa980a67392c6dbfef9a52a178017a5ddc9",
+      "webp_sha256": "63977b3cf6a8b16ea315a37f586c640f2539050855eac54d05bc169d85048a04",
+      "dimensions": [
+        1280,
+        800
+      ],
+      "encoding": "lossy VP8",
+      "capture_source": "preserved widget-review native_capture/widgets_button_focus.png"
+    },
+    {
+      "name": "widgets_scrolled",
+      "image": "screenshots/widgets56/widgets_scrolled.webp",
+      "png_sha256": "c662d3baa3124921f7a4d0564b7e76fb0a48072e4ce187f09575683fa5f55683",
+      "webp_sha256": "a1adccb66c5490822d35006257200614040c36fe86d0a18bac4c67b702af68df",
+      "dimensions": [
+        1280,
+        800
+      ],
+      "encoding": "lossy VP8",
+      "capture_source": "preserved widget-review native_capture/widgets_scrolled.png"
+    },
+    {
+      "name": "widgets_shared_material",
+      "image": "screenshots/widgets56/widgets_shared_material.webp",
+      "png_sha256": "7c4e0a6c9ef78b75b12d74414da0aaa832165bd2d422b29aa9c1ea4b382a5f23",
+      "webp_sha256": "224e37a9fd376eff1d6d068bcfd96bdfffb5cb22060d8805c23f9547db385ab9",
+      "dimensions": [
+        1280,
+        800
+      ],
+      "encoding": "lossy VP8",
+      "capture_source": "preserved widget-review native_capture/widgets_shared_material.png"
+    },
+    {
+      "name": "widgets_local_warning",
+      "image": "screenshots/widgets56/widgets_local_warning.webp",
+      "png_sha256": "98d2fe90ec753b0891437a0c8df8f44c649756a284beb8c38ca53822f6606834",
+      "webp_sha256": "4948bc5d995d29fa312b636c6944178dc9ec4fc491e223106ee177b5452fa808",
+      "dimensions": [
+        1280,
+        800
+      ],
+      "encoding": "lossy VP8",
+      "capture_source": "preserved widget-review native_capture/widgets_local_warning.png"
+    },
+    {
+      "name": "widgets_collapsed",
+      "image": "screenshots/widgets56/widgets_collapsed.webp",
+      "png_sha256": "ce809cc0132550ba5ccf92b44c6ec02bcb73eb9bb5ba6a49c3accab943c3bca6",
+      "webp_sha256": "b08b2c01c1483fc36f8ef1e7a450a285120f227ec26ac011e52203714cffdca4",
+      "dimensions": [
+        1280,
+        800
+      ],
+      "encoding": "lossy VP8",
+      "capture_source": "preserved widget-review native_capture/widgets_collapsed.png"
+    }
+  ],
+  "record_status": "historical widget pass:56checks; current restyle uses a separate manifest",
+  "addon_source_identity": "a7cf8feb9fdc4a573dce9d58b7ac782da28165c2d48d917c7e4eaf1b78d909bb",
+  "source_identity_recorded": "reverified from preserved earlier review, after capture; not a commit ID",
+  "conversion": {
+    "lossy": true,
+    "quality": 0.75,
+    "api": "Image.save_webp(path,true); default quality0.75",
+    "api_reference": "https://github.com/godotengine/godot/blob/8898c2b3d/core/io/image.cpp#L3784"
+  },
+  "native_evidence_root_relative_to_project": "../AetherglassWidgetReview/native_capture",
+  "evidence_location_note": "Raw PNGs/scripts/logs are retained in the existing local review evidence folders; they are not copied into the runtime add-on."
+}

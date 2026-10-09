@@ -1,5 +1,7 @@
 # Documentation verification and screenshot provenance
 
+Historical record for the initial illustrated-docs milestone. Later local effect/sidebar/shader work is recorded in [review verification](review_verification.md).
+
 The illustrated guides describe implementation baseline `23b14eae7e7a3c9468103cda0c4f2dabe4235bb5` on `main`. This documentation update changes README/docs/assets only; no runtime API, demo, default resources, or game checkout is changed.
 
 ## Actual captures

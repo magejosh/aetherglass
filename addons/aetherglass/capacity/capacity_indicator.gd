@@ -115,6 +115,7 @@ func _refresh() -> void:
 	_icon.self_modulate.a = 1.0 if _icon.texture != null else 0.0
 	_amount.text = "%s: %.1f / %.1f %s" % [tr(caption), current_amount, maximum_amount, tr(units)] if ratio >= 0.0 else tr(caption)
 	_gauge.value = clampf(ratio, 0.0, 1.0) * 100.0
+	_sync_gauge_style()
 	var messages: Dictionary = {&"normal": "", &"near_full": tr("Near capacity"), &"full": tr("At capacity"), &"over_capacity": tr("Over capacity"), &"unavailable": tr("Unavailable")}
 	_warning.text = messages[status]
 	var color: Color = get_theme_color(status, "AetherglassCapacity") if has_theme_color(status, "AetherglassCapacity") else DEFAULT_THEME.get_color(status, "AetherglassCapacity")
@@ -124,3 +125,17 @@ func _refresh() -> void:
 	if status != _last_status:
 		_last_status = status
 		status_changed.emit(status, ratio)
+
+## Theme StyleBoxes preserve the real native ProgressBar's geometry and value.
+func _sync_gauge_style() -> void:
+	for mapping in [["background","gauge_background"],["fill","gauge_fill"]]:
+		var source:StyleBox=DEFAULT_THEME.get_stylebox(mapping[1],"AetherglassCapacity")
+		var ancestor:Node=self
+		while ancestor!=null:
+			if ancestor is Control and ancestor.theme!=null and ancestor.theme.has_stylebox(mapping[1],"AetherglassCapacity"):
+				source=ancestor.theme.get_stylebox(mapping[1],"AetherglassCapacity")
+				break
+			ancestor=ancestor.get_parent()
+		if has_theme_stylebox_override(mapping[1]):source=get_theme_stylebox(mapping[1],"AetherglassCapacity")
+		if not _gauge.has_theme_stylebox_override(mapping[0]) or _gauge.get_theme_stylebox(mapping[0])!=source:
+			_gauge.add_theme_stylebox_override(mapping[0],source)

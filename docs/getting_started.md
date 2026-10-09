@@ -25,12 +25,11 @@ HUD (CanvasLayer)
 
 Attach these scripts with the Inspector's Script field:
 
-| Node | Script/resource |
-|---|---|
-| UI | Theme: `res://addons/aetherglass/themes/default_theme.tres` |
-| Backdrop | `res://addons/aetherglass/glass/glass_backdrop.gd` |
-| GlassPanel | `res://addons/aetherglass/glass/glass_panel.gd` |
-| Capacity | `res://addons/aetherglass/capacity/capacity_indicator.gd` |
+- **UI:** assign [default_theme.tres](../addons/aetherglass/themes/default_theme.tres).
+- **Backdrop:** attach [glass_backdrop.gd](../addons/aetherglass/glass/glass_backdrop.gd).
+- **GlassPanel:** attach [glass_panel.gd](../addons/aetherglass/glass/glass_panel.gd).
+- **Capacity:** attach [capacity_indicator.gd](../addons/aetherglass/capacity/capacity_indicator.gd).
+
 
 Set the panel's position to `(32, 32)` and size to `(468, 148)` for a first example. A PanelContainer lays out its Control children; use containers inside it for your actual content. The default Theme supplies 18 px content margins.
 
@@ -40,7 +39,7 @@ Set the panel's position to `(32, 32)` and size to `(468, 148)` for a first exam
 
 ## 3. Choose a glass style
 
-Select GlassPanel. Assign `res://addons/aetherglass/themes/frost.tres` to **Glass Style**, or use `ember.tres` for the warmer preset.
+Select GlassPanel. Assign [frost.tres](../addons/aetherglass/themes/frost.tres) to **Glass Style**, or use `ember.tres` for the warmer preset.
 
 ![GlassPanel Inspector with Glass Style assigned to frost.tres.](assets/screenshots/panel_inspector.webp)
 
@@ -52,7 +51,7 @@ Opacity and tint affect the glass. Diffusion controls blur; Live Backdrop switch
 
 ## 4. Configure capacity
 
-Select Capacity. Set **Current Amount** to `95`, **Maximum Amount** to `100`, **Near Full Ratio** to `0.9`, **Caption** to `Cargo`, and **Units** to `kg`. Assign `res://addons/aetherglass/icons/default_icons.tres` to **Icon Set**; an empty Icon Set property also uses that saved fallback.
+Select Capacity. Set **Current Amount** to `95`, **Maximum Amount** to `100`, **Near Full Ratio** to `0.9`, **Caption** to `Cargo`, and **Units** to `kg`. Assign [default_icons.tres](../addons/aetherglass/icons/default_icons.tres) to **Icon Set**; an empty Icon Set property also uses that saved fallback.
 
 ![Capacity Inspector configured as Cargo, 95 of 100 kg, with threshold 0.9 and default icons.](assets/screenshots/capacity_inspector.webp)
 

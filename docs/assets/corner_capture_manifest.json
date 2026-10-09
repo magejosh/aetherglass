@@ -1,0 +1,169 @@
+{
+  "engine": "4.8.dev6.mono.official.8898c2b3d",
+  "renderer": "Compatibility",
+  "size": [
+    1280,
+    800
+  ],
+  "checks": {
+    "captures": [
+      "edge_off_default",
+      "edge_off_high_frost",
+      "glow_default",
+      "glow_high",
+      "demo_frost_before",
+      "demo_frost_after",
+      "demo_toggle_normal",
+      "demo_toggle_focus",
+      "demo_toggle_collapsed",
+      "demo_independent_tints"
+    ],
+    "checks": 31,
+    "failures": 0,
+    "metrics": [
+      {
+        "after": 0.0,
+        "boundary_changed": 0,
+        "case": "edge_off_default",
+        "changed_samples": 0,
+        "cross_bisector_curvature_before": 0.0,
+        "palette": "single"
+      },
+      {
+        "after": 0.0,
+        "boundary_changed": 0,
+        "case": "edge_off_default",
+        "changed_samples": 0,
+        "cross_bisector_curvature_before": 0.0,
+        "palette": "multi"
+      },
+      {
+        "after": 0.0,
+        "boundary_changed": 0,
+        "case": "edge_off_high_frost",
+        "changed_samples": 0,
+        "cross_bisector_curvature_before": 0.0,
+        "palette": "single"
+      },
+      {
+        "after": 0.0,
+        "boundary_changed": 0,
+        "case": "edge_off_high_frost",
+        "changed_samples": 0,
+        "cross_bisector_curvature_before": 0.0,
+        "palette": "multi"
+      },
+      {
+        "after": 0.0627450942993164,
+        "boundary_changed": 0,
+        "case": "glow_default",
+        "changed_samples": 818,
+        "cross_bisector_curvature_before": 0.292810440063477,
+        "palette": "single"
+      },
+      {
+        "after": 0.0183006525039673,
+        "boundary_changed": 0,
+        "case": "glow_default",
+        "changed_samples": 855,
+        "cross_bisector_curvature_before": 0.231372557580471,
+        "palette": "multi"
+      },
+      {
+        "after": 0.125490188598633,
+        "boundary_changed": 0,
+        "case": "glow_high",
+        "changed_samples": 1413,
+        "cross_bisector_curvature_before": 0.899346470832825,
+        "palette": "single"
+      },
+      {
+        "after": 0.0888888835906982,
+        "boundary_changed": 0,
+        "case": "glow_high",
+        "changed_samples": 1335,
+        "cross_bisector_curvature_before": 0.818300694227219,
+        "palette": "multi"
+      },
+      {
+        "case": "demo_default_frost",
+        "changed_samples": 0
+      }
+    ]
+  },
+  "safety": {
+    "mode": "corner_review",
+    "exit_code": 0,
+    "samples": 1242,
+    "owned_foreground_samples": 0,
+    "foreground_before_pid": 13196,
+    "foreground_after_pid": 13196,
+    "capture_count": 10,
+    "diagnostics": [],
+    "driver": [
+      "OpenGL API 3.3.0 - Build 31.0.101.2145 - Compatibility - Using Device: Intel - Intel(R) Iris(R) Plus Graphics"
+    ]
+  },
+  "captures": [
+    {
+      "name": "edge_off_default",
+      "image": "screenshots/corner_edge_off_default.webp",
+      "png_sha256": "9fcf5d775feff9fa37ae78ea5a6feaac2468f8c7a9b2f532d4cd01c393ef0ed7",
+      "webp_sha256": "9a7db2f49203866a3a6fb1eb27e921fdcd9009a219496f49b740c0de10d34534"
+    },
+    {
+      "name": "edge_off_high_frost",
+      "image": "screenshots/corner_edge_off_high_frost.webp",
+      "png_sha256": "9fcf5d775feff9fa37ae78ea5a6feaac2468f8c7a9b2f532d4cd01c393ef0ed7",
+      "webp_sha256": "9a7db2f49203866a3a6fb1eb27e921fdcd9009a219496f49b740c0de10d34534"
+    },
+    {
+      "name": "glow_default",
+      "image": "screenshots/corner_glow_default.webp",
+      "png_sha256": "15a73dc6e7933e9aedc4ba01578312d6f41a4ed0527d355fd8a07a73a04246e4",
+      "webp_sha256": "5ae9b97b78d768820f9e5a19e2724d2dea1b40edfecd06bbe2284824fd47a6c0"
+    },
+    {
+      "name": "glow_high",
+      "image": "screenshots/corner_glow_high.webp",
+      "png_sha256": "6393e51818c98872dad70d3ae167acf525df58ae4fefc52d928b1d766140e239",
+      "webp_sha256": "eec1bb9ff75591e71e5e963a5f1a0c88f06d50bbfa39b6714cd95bb814362d06"
+    },
+    {
+      "name": "demo_frost_before",
+      "image": "screenshots/corner_demo_frost_before.webp",
+      "png_sha256": "0e8b32ba6428f9e66240114d29454b6ec13529cdea328d05ac2b0aadc5b1abed",
+      "webp_sha256": "e9886b0bb1facf6ae7b7d54971eefcbab0b8e0ad162836ff90ebdf31cc1c157a"
+    },
+    {
+      "name": "demo_frost_after",
+      "image": "screenshots/corner_demo_frost_after.webp",
+      "png_sha256": "8cf5758404ac74690a5fc9d485336e4acdf8b7a86af0b432f7a3a144ab15245f",
+      "webp_sha256": "3b237f97af3c6af1eda5611b90c9507fe4a3db3a3c9c4723673f6f89827ab55a"
+    },
+    {
+      "name": "demo_toggle_normal",
+      "image": "screenshots/corner_demo_toggle_normal.webp",
+      "png_sha256": "7e43b7cbf36c03b83f08dfcb46a71599bb3a44729b30316ba094fe8abed2317b",
+      "webp_sha256": "338b5585e8df7beb8e52cece3dbe0fefdb27645e47c7253ce228e8c48b96ed2d"
+    },
+    {
+      "name": "demo_toggle_focus",
+      "image": "screenshots/corner_demo_toggle_focus.webp",
+      "png_sha256": "d0ede305a5e81f20ab345cb607920b4f03647d40c83dbe2ffc02d680c7cd8661",
+      "webp_sha256": "1cc3b30dff93871f7a7babfadf4c9540b954b9af0eecd905bcec74a297f6674f"
+    },
+    {
+      "name": "demo_toggle_collapsed",
+      "image": "screenshots/corner_demo_toggle_collapsed.webp",
+      "png_sha256": "0e8e54d4c1608d3de8f0b02268890726898d730844f3edc8b847f9973dd73844",
+      "webp_sha256": "d0a8f0770ffa128586e37d67d4f4c6a3f637022efdd783cbc1da48a81fca9dff"
+    },
+    {
+      "name": "demo_independent_tints",
+      "image": "screenshots/corner_demo_independent_tints.webp",
+      "png_sha256": "89613235c76804dbaeb330ea07a74892d3374cdfccfe2b8a7dab4133de907466",
+      "webp_sha256": "f9802553646d664bc772f82ba142a4b388ce9254a61b1a72e24351ff45a9a380"
+    }
+  ]
+}

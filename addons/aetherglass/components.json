@@ -23,12 +23,138 @@
       "configuration": "AetherglassCapacityIcons",
       "host_update": "set_capacity(amount: float, maximum: float)",
       "signal": "status_changed(status: StringName, ratio: float)"
+    },
+    {
+      "class": "AetherglassEffectPanel",
+      "base": "AetherglassPanel",
+      "script": "glass/effect_panel.gd",
+      "demo": "res://demo/light_study/demo.tscn",
+      "test": "res://tests/effects_regression.gd",
+      "configuration": "AetherglassEffectStyle",
+      "default_effects": "disabled"
+    },
+    {
+      "class": "AetherglassSidebar",
+      "base": "Control",
+      "script": "sidebar/sidebar.gd",
+      "demo": "res://demo/light_study/demo.tscn",
+      "test": "res://tests/sidebar_regression.gd",
+      "configuration": "AetherglassStyle",
+      "host_content": "get_content_container() -> VBoxContainer",
+      "signal": "collapsed_changed(collapsed: bool)"
+    },
+    {
+      "class": "AetherglassMaterialPanel",
+      "base": "AetherglassEffectPanel",
+      "script": "glass/material_panel.gd",
+      "demo": "res://demo/showcase/showcase.tscn",
+      "test": "res://tests/widgets_regression.gd",
+      "configuration": "AetherglassMaterial",
+      "shared_local_api": [
+        "shared_material",
+        "local_material"
+      ]
+    },
+    {
+      "class": "AetherglassMaterialSidebar",
+      "base": "AetherglassSidebar",
+      "script": "sidebar/material_sidebar.gd",
+      "demo": "res://demo/showcase/showcase.tscn",
+      "test": "res://tests/widgets_regression.gd",
+      "configuration": "AetherglassMaterial",
+      "shared_local_api": [
+        "shared_material",
+        "local_material"
+      ]
+    },
+    {
+      "class": "AetherglassButton",
+      "base": "Button",
+      "script": "widgets/glass_button.gd",
+      "demo": "res://demo/showcase/showcase.tscn",
+      "test": "res://tests/widgets_regression.gd",
+      "configuration": "AetherglassMaterial",
+      "shared_local_api": [
+        "shared_material",
+        "local_material"
+      ]
+    },
+    {
+      "class": "AetherglassCheckBox",
+      "base": "CheckBox",
+      "script": "widgets/glass_check_box.gd",
+      "demo": "res://demo/showcase/showcase.tscn",
+      "test": "res://tests/widgets_regression.gd",
+      "configuration": "AetherglassMaterial",
+      "shared_local_api": [
+        "shared_material",
+        "local_material"
+      ]
+    },
+    {
+      "class": "AetherglassScrollBar",
+      "base": "VScrollBar",
+      "script": "widgets/glass_scroll_bar.gd",
+      "demo": "res://demo/showcase/showcase.tscn",
+      "test": "res://tests/widgets_regression.gd",
+      "configuration": "AetherglassMaterial",
+      "shared_local_api": [
+        "shared_material",
+        "local_material"
+      ]
+    },
+    {
+      "class": "AetherglassSlider",
+      "base": "HSlider",
+      "script": "widgets/glass_slider.gd",
+      "demo": "res://demo/showcase/showcase.tscn",
+      "test": "res://tests/slider_skin_regression.gd",
+      "configuration": "AetherglassMaterial",
+      "shared_local_api": [
+        "shared_material",
+        "local_material"
+      ]
     }
   ],
   "helpers": [
     "AetherglassBackdrop",
     "AetherglassStyle",
-    "AetherglassCapacityIcons"
+    "AetherglassCapacityIcons",
+    "AetherglassEffectStyle",
+    "AetherglassMaterial"
   ],
-  "license": "owner decision pending"
+  "license": "MIT",
+  "license_file": "LICENSE",
+  "shaders": [
+    {
+      "file": "glass/glass.gdshader",
+      "type": "canvas_item",
+      "screen_capture_required": true,
+      "standalone_example": "res://demo/shader_gallery/shader_gallery.tscn",
+      "documentation": "docs/shaders.md"
+    },
+    {
+      "file": "glass/flat_glass.gdshader",
+      "type": "canvas_item",
+      "screen_capture_required": false,
+      "standalone_example": "res://demo/shader_gallery/shader_gallery.tscn",
+      "documentation": "docs/shaders.md"
+    },
+    {
+      "file": "glass/effect_glass.gdshader",
+      "type": "canvas_item",
+      "screen_capture_required": true,
+      "standalone_example": "res://demo/shader_gallery/shader_gallery.tscn",
+      "documentation": "docs/shaders.md"
+    }
+  ],
+  "documentation": {
+    "catalog": "docs/components.md",
+    "setup": "docs/getting_started.md",
+    "effects": "docs/effects.md",
+    "sidebar": "docs/sidebar.md",
+    "shaders": "docs/shaders.md",
+    "api": "docs/api.md",
+    "widgets": "docs/widgets.md"
+  }
 }

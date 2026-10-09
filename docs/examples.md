@@ -8,6 +8,9 @@ Open the repository's `project.godot` and let import finish. Run the project (F5
 
 | Scene | What to inspect |
 |---|---|
+| `demo/light_study/demo.tscn` | Edge light, drifting frost, palette/speed controls, collapsible glass sidebar, FPS counter |
+| `demo/sidebar/sidebar_demo.tscn` | Separate settings-sidebar use case using the guide's exact function |
+| `demo/shader_gallery/shader_gallery.tscn` | Three standalone ShaderMaterials on stock ColorRects |
 | `demo/demo.tscn` | Two host dictionaries, styles, palettes, thresholds, and sliders |
 | `demo/panel_demo.tscn` | Background → shared backdrop → glass panel → sharp content |
 | `demo/capacity_demo.tscn` | Cargo readout configured to 95/100 kg |
@@ -54,3 +57,12 @@ Call `inventory_changed` from your inventory system when its totals change. Anot
 | `set_capacity(95, 0)` | `unavailable` | Unavailable limit |
 
 `get_ratio()` preserves a valid ratio above 1 and returns -1 for invalid input. `status_changed(status, ratio)` fires on status transitions, not every value update. A parent connecting in its `_ready()` should read `get_status()` for the initial state because its child has already completed `_ready()`. Use [the API contract](api.md) for invalid input rules and signal details.
+
+The [effects walkthrough](effects.md) demonstrates the moving-background comparison and typed opt-in Resource. The original inventory/energy demo remains unchanged.
+
+For practical uses and setup for every supplied class, preset and texture, use the [catalog](components.md). For Material/CanvasItem use without a widget, use [standalone shaders](shaders.md).
+
+- `demo/showcase/showcase.tscn`: one material preview, real widgets, shared tint/effects and nested local warning.
+- `demo/showcase/inspector_setup.tscn`: Inspector-authored shared/local `.tres` material setup.
+
+See [widgets](widgets.md) for code examples.

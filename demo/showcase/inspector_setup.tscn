@@ -1,0 +1,66 @@
+[gd_scene load_steps=8 format=3]
+[ext_resource type="Script" path="res://addons/aetherglass/glass/material_panel.gd" id="Panel"]
+[ext_resource type="Script" path="res://addons/aetherglass/widgets/glass_button.gd" id="Button"]
+[ext_resource type="Script" path="res://addons/aetherglass/widgets/glass_check_box.gd" id="Check"]
+[ext_resource type="Resource" path="res://demo/showcase/shared_material.tres" id="Shared"]
+[ext_resource type="Resource" path="res://demo/showcase/local_warning.tres" id="Local"]
+[ext_resource type="Theme" path="res://addons/aetherglass/themes/default_theme.tres" id="Theme"]
+[sub_resource type="StyleBoxFlat" id="BackgroundStyle"]
+bg_color=Color(0.08,0.16,0.21,1)
+[node name="InspectorExample" type="Control"]
+layout_mode=3
+anchors_preset=15
+anchor_right=1.0
+anchor_bottom=1.0
+theme=ExtResource("Theme")
+[node name="Background" type="Panel" parent="."]
+layout_mode=1
+anchors_preset=15
+anchor_right=1.0
+anchor_bottom=1.0
+theme_override_styles/panel=SubResource("BackgroundStyle")
+[node name="Backdrop" type="BackBufferCopy" parent="."]
+copy_mode=2
+[node name="SharedPanel" type="PanelContainer" parent="."]
+layout_mode=0
+offset_left=32.0
+offset_top=64.0
+offset_right=732.0
+offset_bottom=464.0
+script=ExtResource("Panel")
+shared_material=ExtResource("Shared")
+[node name="Content" type="VBoxContainer" parent="SharedPanel"]
+layout_mode=2
+theme_override_constants/separation=16
+[node name="Heading" type="Label" parent="SharedPanel/Content"]
+layout_mode=2
+text="Shared material and a nested local override"
+[node name="Row" type="HBoxContainer" parent="SharedPanel/Content"]
+layout_mode=2
+theme_override_constants/separation=16
+[node name="SharedButton" type="Button" parent="SharedPanel/Content/Row"]
+layout_mode=2
+text="Shared button"
+script=ExtResource("Button")
+shared_material=ExtResource("Shared")
+[node name="SharedCheck" type="CheckBox" parent="SharedPanel/Content/Row"]
+layout_mode=2
+text="Shared checkbox"
+script=ExtResource("Check")
+shared_material=ExtResource("Shared")
+[node name="NestedPanel" type="PanelContainer" parent="SharedPanel/Content"]
+layout_mode=2
+size_flags_vertical=3
+script=ExtResource("Panel")
+shared_material=ExtResource("Shared")
+[node name="Content" type="VBoxContainer" parent="SharedPanel/Content/NestedPanel"]
+layout_mode=2
+[node name="Label" type="Label" parent="SharedPanel/Content/NestedPanel/Content"]
+layout_mode=2
+text="Only the button below uses the warning material."
+[node name="LocalButton" type="Button" parent="SharedPanel/Content/NestedPanel/Content"]
+layout_mode=2
+text="Local warning button"
+script=ExtResource("Button")
+shared_material=ExtResource("Shared")
+local_material=ExtResource("Local")
