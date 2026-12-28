@@ -4,9 +4,27 @@
 
 [Install and upgrade](../INSTALL.md) · [First meter in the ZIP](../addons/aetherglass/examples/first_meter.tscn) · [Studio controls](visualizers.md#compare-and-save) · [Layer API](api.md#aetherglassmaterial) · [Brand assets](../addons/aetherglass/icons/PROVENANCE.md#liquid-horizon-ring)
 
-Private package `dist/aetherglass-addon-0.1.0-rc.5.zip` has 74 entries and 70,368 bytes. SHA-256 is `12d13b09f03239733c1646533517bb191680d557520858e9641ab41faea1af80`. The ZIP contains the add-on, runnable meter, offline instructions and manifest. Use [the source launcher](../Try_Aetherglass_Showcase.cmd) for the complete Showcase and Studio. The RC4 ZIP and source receipt are preserved. No game installation, repository visibility or release access changed.
+### Godot 4.8 stable
 
-### What to review
+On 2026-12-28 UTC, the RC5 add-on from `7527e89` passed on Windows x64 with standard [Godot 4.8 stable](https://godotengine.org/download/archive/4.8-stable/) (`4.8.stable.official.6b1d9928d`). Both SHA-256 and SHA-512 matched the [official release](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable). The graphics checks used Compatibility OpenGL 3.3 on Intel Iris Plus.
+
+| Check | Result |
+|---|---|
+| Source import and seven headless suites | 315 passed |
+| Isolated ZIP import and headless package smoke | 37 passed |
+| Standard editor | Opened the packaged [first meter](../addons/aetherglass/examples/first_meter.tscn) without the demo project |
+| [Rendered package smoke](../tests/package_smoke.gd) | 38 passed, including the 37 above and a pixel check for a shader that receives its code after assignment |
+| Windows shortcut | Widget Showcase opened with the stable executable and exited successfully. Set `GODOT` to select a particular installation. |
+
+The Godot 4.8 stable test archive had SHA-256 `84fc57c9a47b8691e64270ab75d26444ae86ce3fd8afe4f03fb8f5cd6d0ad302`. All 73 payload files matched the tested commit after Git line-ending normalization. Only the add-on README and generated manifest differed from the original RC5 ZIP. All runtime bytes matched that ZIP exactly.
+
+The stable run used Dummy audio. It did not measure performance or qualify other platforms, renderers or exports. The timings and broader walkthrough below belong to the earlier 4.8.dev7 Mono run.
+
+### Original RC5 package
+
+The original `dist/aetherglass-addon-0.1.0-rc.5.zip` has 74 entries and 70,368 bytes. SHA-256 is `12d13b09f03239733c1646533517bb191680d557520858e9641ab41faea1af80`. The ZIP contains the add-on, runnable meter, offline instructions and manifest. Use [the source launcher](../Try_Aetherglass_Showcase.cmd) for the complete Showcase and Studio.
+
+### Try the examples
 
 - In **Visualizer Studio → Fill bar → Manual**, drag **Preview fill**. Try Starfield with the green base at 100%, glass opacity 34%, **Live glass** and **Edge light**. Enable **+ Glass** to save all layers. The optional base defaults to 0 on existing materials.
 - In **Widget Showcase → Game meters**, try taking two hits, casting, guarding and restoring. The game controls and the four standalone shaders are unchanged.
@@ -56,7 +74,7 @@ python -B tools/verify_release.py --godot $godot --label horizon-rc5
 .\Try_Aetherglass_Showcase.cmd --quit-after 75 --windowed --audio-driver Dummy --verbose --log-file "$PWD\evidence\rc5\launcher-final.log"
 ```
 
-The local results, command records, hashes and source patch are in `evidence/release/horizon-rc5/`. Diagnostic scripts ran temporarily under the project and their logs are in `evidence/rc5/`. A test tone at 880 Hz through one host-supplied analyzer and Dummy audio raised the mid channel from 0 to 0.714 in both Circular Spectrum and Aurora. Disconnecting cleared the spectrum. A separate pulse still reached the driver, which stopped processing when hidden. Speaker output, other platforms/renderers, stable Godot versions, exported games, sustained play and downstream integration remain unverified for RC5. Appearance and feel await owner review.
+The local results, command records, hashes and source patch are in `evidence/release/horizon-rc5/`. Diagnostic scripts ran temporarily under the project and their logs are in `evidence/rc5/`. A test tone at 880 Hz through one host-supplied analyzer and Dummy audio raised the mid channel from 0 to 0.714 in both Circular Spectrum and Aurora. Disconnecting cleared the spectrum. A separate pulse still reached the driver, which stopped processing when hidden. Speaker output, other platforms and renderers, exported games, sustained play and downstream integration were outside this run. The separate [stable check](#godot-48-stable) covers the packaged add-on on Windows.
 
 Earlier evidence covers [widget behavior](widgets_verification.md), [restyle and progress bars](progress_theme_verification.md), [standalone shader review](review_verification.md), [implementation](verification.md) and [documentation captures](documentation_verification.md).
 
@@ -214,7 +232,7 @@ The following rc.1 results describe the earlier source snapshot and installed en
 
 ### Original package
 
-- Canonical repository: `E:\Projects\Aetherglass`, `https://github.com/magejosh/aetherglass` (verified private on 2026-11-07).
+- The development repository was private on 2026-11-07.
 - Runtime source baseline: `b45e68a6dc895f51d19210b72e90498cf1fc6a18`. Runtime scripts, shaders, resource defaults and behavior are unchanged.
 - One reproducible candidate: `dist/aetherglass-addon-0.1.0-rc.1.zip`, 60 members, 39,923 bytes.
 - SHA-256: `7ab6607e57d319f706520cf5d78df6826a3efcde804992492d1386952a9f6478`.
@@ -239,30 +257,14 @@ The following rc.1 results describe the earlier source snapshot and installed en
 - Receipts: `evidence/release/dev6/results.json`, `evidence/release/dev7/results.json`, and `evidence/release/dev7/source_import_repeat.log`. The dev7 initial aggregate remains `passed: false` to preserve that first import outcome. `evidence/release/summary.json` records final disposition separately.
 - All owned Godot/Python test processes and command sessions exited; no pending launches remain. Runtime scripts/shaders/resources still have no diff from the accepted baseline.
 - Stable Godot versions, other operating systems/renderers, mobile/web exports and new controlled performance measurements: not validated by this preparation.
-- Dwarf Miner contains matching canonical runtime source and uses it in game UI, title and settings. Of 54 non-import baseline files compared, 53 match exactly; only the slider `.gd.uid` differs. Source integration alone is not a substitute for the owner's successful-use judgment. Tiny's new Home use is separate ongoing game work.
+- A comparison against an installed copy found 53 of 54 non-import files identical. The only difference was the slider `.gd.uid`. This records file identity alone.
 
 ## Rebuild and verify
 
-From the repository root, with Python 3 and an installed Godot executable:
+The verifier writes to `dist/aetherglass-addon-<version>.zip` even when a different evidence label is used. Preserve any same-version candidate first. From the repository root, set `$godot` to the full path of a Godot console executable and choose a fresh evidence label.
 
 ```powershell
-python -B tools/verify_release.py --godot C:/path/to/Godot_console.exe --label current-engine
+python -B tools/verify_release.py --godot $godot --label current-engine
 ```
 
 The verifier builds the ZIP, checks all regression entry points, imports a fresh consumer containing only the packaged files, and runs `tests/package_smoke.gd` against that consumer. It logs exact results under ignored `evidence/release/<label>/`. Temporary consumer files are removed when finished; they are not a permanent second project. Headless tests do not certify rendering quality.
-
-## Publication decisions and remaining work
-
-1. The owner asked to prepare publication on 2026-11-07. The earlier successful-game-use requirement is preserved; do not treat package creation as permission to publish or change repository visibility.
-2. Recommended initial route: a public GitHub **prerelease** with the exact committed source and this portable ZIP, clearly qualifying the tested engine. This is a proposal, not a selected destination or permission. Confirm public destination, visibility/source scope, version and release action before doing it. Keep current private development unchanged meanwhile.
-3. If targeting a stable-engine audience, run this same verifier and a rendered consumer check on the selected stable engine before claiming that version works. The earlier dev6 binary was unavailable during the dev7 cleanup check.
-4. A Godot Asset Library listing is an additional destination. It needs an accessible repository/immutable download commit, correct MIT license, matching working engine version, English description and a direct square PNG/JPG icon URL of at least 128x128. A [local 128 px icon](../demo/aetherglass.png) is now available. There is no public URL or submission. No account, terms or visibility changes were made.
-5. Before an approved publication, review the exact commit diff, resolve candidate wording to release wording, commit/tag the reviewed files, build from that source, verify remote commit and asset checksum, then publish only the approved destination. Do not indiscriminately stage the existing dirty tree or publish historical evidence/logs.
-
-Official Asset Library requirements, checked 2026-11-07: https://docs.godotengine.org/en/stable/community/asset_library/submitting_to_assetlib.html
-
-## Suggested public description
-
-Aetherglass is a liquid-glass UI library for Godot with built-in state-reactive controls that respond to player state, gameplay events and environmental conditions.
-
-Connect your game's signals to light a panel when health runs low, show when an ability is ready or tint a HUD as fog rolls in. Use live glass or a flat fallback, with optional edge light, drifting frost, 15 visualizer patterns and custom shaders. Aetherglass uses GDScript and native Godot Controls. No editor plugin or autoload is required. MIT licensed. See the release notes for the tested engine and rendering limits.

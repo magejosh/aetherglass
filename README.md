@@ -6,7 +6,7 @@
 
 Wrap ordinary Godot Controls in floating glass panels or give buttons, sliders and meters a shared glass material. Plain glass is the default. Your game supplies the values and signals that change the UI. Aetherglass has no built-in knowledge of your player, combat rules or weather system.
 
-[Install](INSTALL.md) · [Open the sample](addons/aetherglass/examples/first_meter.tscn) · [Inspector guide](docs/getting_started.md) · [API](docs/api.md) · [Release checks](docs/release_readiness.md)
+[Install](INSTALL.md) · [Open the sample](addons/aetherglass/examples/first_meter.tscn) · [Inspector guide](docs/getting_started.md) · [API](docs/api.md) · [Compatibility](#compatibility)
 
 ## What the glass can tell the player
 
@@ -20,7 +20,7 @@ See the [panel and button example](addons/aetherglass/README.md#react-to-game-si
 
 ## Try it
 
-Open [project.godot](project.godot) and press **F5**. On Windows, double-click [Try_Aetherglass_Showcase.cmd](Try_Aetherglass_Showcase.cmd) to play directly. Pass `--editor` to edit the showcase. To choose an engine, set `GODOT` to its executable path.
+Open [project.godot](project.godot) in Godot 4.8 stable and press **F5**. On Windows, double-click [Try_Aetherglass_Showcase.cmd](Try_Aetherglass_Showcase.cmd) to play directly. Pass `--editor` to edit the showcase. To choose a specific Godot installation, set `GODOT` to the full path of its executable.
 
 - **Widget Showcase → Simulate low energy**. Watch the button change tint and glow while its surrounding panel keeps its appearance. **Restore energy** switches it back. See [`set_energy_warning()`](demo/showcase/showcase.gd).
 - **Widget Showcase → Game meters**. Take two hits to see the health rim light up. Cast a spell to drain mana and accelerate the vortex. Guard restores shield facets. See [the value and event handlers](demo/showcase/meters.gd).
@@ -59,4 +59,12 @@ For an existing HUD, keep **world → shared BackBufferCopy → glass panels →
 | Upgrade, diagnose or profile | [Migration](INSTALL.md#upgrade) · [Troubleshooting](docs/getting_started.md#if-the-result-differs) · [Effects and cost](docs/effects.md#quality-tiers-and-observed-performance) |
 | Work on the library | [Contributor and agent instructions](CONTRIBUTING.md) · [Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md) |
 
-**0.1.0-rc.5 · private review.** Tested on Windows with Godot 4.8.dev7 Mono, Compatibility and Intel Iris Plus. Other versions, renderers and platforms need separate checks. [MIT](LICENSE) · [Provenance](addons/aetherglass/PROVENANCE.md) · [Brand artwork](docs/assets/brand/liquid_horizon_ring.png)
+## Compatibility
+
+**0.1.0-rc.5** has been [tested on Windows x64](docs/release_readiness.md#godot-48-stable) with Godot 4.8 stable (standard) and 4.8.dev7 Mono, using Compatibility OpenGL 3.3 on Intel Iris Plus. Other renderers, platforms and exported games have not been verified. Aetherglass uses the [MIT license](LICENSE).
+
+## Credits & Inspiration
+
+Thank you to rdev for [Liquid Glass React](https://github.com/rdev/liquid-glass-react). The way light catches the edges of its translucent controls inspired us to give Godot panels that same sense of depth above a game world.
+
+Aetherglass uses native Godot Controls and shaders and has no React dependency. See the [code and shader history](addons/aetherglass/PROVENANCE.md), [icon credits](addons/aetherglass/icons/PROVENANCE.md) and [Liquid Horizon Ring artwork](docs/assets/brand/liquid_horizon_ring.png).

@@ -212,7 +212,7 @@ For a reusable custom look, save the host ShaderMaterial and the enclosing [Aeth
 
 ## Rendering and limits
 
-This candidate was tested on Windows with Intel Iris Plus, Godot 4.8.dev7 Mono and Compatibility OpenGL 3.3. Stable releases and other platforms need separate checks. Runtime is GDScript, so Mono is not required by the add-on. Use a rendered run for appearance and shader performance.
+This GDScript add-on was tested on Windows with Godot 4.8 stable (standard) and 4.8.dev7 Mono, Intel Iris Plus and Compatibility OpenGL 3.3. Mono is optional. Check other renderers, platforms and exports in your own project. Use a rendered run to judge appearance and shader performance.
 
 Live diffusion uses 25 mip-filtered samples at normal spacing, one mip sample at zero spacing and one sharp sample with diffusion disabled. `live_backdrop = false` selects the flat tint/rim shader without screen capture. The sidebar arrow follows its panel's mode. Overlapping panels sample the same pre-UI backdrop. Profile covered pixels and overdraw in your actual game.
 
@@ -234,3 +234,7 @@ Frost Drift should stay off for low/budget presets and be enabled for high/ultra
 [components.json](components.json) lists classes, native bases, shader capture needs and scripts relative to this folder. Paths under `res://demo/`, `res://tests/` and `docs/` refer to the source project. The [first meter](examples/first_meter.tscn) ships here. This portable guide works offline and requires no GitHub account.
 
 Keep the [MIT license](LICENSE), [code/shader provenance](PROVENANCE.md), and [icon provenance](icons/PROVENANCE.md). Host assets retain their own terms. No game art, saves or gameplay models are included.
+
+## Credits & Inspiration
+
+Thank you to rdev for [Liquid Glass React](https://github.com/rdev/liquid-glass-react), the visual inspiration for the depth and translucency of these panels. The Godot add-on runs independently of React.
