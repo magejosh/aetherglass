@@ -47,8 +47,6 @@ enum PaletteMode { SINGLE, CYCLE, SIMULTANEOUS }
     set(value):
         drift_speed = _nonnegative(value)
         emit_changed()
-static func _bounded(value: float, minimum: float, maximum: float) -> float:
-    return clampf(value, minimum, maximum) if is_finite(value) else minimum
 static func _bounded_palette(value: PackedColorArray) -> PackedColorArray:
     var result := PackedColorArray()
     for i in range(mini(value.size(), 8)):

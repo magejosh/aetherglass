@@ -1,4 +1,5 @@
 @tool
+@icon("res://addons/aetherglass/icons/aetherglass.png")
 class_name AetherglassPanel
 extends PanelContainer
 const GLASS_SHADER: Shader = preload("res://addons/aetherglass/glass/glass.gdshader")
@@ -25,11 +26,11 @@ func _ready() -> void:
 	_surface = ColorRect.new()
 	_surface.name = "GlassSurface"
 	_surface.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_surface.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	surface_layer.add_child(_surface)
-	_surface.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	_glass_material = ShaderMaterial.new()
 	_surface.material = _glass_material
-	resized.connect(_sync_surface)
+	resized.connect(_sync_bounds)
 	_sync_padding()
 	_sync_surface()
 func _observe_style() -> void:
@@ -53,16 +54,24 @@ func _sync_padding() -> void:
 		ancestor = ancestor.get_parent()
 	if not has_theme_stylebox_override("panel") or get_theme_stylebox("panel") != padding:
 		add_theme_stylebox_override("panel", padding)
+func _sync_bounds() -> void:
+	# Resizing changes the physical x position of RTL controls.
+	_surface.size = size
+	_surface.position = Vector2.ZERO
+	_glass_material.set_shader_parameter("quad_size", size)
+
+func _shader_for(style: AetherglassStyle) -> Shader:
+	return GLASS_SHADER if style.live_backdrop else FLAT_SHADER
+
 func _sync_surface() -> void:
 	if not is_instance_valid(_surface):
 		return
 	var style: AetherglassStyle = glass_style if glass_style != null else DEFAULT_STYLE
-	_surface.position = Vector2.ZERO
-	_surface.size = size
-	var desired_shader: Shader = GLASS_SHADER if style.live_backdrop else FLAT_SHADER
+	var desired_shader := _shader_for(style)
 	if _glass_material.shader != desired_shader:
 		_glass_material.shader = desired_shader
-	_glass_material.set_shader_parameter("quad_size", size)
+		_sync_bounds()
+	_surface.visible = style.opacity > 0.0 and style.tint.a > 0.0
 	_glass_material.set_shader_parameter("corner_radius", style.corner_radius)
 	_glass_material.set_shader_parameter("opacity", style.opacity)
 	_glass_material.set_shader_parameter("tint", style.tint)

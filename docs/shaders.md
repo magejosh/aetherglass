@@ -2,7 +2,7 @@
 
 [Catalog](components.md) · [Panel setup](getting_started.md) · [Effects](effects.md) · [API](api.md)
 
-Aetherglass includes **three shader files** in this review: live glass, flat glass, and live glass with optional edge light/frost variation. Single, Cycle and Simultaneous are color modes; they are not separate shader files. All three declare `shader_type canvas_item`. They draw a 2D surface and are **not drop-in 3D Spatial materials**.
+Aetherglass includes three glass shaders and a separate [procedural overlay](#procedural-overlay). All four are self-contained 2D CanvasItem shaders. Single, Cycle and Simultaneous are lighting modes of the live effect shader.
 
 ![Three stock ColorRect nodes rendered with live, flat, and effect ShaderMaterials and ordinary sharp child labels.](assets/screenshots/standalone_shaders.webp)
 
@@ -84,7 +84,7 @@ Useful variations: softly lit UI edges, a magical 2D surface, or intentionally p
 
 Single color uses `palette_count = 1` and `simultaneous = false`. Simultaneous lighting uses up to eight directional color weights. **Cycling is host logic**, not a `cycle_speed` GLSL uniform: interpolate adjacent colors/intensities, upload the mixed first entry, and use one active color. AetherglassEffectPanel already implements that logic and exposes `cycle_speed` in transitions per second. You can reuse the shader while writing different host cycle logic.
 
-## Raw shader parameters
+## Raw glass shader parameters
 
 These are actual GLSL uniform names, not Inspector property names from the wrapper Resources.
 
@@ -92,13 +92,13 @@ These are actual GLSL uniform names, not Inspector property names from the wrapp
 |---|---|---|
 | quad_size | all | `(64, 64)`; actual local quad size supplied by host |
 | corner_radius | live/effect, flat | `10`, `12` respectively; local px, internally limited to the quad's smaller half extent |
-| opacity | all | `0.94`; normal use 0–1, multiplied by tint alpha |
+| opacity | all | `0.94`; normal use 0–1, multiplied by tint alpha. Zero hides the corner shadow too |
 | tint | all | `(0.91, 0.93, 0.95, 1)`; live multiplication or darkened flat tint |
 | rim_strength | all | `1`; wrapper normal use 0–1 |
 | backdrop | live/effect | screen texture supplied by Godot; mip-filtered sampling |
 | sample_spacing | live/effect | `7`; screen pixel tap spacing, wrapper range 0–16 |
 | blur_lod | live/effect | `3`; effect shader clamps resulting LOD to 0–5 |
-| diffusion_enabled | live/effect | `true`; 25 taps versus one sharp screen sample |
+| diffusion_enabled | live/effect | `true` uses 25 taps at normal spacing or one mip sample at zero spacing. `false` uses one sharp sample |
 | edge_light_enabled | effect | `false`; independent light switch |
 | frost_drift_enabled | effect | `false`; independent blur-variation switch |
 | effect_time | effect | `0`; host-fed phase, never moves child nodes |
@@ -112,6 +112,47 @@ These are actual GLSL uniform names, not Inspector property names from the wrapp
 | light_intensities | effect | eight float entries; initialize explicitly, nonnegative weights |
 
 The Resources sanitize non-finite/negative inputs and limit palette length. Direct ShaderMaterial usage bypasses those helpers: your host must provide valid finite values, a positive size, matching arrays, and a count that fits the eight-element declarations. Extremely large inputs can exceed shader floating-point precision; “adjustable” does not make malformed data valid. Colors above 1 are permitted by the new effect Resource, but visible HDR behavior depends on your viewport/renderer; it is not guaranteed by this example.
+
+## Procedural overlay
+
+Use [visualizer.gdshader](../addons/aetherglass/visualizers/visualizer.gdshader) on a second ColorRect above glass and below text. It uses additive blending and no screen texture. It also works by itself. Assign normalized input from your host, advance the phase for motion and keep `quad_size` synchronized with the rectangle.
+
+```gdscript
+extends ColorRect
+
+var layer := ShaderMaterial.new()
+var phase := 0.0
+
+func _ready() -> void:
+    layer.shader = preload("res://addons/aetherglass/visualizers/visualizer.gdshader")
+    material = layer
+    mouse_filter = MOUSE_FILTER_IGNORE
+    resized.connect(_update_size)
+    _update_size()
+    layer.set_shader_parameter("algorithm", 4)
+    layer.set_shader_parameter("drive", Vector4(0.4, 0.8, 0.1, 0.0))
+
+func _update_size() -> void:
+    layer.set_shader_parameter("quad_size", size)
+
+func _process(delta: float) -> void:
+    if is_visible_in_tree():
+        phase += delta
+        layer.set_shader_parameter("phase", phase)
+```
+
+| Uniform | Default and meaning |
+|---|---|
+| quad_size, corner_radius | (320, 160), 12 local px. Use the same size and radius as the glass |
+| algorithm, economy | 0, false. Use the [pattern IDs](visualizers.md#choose-a-pattern) or set economy for a shared gradient |
+| shadow, midtone, highlight | RGB colors (0.20, 0.18, 0.67), (0.09, 0.77, 0.67), (0.75, 1.0, 0.92) |
+| intensity, pattern_scale | 0.55 and 1.0. Supply 0–1 intensity and 0.4–2.5 scale |
+| aspect_correction | 1.0 preserves the original proportions. Move toward 0 to stretch aspect-aware geometry over a thin rectangle. Aurora, Waveform and Tesla Coil already follow the panel UVs |
+| phase | 0.0. Host time already multiplied by speed |
+| drive | Vector4.ZERO. Normalized low/X, mid/Y, high/Z, event |
+| spectrum, spectrum_gain | Twelve float bins and gain 1.0. Used by Circular Spectrum. Set gain to 0 to ignore measured bins |
+
+The raw overlay has no audio or game hooks. Use [Visualizer studio](visualizers.md) for the packaged controls or [supply your own material](../addons/aetherglass/README.md#plug-in-your-own-shader) to an AetherglassMaterialPanel.
 
 ## TextureRect and Sprite2D reuse
 

@@ -1,10 +1,346 @@
-[gd_scene load_steps=2 format=3]
-[ext_resource type="Script" path="res://demo/showcase/showcase.gd" id="1"]
+[gd_scene format=3]
+[ext_resource type="Texture2D" path="res://demo/aetherglass.png" id="Logo"]
+[ext_resource type="Script" path="res://demo/showcase/showcase.gd" id="Showcase"]
+[ext_resource type="Script" path="res://demo/fit_content.gd" id="Fit"]
+[ext_resource type="Script" path="res://demo/light_study/scenery.gd" id="Scenery"]
+[ext_resource type="Theme" path="res://demo/interface.tres" id="Interface"]
+[ext_resource type="PackedScene" path="res://demo/showcase/meters.tscn" id="Meters"]
+[ext_resource type="Resource" path="res://demo/showcase/local_warning.tres" id="Warning"]
+[ext_resource type="Script" path="res://addons/aetherglass/glass/glass_backdrop.gd" id="Capture"]
+[ext_resource type="Script" path="res://addons/aetherglass/glass/material_panel.gd" id="Panel"]
+[ext_resource type="Script" path="res://addons/aetherglass/glass/glass_style.gd" id="Style"]
+[ext_resource type="Script" path="res://addons/aetherglass/glass/effect_style.gd" id="Light"]
+[ext_resource type="Script" path="res://addons/aetherglass/glass/glass_material.gd" id="Material"]
+[ext_resource type="Script" path="res://addons/aetherglass/sidebar/material_sidebar.gd" id="Sidebar"]
+[ext_resource type="Script" path="res://addons/aetherglass/capacity/capacity_indicator.gd" id="Capacity"]
+[ext_resource type="Script" path="res://addons/aetherglass/widgets/glass_button.gd" id="Button"]
+[ext_resource type="Script" path="res://addons/aetherglass/widgets/glass_check_box.gd" id="Check"]
+[ext_resource type="Script" path="res://addons/aetherglass/widgets/glass_scroll_bar.gd" id="Scroll"]
+
+[sub_resource type="Resource" id="Glass"]
+resource_local_to_scene = true
+script = ExtResource("Style")
+corner_radius = 26
+
+[sub_resource type="Resource" id="Light"]
+resource_local_to_scene = true
+script = ExtResource("Light")
+palette_mode = 2
+
+[sub_resource type="Resource" id="Shared"]
+resource_local_to_scene = true
+script = ExtResource("Material")
+glass_style = SubResource("Glass")
+effects = SubResource("Light")
+tint_color = Color(0.45098, 0.701961, 0.901961, 1)
+
+[sub_resource type="Resource" id="CaretLight"]
+resource_local_to_scene = true
+script = ExtResource("Light")
+edge_light_enabled = true
+palette_mode = 1
+palette = PackedColorArray(0.72549, 0.627451, 0.968627, 1, 0.031373, 0.498039, 0.356863, 1)
+intensities = PackedFloat32Array(1, 1)
+cycle_speed = 0.17
+brightness = 0.42
+
+[sub_resource type="Resource" id="NormalLight"]
+resource_local_to_scene = true
+script = ExtResource("Light")
+edge_light_enabled = true
+palette_mode = 1
+palette = PackedColorArray(0.72549, 0.627451, 0.968627, 1, 0.031373, 0.498039, 0.356863, 1)
+intensities = PackedFloat32Array(1, 1)
+cycle_speed = 0.17
+brightness = 0.31
+
+[sub_resource type="Resource" id="Normal"]
+resource_local_to_scene = true
+script = ExtResource("Material")
+glass_style = SubResource("Glass")
+effects = SubResource("NormalLight")
+tint_color = Color(0.031373, 0.498039, 0.356863, 1)
+tint_strength = 0.35
+
+[sub_resource type="ButtonGroup" id="View"]
+
+
 [node name="AetherglassShowcase" type="Control"]
-layout_mode=3
-anchors_preset=15
-anchor_right=1.0
-anchor_bottom=1.0
-grow_horizontal=2
-grow_vertical=2
-script=ExtResource("1")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1
+anchor_bottom = 1
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("Showcase")
+low_energy_material = ExtResource("Warning")
+
+[node name="Scenery" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1
+anchor_bottom = 1
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("Scenery")
+
+[node name="Backdrop" type="BackBufferCopy" parent="."]
+copy_mode = 2
+script = ExtResource("Capture")
+
+[node name="Frame" type="Control" parent="."]
+layout_mode = 0
+offset_left = 0
+offset_top = 20
+offset_right = 1280
+offset_bottom = 820
+scale = Vector2(0.75, 0.75)
+script = ExtResource("Fit")
+
+[node name="HorizonRing" type="TextureRect" parent="Frame"]
+layout_mode = 0
+offset_left = 40
+offset_top = 18
+offset_right = 84
+offset_bottom = 62
+mouse_filter = 2
+texture = ExtResource("Logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Frame"]
+layout_mode = 0
+offset_left = 94
+offset_top = 22
+offset_right = 521
+offset_bottom = 64
+theme_override_font_sizes/font_size = 24
+text = "AETHERGLASS / WIDGET SHOWCASE"
+
+[node name="VisualizerGallery" type="Button" parent="Frame"]
+layout_mode = 0
+offset_left = 530
+offset_top = 18
+offset_right = 762
+offset_bottom = 64
+theme = ExtResource("Interface")
+theme_type_variation = &"Navigate"
+text = "Visualizer Studio   →"
+
+[node name="PreviewTitle" type="Label" parent="Frame"]
+layout_mode = 0
+offset_left = 44
+offset_top = 88
+offset_right = 294
+offset_bottom = 116
+theme_override_font_sizes/font_size = 17
+text = "Material preview"
+
+[node name="View" type="HBoxContainer" parent="Frame"]
+layout_mode = 0
+offset_left = 505
+offset_top = 76
+offset_right = 762
+offset_bottom = 112
+theme = ExtResource("Interface")
+theme_override_constants/separation = 6
+
+[node name="Energy" type="Button" parent="Frame/View"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("View")
+text = "Energy"
+
+[node name="GameMeters" type="Button" parent="Frame/View"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(139, 0)
+layout_mode = 2
+toggle_mode = true
+button_group = SubResource("View")
+text = "Game meters"
+
+[node name="Preview" type="PanelContainer" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 42
+offset_top = 120
+offset_right = 762
+offset_bottom = 310
+script = ExtResource("Panel")
+shared_material = SubResource("Shared")
+
+[node name="EnergyBody" type="VBoxContainer" parent="Frame/Preview"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Capacity" type="HBoxContainer" parent="Frame/Preview/EnergyBody"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("Capacity")
+current_amount = 72
+caption = "Energy"
+
+[node name="Meters" parent="Frame/Preview" instance=ExtResource("Meters")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="WidgetTitle" type="Label" parent="Frame"]
+layout_mode = 0
+offset_left = 44
+offset_top = 335
+offset_right = 299
+offset_bottom = 363
+theme_override_font_sizes/font_size = 17
+text = "Widgets"
+
+[node name="WidgetPanel" type="PanelContainer" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 42
+offset_top = 365
+offset_right = 762
+offset_bottom = 730
+script = ExtResource("Panel")
+shared_material = SubResource("Shared")
+
+[node name="Widgets" type="VBoxContainer" parent="Frame/WidgetPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Actions" type="HBoxContainer" parent="Frame/WidgetPanel/Widgets"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Activate" type="Button" parent="Frame/WidgetPanel/Widgets/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Activate"
+script = ExtResource("Button")
+shared_material = SubResource("Shared")
+
+[node name="Reset" type="Button" parent="Frame/WidgetPanel/Widgets/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Reset"
+script = ExtResource("Button")
+shared_material = SubResource("Shared")
+
+[node name="Readout" type="Label" parent="Frame/WidgetPanel/Widgets/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Activations: 0"
+
+[node name="EnableActions" type="CheckBox" parent="Frame/WidgetPanel/Widgets"]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = true
+text = "Enable actions"
+script = ExtResource("Check")
+shared_material = SubResource("Shared")
+
+[node name="Row" type="HBoxContainer" parent="Frame/WidgetPanel/Widgets"]
+layout_mode = 2
+theme_override_constants/separation = 14
+size_flags_vertical = 3
+
+[node name="Loadouts" type="HBoxContainer" parent="Frame/WidgetPanel/Widgets/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Scroll" type="ScrollContainer" parent="Frame/WidgetPanel/Widgets/Row/Loadouts"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Items" type="VBoxContainer" parent="Frame/WidgetPanel/Widgets/Row/Loadouts/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+size_flags_horizontal = 3
+
+[node name="Loadout" type="Button" parent="Frame/WidgetPanel/Widgets/Row/Loadouts/Scroll/Items"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Loadout"
+script = ExtResource("Button")
+shared_material = SubResource("Shared")
+size_flags_horizontal = 3
+
+[node name="ScrollBar" type="VScrollBar" parent="Frame/WidgetPanel/Widgets/Row/Loadouts" node_paths=PackedStringArray("scroll_target")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("Scroll")
+shared_material = SubResource("Shared")
+scroll_target = NodePath("../Scroll")
+
+[node name="NestedPanel" type="PanelContainer" parent="Frame/WidgetPanel/Widgets/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(270, 0)
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("Panel")
+shared_material = SubResource("Shared")
+
+[node name="Local" type="VBoxContainer" parent="Frame/WidgetPanel/Widgets/Row/NestedPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Frame/WidgetPanel/Widgets/Row/NestedPanel/Local"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Local material override"
+
+[node name="LocalButton" type="Button" parent="Frame/WidgetPanel/Widgets/Row/NestedPanel/Local"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Simulate low energy"
+script = ExtResource("Button")
+shared_material = SubResource("Shared")
+local_material = SubResource("Normal")
+
+[node name="Condition" type="Label" parent="Frame/WidgetPanel/Widgets/Row/NestedPanel/Local"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Energy: normal"
+
+[node name="Sidebar" type="Control" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 794
+offset_top = 20
+offset_right = 1254
+offset_bottom = 780
+script = ExtResource("Sidebar")
+heading = "Material controls"
+toggle_effects = SubResource("CaretLight")
+shared_material = SubResource("Shared")
+
+[node name="FPS" type="Label" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1158
+offset_top = 0
+offset_right = 1258
+offset_bottom = 20
+theme_override_font_sizes/font_size = 14
+text = "FPS —"
+
+[connection signal="pressed" from="Frame/VisualizerGallery" to="." method="_open_studio"]
+[connection signal="toggled" from="Frame/View/GameMeters" to="." method="_show_meters"]
+[connection signal="pressed" from="Frame/WidgetPanel/Widgets/Actions/Activate" to="." method="_activate"]
+[connection signal="pressed" from="Frame/WidgetPanel/Widgets/Actions/Reset" to="." method="_reset"]
+[connection signal="toggled" from="Frame/WidgetPanel/Widgets/EnableActions" to="." method="_enable_actions"]
+[connection signal="pressed" from="Frame/WidgetPanel/Widgets/Row/NestedPanel/Local/LocalButton" to="." method="_toggle_warning"]

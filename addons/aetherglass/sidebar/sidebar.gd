@@ -3,6 +3,7 @@ class_name AetherglassSidebar
 extends Control
 ## Right-edge overlay using the original AetherglassPanel. Collapse keeps content alive.
 signal collapsed_changed(collapsed: bool)
+const SKIN = preload("res://addons/aetherglass/widgets/widget_skin.gd")
 @export var heading: String = "Controls":
     set(value):
         heading=value
@@ -36,6 +37,8 @@ func _ready() -> void:
     mouse_filter=Control.MOUSE_FILTER_IGNORE
     _ensure_ui()
     resized.connect(_sync_layout)
+    _panel._glass_material.changed.connect(_sync_toggle_mode)
+    _sync_toggle_mode()
     _sync_layout()
 ## Build content in code before or after adding the sidebar to the scene tree.
 func get_content_container() -> VBoxContainer:
@@ -56,6 +59,7 @@ func _ensure_ui() -> void:
     column.add_theme_constant_override("separation",8)
     _panel.add_child(column)
     _header=HBoxContainer.new()
+    _header.layout_direction = Control.LAYOUT_DIRECTION_LTR
     column.add_child(_header)
     _heading=Label.new()
     _heading.name="Heading"
@@ -78,7 +82,7 @@ func _ensure_ui() -> void:
     _toggle.add_theme_font_size_override("font_size",24)
     _toggle.custom_minimum_size=Vector2(36,36)
     _toggle.focus_mode=Control.FOCUS_ALL
-    _style_toggle()
+    SKIN.apply(_toggle, 0.0, 0.9)
     _toggle_glass=AetherglassEffectPanel.new()
     _toggle_glass.name="ToggleGlass"
     _toggle_glass.show_behind_parent=true
@@ -91,31 +95,28 @@ func _ensure_ui() -> void:
     _toggle.pressed.connect(toggle)
     add_child(_toggle,false,Node.INTERNAL_MODE_BACK)
     _sync_layout()
-func _style_toggle() -> void:
-    # The glass remains visible behind the arrow; state feedback is a light wash.
-    for state in ["normal", "hover", "pressed", "disabled"]:
-        var skin:=StyleBoxFlat.new()
-        skin.bg_color=Color(1.0,1.0,1.0,0.07 if state=="hover" else (0.12 if state=="pressed" else 0.0))
-        skin.set_corner_radius_all(8)
-        _toggle.add_theme_stylebox_override(state,skin)
-    var focus:=StyleBoxFlat.new()
-    focus.draw_center=false
-    focus.border_color=Color(0.88,0.96,1.0,0.9)
-    focus.set_border_width_all(1)
-    focus.set_corner_radius_all(8)
-    _toggle.add_theme_stylebox_override("focus",focus)
-    for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-        _toggle.add_theme_color_override(state,Color(0.95,0.98,1.0))
+func _sync_toggle_mode() -> void:
+    # The arrow keeps its own colors and effects, but shares the body's capture requirement.
+    var live := _panel._glass_material.shader != AetherglassPanel.FLAT_SHADER
+    if _toggle_glass.glass_style.live_backdrop != live:
+        _toggle_glass.glass_style.live_backdrop = live
+
+func _notification(what: int) -> void:
+    if what == NOTIFICATION_LAYOUT_DIRECTION_CHANGED and is_node_ready():
+        # Children inherit direction after the parent notification. Keep the rail physically right.
+        _sync_layout.call_deferred()
+
 func _sync_layout() -> void:
     if not is_instance_valid(_panel): return
     _content.visible=not collapsed
     _header.visible=not collapsed
     var width:=minf(size.x,collapsed_width) if collapsed else size.x
-    _panel.position=Vector2(size.x-width,0)
     _panel.size=Vector2(width,size.y)
-    _toggle.position=Vector2(maxf(size.x-44.0,0.0),8)
+    _panel.position=Vector2(size.x-_panel.size.x,0)
     _toggle.size=Vector2(36,36)
+    _toggle.position=Vector2(maxf(size.x-44.0,0.0),8)
     _toggle_glass.size=_toggle.size
+    _toggle_glass.position=Vector2.ZERO
     _toggle.text="‹" if collapsed else "›"
     _toggle.tooltip_text=tr("Expand sidebar") if collapsed else tr("Collapse sidebar")
     _toggle.accessibility_name=_toggle.tooltip_text

@@ -4,16 +4,29 @@
 
 ## Run the supplied scenes
 
-Open the repository's `project.godot` and let import finish. Run the project (F5) for the interactive example. To isolate a control, open a scene below and run the current scene (F6).
+Open the repository's `project.godot` and let import finish. Run the project (F5) for the widget showcase. Choose **Game meters** for event-driven examples or **Visualizer Studio** to design a material. To isolate a control, open a scene below and run the current scene (F6).
 
 | Scene | What to inspect |
 |---|---|
-| `demo/light_study/demo.tscn` | Edge light, drifting frost, palette/speed controls, collapsible glass sidebar, FPS counter |
-| `demo/sidebar/sidebar_demo.tscn` | Separate settings-sidebar use case using the guide's exact function |
-| `demo/shader_gallery/shader_gallery.tscn` | Three standalone ShaderMaterials on stock ColorRects |
-| `demo/demo.tscn` | Two host dictionaries, styles, palettes, thresholds, and sliders |
-| `demo/panel_demo.tscn` | Background → shared backdrop → glass panel → sharp content |
-| `demo/capacity_demo.tscn` | Cargo readout configured to 95/100 kg |
+| [addons/aetherglass/examples/first_meter.tscn](../addons/aetherglass/examples/first_meter.tscn) | [One editable card and progress bar](getting_started.md#open-a-complete-panel-and-bar), also in the portable ZIP |
+| [demo/showcase/showcase.tscn](../demo/showcase/showcase.tscn) | Shared tint, controls, native scrolling and a nested local warning |
+| [demo/showcase/meters.tscn](../demo/showcase/meters.tscn) | [Four material fills](widgets.md#material-fills), editable starting values, button actions and event bindings |
+| [demo/showcase/inspector_setup.tscn](../demo/showcase/inspector_setup.tscn) | Inspector-authored shared and local materials |
+| [demo/visualizers/gallery.tscn](../demo/visualizers/gallery.tscn) | [Panel and bar previews, 15 patterns, base and glass settings, saved variants and a custom meter](visualizers.md) |
+| [demo/light_study/demo.tscn](../demo/light_study/demo.tscn) | Edge light, drifting frost, palette/speed controls, collapsible glass sidebar, FPS counter |
+| [demo/sidebar/sidebar_demo.tscn](../demo/sidebar/sidebar_demo.tscn) | Separate settings-sidebar use case using the guide's exact function |
+| [demo/shader_gallery/shader_gallery.tscn](../demo/shader_gallery/shader_gallery.tscn) | Three standalone ShaderMaterials on stock ColorRects |
+| [demo/demo.tscn](../demo/demo.tscn) | Two host dictionaries, styles, palettes, thresholds, and sliders |
+| [demo/panel_demo.tscn](../demo/panel_demo.tscn) | Background → shared backdrop → glass panel → sharp content |
+| [demo/capacity_demo.tscn](../demo/capacity_demo.tscn) | Cargo readout configured to 95/100 kg |
+
+### Start with a meter
+
+Use the [short shield script](../README.md#install-and-build-your-first-meter) on a copy of **FirstMeter**. For low-health lighting, independent base color and a pulse on impact, use the [full signal example](../addons/aetherglass/README.md#material-fills). The [four-meter example](../demo/showcase/meters.gd) shows one way to separate state changes from visual responses. For an optional audio source use [the bus setup](visualizers.md#optional-host-audio).
+
+### Try the inventory and energy demo
+
+Open [demo.tscn](../demo/demo.tscn) for this example.
 
 ![Original interactive demo at inventory 45/50 kg and energy storage 24/80 kWh.](assets/screenshots/examples_initial.webp)
 
@@ -27,7 +40,7 @@ Move the inventory slider to `60` and the energy slider to `60`. The existing sl
 
 ## Connect your own host
 
-In your scene, name the widget `Capacity` and enable **Access as Unique Name** from its Scene tree context menu. Attach a script to its owning scene root; `%Capacity` then resolves that node. The standalone examples do not require this flag until you use the following host script.
+In your scene, name the widget `Capacity` and enable **Access as Unique Name** from its Scene tree context menu. Attach a script to its owning CanvasLayer root. `%Capacity` then resolves that node. The standalone examples do not require this flag until you use the following host script.
 
 ```gdscript
 extends CanvasLayer
@@ -58,11 +71,6 @@ Call `inventory_changed` from your inventory system when its totals change. Anot
 
 `get_ratio()` preserves a valid ratio above 1 and returns -1 for invalid input. `status_changed(status, ratio)` fires on status transitions, not every value update. A parent connecting in its `_ready()` should read `get_status()` for the initial state because its child has already completed `_ready()`. Use [the API contract](api.md) for invalid input rules and signal details.
 
-The [effects walkthrough](effects.md) demonstrates the moving-background comparison and typed opt-in Resource. The original inventory/energy demo remains unchanged.
+The [effects walkthrough](effects.md) demonstrates the moving-background comparison and typed opt-in Resource. The [widget guide](widgets.md) covers sliders, buttons and scrollbar binding.
 
 For practical uses and setup for every supplied class, preset and texture, use the [catalog](components.md). For Material/CanvasItem use without a widget, use [standalone shaders](shaders.md).
-
-- `demo/showcase/showcase.tscn`: one material preview, real widgets, shared tint/effects and nested local warning.
-- `demo/showcase/inspector_setup.tscn`: Inspector-authored shared/local `.tres` material setup.
-
-See [widgets](widgets.md) for code examples.

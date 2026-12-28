@@ -1,7 +1,7 @@
 {
   "name": "Aetherglass",
-  "stage": "private-first-milestone",
-  "engine_test_target": "4.8.dev6.mono.official.8898c2b3d",
+  "stage": "private-release-candidate",
+  "engine_test_target": "4.8.dev7.mono.official.c971f93e7",
   "project_renderer": "gl_compatibility",
   "editor_plugin_required": false,
   "runtime_dependencies": [],
@@ -22,7 +22,8 @@
       "test": "res://tests/regression.gd",
       "configuration": "AetherglassCapacityIcons",
       "host_update": "set_capacity(amount: float, maximum: float)",
-      "signal": "status_changed(status: StringName, ratio: float)"
+      "signal": "status_changed(status: StringName, ratio: float)",
+      "fill": "fill_material"
     },
     {
       "class": "AetherglassEffectPanel",
@@ -113,7 +114,18 @@
       "shared_local_api": [
         "shared_material",
         "local_material"
-      ]
+      ],
+      "fill": "fill_material"
+    },
+    {
+      "class": "AetherglassProgressBar",
+      "base": "ProgressBar",
+      "script": "widgets/glass_progress_bar.gd",
+      "demo": "res://addons/aetherglass/examples/first_meter.tscn",
+      "test": "res://tests/progress_theme_regression.gd",
+      "configuration": "AetherglassMaterial",
+      "fill": "fill_material",
+      "host_update": "value, min_value, max_value or ratio"
     }
   ],
   "helpers": [
@@ -121,7 +133,10 @@
     "AetherglassStyle",
     "AetherglassCapacityIcons",
     "AetherglassEffectStyle",
-    "AetherglassMaterial"
+    "AetherglassEffectBinding",
+    "AetherglassMaterial",
+    "AetherglassVisualizer",
+    "AetherglassVisualizerInput"
   ],
   "license": "MIT",
   "license_file": "LICENSE",
@@ -146,6 +161,13 @@
       "screen_capture_required": true,
       "standalone_example": "res://demo/shader_gallery/shader_gallery.tscn",
       "documentation": "docs/shaders.md"
+    },
+    {
+      "file": "visualizers/visualizer.gdshader",
+      "type": "canvas_item",
+      "screen_capture_required": false,
+      "demo": "res://demo/visualizers/gallery.tscn",
+      "documentation": "docs/visualizers.md"
     }
   ],
   "documentation": {
@@ -155,6 +177,7 @@
     "sidebar": "docs/sidebar.md",
     "shaders": "docs/shaders.md",
     "api": "docs/api.md",
-    "widgets": "docs/widgets.md"
+    "widgets": "docs/widgets.md",
+    "visualizers": "docs/visualizers.md"
   }
 }

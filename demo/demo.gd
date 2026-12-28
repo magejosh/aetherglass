@@ -11,7 +11,6 @@ var indicators: Array[AetherglassCapacity] = []
 var sliders: Array[HSlider] = []
 func _ready() -> void:
 	theme = UI_THEME
-	queue_redraw()
 	add_child(BACKDROP.new())
 	var scroll := ScrollContainer.new()
 	scroll.name = "DemoScroll"

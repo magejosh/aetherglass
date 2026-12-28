@@ -1,18 +1,10 @@
-extends SceneTree
+extends "res://tests/suite.gd"
 const CAPACITY := preload("res://addons/aetherglass/capacity/capacity_indicator.gd")
 const PANEL := preload("res://addons/aetherglass/glass/glass_panel.gd")
 const STYLE := preload("res://addons/aetherglass/themes/frost.tres")
 const ICONS := preload("res://addons/aetherglass/icons/default_icons.tres")
 const UI_THEME := preload("res://addons/aetherglass/themes/default_theme.tres")
-var checks: int = 0
-var failures: int = 0
-func check(condition: bool, message: String) -> void:
-	checks += 1
-	if not condition:
-		failures += 1
-		push_error(message)
-func _initialize() -> void:
-	call_deferred("run")
+
 func run() -> void:
 	await reported_regressions()
 	var widget := CAPACITY.new()
@@ -25,6 +17,12 @@ func run() -> void:
 	for sample in [[5.0, 0.0], [5.0, -2.0], [-1.0, 100.0], [NAN, 100.0], [5.0, INF], [INF, 100.0]]:
 		widget.set_capacity(sample[0], sample[1])
 		check(widget.get_status() == &"unavailable", "invalid input handled")
+	widget.near_full_ratio = NAN
+	widget.set_capacity(95, 100)
+	check(widget.get_status() == &"near_full" and widget.near_full_ratio == 0.9, "NaN threshold uses default")
+	check(widget._amount.text == "Capacity: 95.0 / 100.0" and widget.tooltip_text.contains("100.0 — "), "clean units-free text")
+	widget.caption = ""
+	check(widget._amount.text == "95.0 / 100.0", "empty caption has no punctuation")
 	widget.near_full_ratio = 0.75
 	widget.set_capacity(75.0, 100.0)
 	check(widget.get_status() == &"near_full", "custom threshold")
@@ -40,7 +38,7 @@ func run() -> void:
 	var events: Array[StringName] = []
 	widget.status_changed.connect(func(status: StringName, _ratio: float) -> void: events.append(status))
 	widget.set_capacity(50.0, 100.0)
-	widget.set_capacity(55.0, 100.0)
+	widget.set_capacity(150.0, 300.0)
 	widget.set_capacity(200.0, 100.0)
 	check(events == [&"normal", &"over_capacity"], "one event per status transition")
 	var first := PANEL.new()
@@ -76,22 +74,30 @@ func run() -> void:
 	check(instance.indicators[0].get_combined_minimum_size().x > 200.0, "capacity minimum width includes internal layout")
 	check(instance.indicators[0]._amount.size.x > 100.0, "capacity internal layout sized")
 	check(first.get_theme_stylebox("panel").get_content_margin(SIDE_LEFT) == 18.0, "standalone transparent padding")
-	first.theme = UI_THEME
-	check(first.get_theme_stylebox("panel") == UI_THEME.get_stylebox("panel", "AetherglassPanel"), "panel theme change")
+	var host_theme := Theme.new()
+	var padding := StyleBoxEmpty.new()
+	padding.content_margin_left = 27.0
+	host_theme.set_stylebox("panel", "AetherglassPanel", padding)
+	first.theme = host_theme
+	check(first.get_theme_stylebox("panel") == padding, "panel theme change")
 	for path in ["res://demo/panel_demo.tscn", "res://demo/capacity_demo.tscn"]:
 		var example: PackedScene = load(path)
 		var example_instance: Node = example.instantiate()
 		root.add_child(example_instance)
 		await process_frame
-		check(example_instance.get_child_count() > 0, "component example loads: " + path)
+		if path.ends_with("panel_demo.tscn"):
+			var glass := example_instance.get_node_or_null("GlassPanel")
+			check(glass is AetherglassPanel and glass.get_node_or_null("Content") is Label, "panel example shows glass and content")
+		else:
+			var cargo := example_instance.get_node_or_null("Capacity") as AetherglassCapacity
+			check(cargo != null and cargo.caption == "Cargo" and cargo.current_amount == 95 and cargo.get_status() == &"near_full", "capacity example shows near-full cargo")
 		example_instance.queue_free()
-	print("AETHERGLASS: %d checks, %d failures" % [checks, failures])
 	widget.queue_free()
 	first.queue_free()
 	second.queue_free()
 	instance.queue_free()
 	await process_frame
-	quit(0 if failures == 0 else 1)
+	finish("AETHERGLASS")
 
 func reported_regressions() -> void:
 	var panel := PANEL.new()
@@ -109,6 +115,16 @@ func reported_regressions() -> void:
 	await process_frame
 	await process_frame
 	check(Rect2(panel._surface.position, panel._surface.size) == Rect2(Vector2.ZERO, panel.size), "QA4: resize retains full glass bounds")
+	panel.layout_direction = Control.LAYOUT_DIRECTION_RTL
+	panel.size = Vector2(360, 180)
+	await frames()
+	check(panel._surface.position == Vector2.ZERO and panel._surface.size == panel.size, "RTL panel covers its bounds")
+	var invalid := AetherglassStyle.new()
+	invalid.opacity = NAN
+	invalid.blur_spacing = NAN
+	invalid.blur_lod = NAN
+	invalid.rim_strength = NAN
+	check(invalid.opacity == 0.94 and invalid.blur_spacing == 7 and invalid.blur_lod == 3 and invalid.rim_strength == 1, "nonfinite glass parameters use defaults")
 	var fallback_style: AetherglassStyle = STYLE
 	var original_opacity: float = fallback_style.opacity
 	fallback_style.opacity = 0.42

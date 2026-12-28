@@ -23,20 +23,15 @@ func _ready() -> void:
     SKIN.apply(self,content_padding)
     var empty:=SKIN.empty_icon(26)
     for key in ["checked","unchecked","checked_disabled","unchecked_disabled","radio_checked","radio_unchecked","radio_checked_disabled","radio_unchecked_disabled"]:add_theme_icon_override(key,empty)
-    _glass=AetherglassMaterialPanel.new()
-    _glass.name="CheckGlass"
-    _glass.content_padding=0.0
-    _glass.radius_override=6.0
-    _glass.show_behind_parent=true
-    _glass.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    _glass = SKIN.layer("CheckGlass", 6.0)
+    _sync_material()
     add_child(_glass,false,Node.INTERNAL_MODE_FRONT)
-    _mark=Control.new()
-    _mark.set_script(MARK)
+    _mark=MARK.new()
+    _mark.layout_direction = Control.LAYOUT_DIRECTION_LTR
     _mark.mouse_filter=Control.MOUSE_FILTER_IGNORE
     add_child(_mark,false,Node.INTERNAL_MODE_BACK)
     toggled.connect(func(_checked:bool):_mark.checked=button_pressed)
     resized.connect(_sync_layout)
-    _sync_material()
     _sync_layout()
     _mark.checked=button_pressed
     _sync_theme()
@@ -45,14 +40,17 @@ func _sync_material() -> void:
         _glass.shared_material=shared_material
         _glass.local_material=local_material
 func _sync_layout() -> void:
-    _glass.position=Vector2(content_padding,maxf((size.y-26.0)*0.5,0.0))
-    _glass.size=Vector2(26,26)
-    _mark.position=_glass.position
-    _mark.size=_glass.size
+    var x := size.x - content_padding - 26.0 if is_layout_rtl() else content_padding
+    _glass.size = Vector2(26,26)
+    _glass.position = Vector2(x, maxf((size.y - 26.0) * 0.5, 0.0))
+    _mark.size = _glass.size
+    _mark.position = _glass.position
 
 func _notification(what:int) -> void:
     if what==NOTIFICATION_THEME_CHANGED and is_node_ready():_sync_theme()
-    if what==NOTIFICATION_DRAW and is_instance_valid(_glass):
+    if what == NOTIFICATION_LAYOUT_DIRECTION_CHANGED and is_node_ready(): _sync_layout()
+    if what==NOTIFICATION_DRAW and is_instance_valid(_mark):
+        if _mark.checked != button_pressed: _mark.checked = button_pressed
         var alpha:=0.45 if disabled else 1.0
         if _glass.opacity_scale!=alpha:_glass.opacity_scale=alpha
         _mark.modulate=Color(1,1,1,alpha)

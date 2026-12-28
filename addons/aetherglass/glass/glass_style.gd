@@ -4,7 +4,7 @@ extends Resource
 ## Shared styles intentionally update all panels. Duplicate before local edits.
 @export_range(0.0, 1.0) var opacity: float = 0.94:
 	set(value):
-		opacity = clampf(value, 0.0, 1.0)
+		opacity = clampf(value, 0.0, 1.0) if is_finite(value) else 0.94
 		emit_changed()
 @export var tint: Color = Color(0.91, 0.93, 0.95):
 	set(value):
@@ -12,15 +12,15 @@ extends Resource
 		emit_changed()
 @export_range(0.0, 64.0) var corner_radius: float = 12.0:
 	set(value):
-		corner_radius = maxf(value, 0.0)
+		corner_radius = maxf(value, 0.0) if is_finite(value) else 12.0
 		emit_changed()
 @export_range(0.0, 16.0) var blur_spacing: float = 7.0:
 	set(value):
-		blur_spacing = clampf(value, 0.0, 16.0)
+		blur_spacing = clampf(value, 0.0, 16.0) if is_finite(value) else 7.0
 		emit_changed()
 @export_range(0.0, 5.0) var blur_lod: float = 3.0:
 	set(value):
-		blur_lod = clampf(value, 0.0, 5.0)
+		blur_lod = clampf(value, 0.0, 5.0) if is_finite(value) else 3.0
 		emit_changed()
 @export var diffusion_enabled: bool = true:
 	set(value):
@@ -32,5 +32,5 @@ extends Resource
 		emit_changed()
 @export_range(0.0, 1.0) var rim_strength: float = 1.0:
 	set(value):
-		rim_strength = clampf(value, 0.0, 1.0)
+		rim_strength = clampf(value, 0.0, 1.0) if is_finite(value) else 1.0
 		emit_changed()

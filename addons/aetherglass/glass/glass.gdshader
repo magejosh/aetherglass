@@ -13,31 +13,37 @@ float rounded_distance(vec2 point, vec2 extent, float radius) {
  vec2 q = abs(point) - extent + vec2(radius);
  return length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - radius;
 }
-float weight(int value) {
- if (value == 0 || value == 4) { return 1.0; }
- if (value == 1 || value == 3) { return 4.0; }
- return 6.0;
-}
+const float kernel[5] = float[5](1.0, 4.0, 6.0, 4.0, 1.0);
 void fragment() {
  vec2 point = (UV - vec2(0.5)) * quad_size;
  vec2 extent = max(quad_size * 0.5, vec2(0.5));
  float radius = min(corner_radius, min(extent.x, extent.y));
  float distance = rounded_distance(point, extent, radius);
- if (distance > 0.5) {
-  float shadow = (1.0 - smoothstep(0.0, 4.5, max(distance, 0.0))) * 0.13;
+ if (opacity <= 0.0 || tint.a <= 0.0) {
+  COLOR = vec4(0.0);
+ } else if (distance > 0.5) {
+  float shadow = (1.0 - smoothstep(0.0, 4.5, distance)) * 0.13;
   COLOR = vec4(0.0, 0.0, 0.0, shadow);
  } else {
-  vec3 diffuse = vec3(0.0);
-  // Mip-filtered taps remove sparse-kernel ghosts; one shared scene copy supplies panels.
-  if (diffusion_enabled) {
-  for (int y = 0; y < 5; y++) {
-   for (int x = 0; x < 5; x++) {
-    vec2 offset = vec2(float(x - 2), float(y - 2)) * SCREEN_PIXEL_SIZE * sample_spacing;
-    diffuse += textureLod(backdrop, clamp(SCREEN_UV + offset, vec2(0.0), vec2(1.0)), blur_lod).rgb * weight(x) * weight(y);
+  vec3 diffuse;
+  if (!diffusion_enabled) {
+   diffuse = textureLod(backdrop, SCREEN_UV, 0.0).rgb;
+  } else {
+   if (sample_spacing == 0.0) {
+    diffuse = textureLod(backdrop, SCREEN_UV, blur_lod).rgb;
+   } else {
+    // repeat_disable clamps at the viewport edges. Retain the full 5x5 mip-filtered kernel.
+    vec2 stride = SCREEN_PIXEL_SIZE * sample_spacing;
+    diffuse = vec3(0.0);
+    for (int y = 0; y < 5; y++) {
+     for (int x = 0; x < 5; x++) {
+      vec2 offset = vec2(float(x - 2), float(y - 2)) * stride;
+      diffuse += textureLod(backdrop, SCREEN_UV + offset, blur_lod).rgb * kernel[x] * kernel[y];
+     }
+    }
+    diffuse *= 1.0 / 256.0;
    }
   }
-  diffuse /= 256.0;
-  } else { diffuse = textureLod(backdrop, SCREEN_UV, 0.0).rgb; }
   // Multiplicative tint preserves scene hue and cannot illuminate a black backdrop.
   vec3 frost = diffuse * tint.rgb;
   float rim = 1.0 - smoothstep(0.0, 1.7, abs(distance + 0.35));

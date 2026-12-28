@@ -5,3 +5,7 @@ override.cfg
 export.cfg
 export_presets.cfg
 evidence/
+
+# Reproducible local release outputs.
+dist/
+__pycache__/

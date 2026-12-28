@@ -4,6 +4,7 @@ extends HBoxContainer
 ## Presentation only. Host owns models, conversions, limits and persistence.
 signal status_changed(status: StringName, ratio: float)
 const DEFAULT_THEME: Theme = preload("res://addons/aetherglass/themes/default_theme.tres")
+const SKIN = preload("res://addons/aetherglass/widgets/widget_skin.gd")
 const DEFAULT_ICONS: Resource = preload("res://addons/aetherglass/icons/default_icons.tres")
 @export var current_amount: float = 0.0:
 	set(value):
@@ -15,7 +16,7 @@ const DEFAULT_ICONS: Resource = preload("res://addons/aetherglass/icons/default_
 		_refresh()
 @export_range(0.0, 1.0) var near_full_ratio: float = 0.9:
 	set(value):
-		near_full_ratio = clampf(value, 0.0, 1.0)
+		near_full_ratio = clampf(value, 0.0, 1.0) if is_finite(value) else 0.9
 		_refresh()
 @export var caption: String = "Capacity":
 	set(value):
@@ -30,11 +31,20 @@ const DEFAULT_ICONS: Resource = preload("res://addons/aetherglass/icons/default_
 		icon_set = value
 		_observe_icons()
 		_refresh()
+## Optional material for just the filled part of the gauge.
+@export var fill_material: AetherglassMaterial:
+	set(value):
+		fill_material = value
+		if is_instance_valid(_gauge): _gauge.fill_material = value
+@export_range(1.0, 128.0, 1.0, "or_greater") var gauge_height := 10.0:
+	set(value):
+		gauge_height = maxf(1.0, value) if is_finite(value) else 10.0
+		if is_instance_valid(_gauge): _gauge.custom_minimum_size.y = gauge_height
 var _observed_icons: AetherglassCapacityIcons
 var _icon: TextureRect
 var _amount: Label
 var _warning: Label
-var _gauge: ProgressBar
+var _gauge: AetherglassProgressBar
 var _last_status: StringName = &""
 var _batch_update: bool = false
 func _init() -> void:
@@ -54,14 +64,16 @@ func _ready() -> void:
 	_amount = Label.new()
 	_amount.name = "Amount"
 	content.add_child(_amount)
-	_gauge = ProgressBar.new()
+	_gauge = AetherglassProgressBar.new()
 	_gauge.name = "Fill"
-	_gauge.custom_minimum_size.y = 10
+	_gauge.custom_minimum_size.y = gauge_height
+	_gauge.fill_material = fill_material
 	_gauge.show_percentage = false
 	content.add_child(_gauge)
 	_warning = Label.new()
 	_warning.name = "Warning"
 	content.add_child(_warning)
+	_sync_gauge_style()
 	_refresh()
 func _observe_icons() -> void:
 	var effective: AetherglassCapacityIcons = icon_set if icon_set != null else DEFAULT_ICONS
@@ -72,6 +84,8 @@ func _observe_icons() -> void:
 	_observed_icons = effective
 	_observed_icons.changed.connect(_refresh)
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_THEME_CHANGED and is_instance_valid(_gauge):
+		_sync_gauge_style()
 	if what == NOTIFICATION_THEME_CHANGED or what == NOTIFICATION_TRANSLATION_CHANGED:
 		_refresh()
 ## Atomic update; invalid values show Unavailable. No gameplay enforcement.
@@ -87,7 +101,9 @@ func get_ratio() -> float:
 	var ratio: float = current_amount / maximum_amount
 	return ratio if is_finite(ratio) else -1.0
 func get_status() -> StringName:
-	var ratio: float = get_ratio()
+	return _status_for(get_ratio())
+
+func _status_for(ratio: float) -> StringName:
 	if ratio < 0.0:
 		return &"unavailable"
 	if ratio > 1.0:
@@ -98,8 +114,11 @@ func get_status() -> StringName:
 		return &"near_full"
 	return &"normal"
 func get_status_icon() -> Texture2D:
+	return _icon_for(get_status())
+
+func _icon_for(status: StringName) -> Texture2D:
 	var icons: AetherglassCapacityIcons = icon_set if icon_set != null else DEFAULT_ICONS
-	match get_status():
+	match status:
 		&"near_full": return icons.near_full
 		&"full": return icons.full
 		&"over_capacity": return icons.over_capacity
@@ -108,17 +127,21 @@ func get_status_icon() -> Texture2D:
 func _refresh() -> void:
 	if not is_instance_valid(_amount) or _batch_update:
 		return
-	var status: StringName = get_status()
-	var ratio: float = get_ratio()
-	_icon.texture = get_status_icon()
-	# Preserve layout even when the host removes an icon.
-	_icon.self_modulate.a = 1.0 if _icon.texture != null else 0.0
-	_amount.text = "%s: %.1f / %.1f %s" % [tr(caption), current_amount, maximum_amount, tr(units)] if ratio >= 0.0 else tr(caption)
+	var ratio := get_ratio()
+	var status := _status_for(ratio)
+	_icon.texture = _icon_for(status)
+	var text := tr(caption)
+	if ratio >= 0.0:
+		if not text.is_empty():
+			text += ": "
+		text += "%.1f / %.1f" % [current_amount, maximum_amount]
+		if not units.is_empty():
+			text += " " + tr(units)
+	_amount.text = text
 	_gauge.value = clampf(ratio, 0.0, 1.0) * 100.0
-	_sync_gauge_style()
 	var messages: Dictionary = {&"normal": "", &"near_full": tr("Near capacity"), &"full": tr("At capacity"), &"over_capacity": tr("Over capacity"), &"unavailable": tr("Unavailable")}
 	_warning.text = messages[status]
-	var color: Color = get_theme_color(status, "AetherglassCapacity") if has_theme_color(status, "AetherglassCapacity") else DEFAULT_THEME.get_color(status, "AetherglassCapacity")
+	var color := SKIN.theme_color(self, status, "AetherglassCapacity")
 	_warning.add_theme_color_override("font_color", color)
 	_icon.modulate = color
 	tooltip_text = _amount.text + (" — " + _warning.text if not _warning.text.is_empty() else "")
@@ -129,13 +152,6 @@ func _refresh() -> void:
 ## Theme StyleBoxes preserve the real native ProgressBar's geometry and value.
 func _sync_gauge_style() -> void:
 	for mapping in [["background","gauge_background"],["fill","gauge_fill"]]:
-		var source:StyleBox=DEFAULT_THEME.get_stylebox(mapping[1],"AetherglassCapacity")
-		var ancestor:Node=self
-		while ancestor!=null:
-			if ancestor is Control and ancestor.theme!=null and ancestor.theme.has_stylebox(mapping[1],"AetherglassCapacity"):
-				source=ancestor.theme.get_stylebox(mapping[1],"AetherglassCapacity")
-				break
-			ancestor=ancestor.get_parent()
-		if has_theme_stylebox_override(mapping[1]):source=get_theme_stylebox(mapping[1],"AetherglassCapacity")
+		var source := SKIN.theme_style(self, mapping[1], "AetherglassCapacity")
 		if not _gauge.has_theme_stylebox_override(mapping[0]) or _gauge.get_theme_stylebox(mapping[0])!=source:
 			_gauge.add_theme_stylebox_override(mapping[0],source)

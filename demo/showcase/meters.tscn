@@ -1,0 +1,371 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://demo/showcase/meters.gd" id="Controller"]
+[ext_resource type="Theme" path="res://demo/interface.tres" id="Theme"]
+[ext_resource type="Script" path="res://addons/aetherglass/widgets/glass_progress_bar.gd" id="Bar"]
+[ext_resource type="Script" path="res://addons/aetherglass/glass/glass_style.gd" id="Style"]
+[ext_resource type="Script" path="res://addons/aetherglass/glass/effect_style.gd" id="Light"]
+[ext_resource type="Script" path="res://addons/aetherglass/visualizers/visualizer.gd" id="Look"]
+[ext_resource type="Script" path="res://addons/aetherglass/glass/glass_material.gd" id="Material"]
+[ext_resource type="Script" path="res://addons/aetherglass/glass/effect_binding.gd" id="Binding"]
+
+[sub_resource type="StyleBoxFlat" id="Track"]
+bg_color = Color(0.039216, 0.090196, 0.14902, 0.87)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.588235, 0.733333, 0.870588, 0.4)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[sub_resource type="Resource" id="HealthGlass"]
+resource_local_to_scene = true
+script = ExtResource("Style")
+corner_radius = 8
+opacity = 0.98
+blur_spacing = 3
+rim_strength = 0.72
+
+[sub_resource type="Resource" id="HealthLight"]
+resource_local_to_scene = true
+script = ExtResource("Light")
+palette = PackedColorArray(1, 0.392157, 0.219608, 1)
+spread_px = 18
+brightness = 0.68
+
+[sub_resource type="Resource" id="HealthPattern"]
+resource_local_to_scene = true
+script = ExtResource("Look")
+pattern = 8
+shadow = Color(0.662745, 0.066667, 0.321569, 1)
+midtone = Color(1, 0.215686, 0.305882, 1)
+highlight = Color(1, 0.894118, 0.639216, 1)
+intensity = 0.91
+speed = 0.86
+pattern_scale = 1.32
+aspect_correction = 0.02
+gain = 1.15
+
+[sub_resource type="Resource" id="HealthMaterial"]
+resource_local_to_scene = true
+script = ExtResource("Material")
+glass_style = SubResource("HealthGlass")
+effects = SubResource("HealthLight")
+visualizer = SubResource("HealthPattern")
+tint_color = Color(1, 0.215686, 0.305882, 1)
+tint_strength = 0.62
+
+[sub_resource type="Resource" id="ManaGlass"]
+resource_local_to_scene = true
+script = ExtResource("Style")
+corner_radius = 8
+opacity = 0.98
+blur_spacing = 3
+rim_strength = 0.72
+
+[sub_resource type="Resource" id="ManaLight"]
+resource_local_to_scene = true
+script = ExtResource("Light")
+palette = PackedColorArray(0.070588, 0.596078, 1, 1)
+spread_px = 18
+brightness = 0.68
+
+[sub_resource type="Resource" id="ManaPattern"]
+resource_local_to_scene = true
+script = ExtResource("Look")
+pattern = 7
+shadow = Color(0.203922, 0.07451, 0.788235, 1)
+midtone = Color(0.070588, 0.596078, 1, 1)
+highlight = Color(0.505882, 1, 0.956863, 1)
+intensity = 0.91
+speed = 0.65
+pattern_scale = 0.66
+aspect_correction = 0.52
+gain = 1.15
+
+[sub_resource type="Resource" id="ManaMaterial"]
+resource_local_to_scene = true
+script = ExtResource("Material")
+glass_style = SubResource("ManaGlass")
+effects = SubResource("ManaLight")
+visualizer = SubResource("ManaPattern")
+tint_color = Color(0.070588, 0.596078, 1, 1)
+tint_strength = 0.62
+
+[sub_resource type="Resource" id="ShieldGlass"]
+resource_local_to_scene = true
+script = ExtResource("Style")
+corner_radius = 8
+opacity = 0.98
+blur_spacing = 3
+rim_strength = 0.72
+
+[sub_resource type="Resource" id="ShieldLight"]
+resource_local_to_scene = true
+script = ExtResource("Light")
+palette = PackedColorArray(0, 0.870588, 0.772549, 1)
+spread_px = 18
+brightness = 0.68
+
+[sub_resource type="Resource" id="ShieldPattern"]
+resource_local_to_scene = true
+script = ExtResource("Look")
+pattern = 10
+shadow = Color(0.011765, 0.388235, 0.545098, 1)
+midtone = Color(0, 0.870588, 0.772549, 1)
+highlight = Color(0.870588, 1, 0.941176, 1)
+intensity = 0.91
+speed = 0.45
+pattern_scale = 0.68
+aspect_correction = 0.65
+gain = 1.15
+
+[sub_resource type="Resource" id="ShieldMaterial"]
+resource_local_to_scene = true
+script = ExtResource("Material")
+glass_style = SubResource("ShieldGlass")
+effects = SubResource("ShieldLight")
+visualizer = SubResource("ShieldPattern")
+tint_color = Color(0, 0.870588, 0.772549, 1)
+tint_strength = 0.62
+
+[sub_resource type="Resource" id="CombatGlass"]
+resource_local_to_scene = true
+script = ExtResource("Style")
+corner_radius = 8
+opacity = 0.98
+blur_spacing = 3
+rim_strength = 0.72
+
+[sub_resource type="Resource" id="CombatLight"]
+resource_local_to_scene = true
+script = ExtResource("Light")
+palette = PackedColorArray(1, 0.517647, 0.160784, 1)
+spread_px = 18
+brightness = 0.68
+
+[sub_resource type="Resource" id="CombatPattern"]
+resource_local_to_scene = true
+script = ExtResource("Look")
+pattern = 9
+shadow = Color(0.811765, 0.145098, 0.341176, 1)
+midtone = Color(1, 0.517647, 0.160784, 1)
+highlight = Color(1, 0.976471, 0.654902, 1)
+intensity = 0.91
+speed = 0.56
+pattern_scale = 0.88
+aspect_correction = 0.055
+gain = 1.15
+
+[sub_resource type="Resource" id="CombatMaterial"]
+resource_local_to_scene = true
+script = ExtResource("Material")
+glass_style = SubResource("CombatGlass")
+effects = SubResource("CombatLight")
+visualizer = SubResource("CombatPattern")
+tint_color = Color(1, 0.517647, 0.160784, 1)
+tint_strength = 0.62
+
+[sub_resource type="Resource" id="LowHealth"]
+resource_local_to_scene = true
+script = ExtResource("Binding")
+target = SubResource("HealthLight")
+parameter = &"edge_light_enabled"
+
+[sub_resource type="Resource" id="CombatSpeed"]
+resource_local_to_scene = true
+script = ExtResource("Binding")
+target = SubResource("CombatPattern")
+parameter = &"speed"
+
+[node name="Meters" type="VBoxContainer"]
+offset_right = 684
+offset_bottom = 154
+theme = ExtResource("Theme")
+theme_override_constants/separation = 10
+script = ExtResource("Controller")
+low_health_light = SubResource("LowHealth")
+combat_speed = SubResource("CombatSpeed")
+
+[node name="Values" type="GridContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="HealthMeter" type="VBoxContainer" parent="Values"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 2
+
+[node name="Legend" type="HBoxContainer" parent="Values/HealthMeter"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Values/HealthMeter/Legend"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+text = "Health"
+
+[node name="Effect" type="Label" parent="Values/HealthMeter/Legend"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.894118, 0.639216, 1)
+theme_override_font_sizes/font_size = 13
+text = "Radial pulse"
+
+[node name="Health" type="ProgressBar" parent="Values/HealthMeter"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.031373, 0.078431, 0.160784, 0.92)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+theme_override_styles/background = SubResource("Track")
+value = 82
+script = ExtResource("Bar")
+fill_material = SubResource("HealthMaterial")
+
+[node name="ManaMeter" type="VBoxContainer" parent="Values"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 2
+
+[node name="Legend" type="HBoxContainer" parent="Values/ManaMeter"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Values/ManaMeter/Legend"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+text = "Mana"
+
+[node name="Effect" type="Label" parent="Values/ManaMeter/Legend"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.505882, 1, 0.956863, 1)
+theme_override_font_sizes/font_size = 13
+text = "Voronoi"
+
+[node name="Mana" type="ProgressBar" parent="Values/ManaMeter"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.031373, 0.078431, 0.160784, 0.92)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+theme_override_styles/background = SubResource("Track")
+value = 76
+script = ExtResource("Bar")
+fill_material = SubResource("ManaMaterial")
+
+[node name="ShieldMeter" type="VBoxContainer" parent="Values"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 2
+
+[node name="Legend" type="HBoxContainer" parent="Values/ShieldMeter"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Values/ShieldMeter/Legend"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+text = "Shield"
+
+[node name="Effect" type="Label" parent="Values/ShieldMeter/Legend"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.870588, 1, 0.941176, 1)
+theme_override_font_sizes/font_size = 13
+text = "Tessellation"
+
+[node name="Shield" type="ProgressBar" parent="Values/ShieldMeter"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.031373, 0.078431, 0.160784, 0.92)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+theme_override_styles/background = SubResource("Track")
+value = 94
+script = ExtResource("Bar")
+fill_material = SubResource("ShieldMaterial")
+
+[node name="CombatMeter" type="VBoxContainer" parent="Values"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 2
+
+[node name="Legend" type="HBoxContainer" parent="Values/CombatMeter"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Values/CombatMeter/Legend"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+text = "Combat"
+
+[node name="Effect" type="Label" parent="Values/CombatMeter/Legend"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.976471, 0.654902, 1)
+theme_override_font_sizes/font_size = 13
+text = "Vortex"
+
+[node name="Combat" type="ProgressBar" parent="Values/CombatMeter"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.031373, 0.078431, 0.160784, 0.92)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+theme_override_styles/background = SubResource("Track")
+value = 48
+script = ExtResource("Bar")
+fill_material = SubResource("CombatMaterial")
+
+[node name="Actions" type="HBoxContainer" parent="."]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Hit" type="Button" parent="Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Lose health and shield. The rim glows at low health."
+text = "Take hit"
+
+[node name="Cast" type="Button" parent="Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Spend mana and accelerate the combat vortex."
+text = "Cast spell"
+
+[node name="Guard" type="Button" parent="Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Repair shield facets and reduce combat."
+text = "Guard"
+
+[node name="Reset" type="Button" parent="Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Return to the starting values."
+text = "Restore all"
+
+[connection signal="pressed" from="Actions/Hit" to="." method="_hit"]
+[connection signal="pressed" from="Actions/Cast" to="." method="_cast"]
+[connection signal="pressed" from="Actions/Guard" to="." method="_guard"]
+[connection signal="pressed" from="Actions/Reset" to="." method="_reset"]

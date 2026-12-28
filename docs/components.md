@@ -2,17 +2,20 @@
 
 [Overview](../README.md) · [Install](getting_started.md) · [Shaders on their own](shaders.md) · [API](api.md)
 
-Choose the smallest piece that fits your game. You can use the packaged controls, their configuration Resources, or a shader independently. This catalog covers every public script class, shader file, saved preset/Theme, and default SVG in the add-on. The demo's FPS label and moving scenery are examples, not additional library widgets.
+Choose the smallest piece that fits your game. You can use the packaged controls, their configuration Resources, or a shader independently. This catalog covers every public script class, shader file, saved preset/Theme, and default SVG in the add-on. See the [widget table](#material-widgets) for controls that accept a material.
 
 | Public class | Purpose | Practical uses | First example |
 |---|---|---|---|
 | AetherglassPanel | Glass PanelContainer for ordinary Control children | Inventory window, dialogue card, HUD group | [Panel setup](getting_started.md) |
 | AetherglassBackdrop | One viewport capture before live glass | Several HUD panels sharing one background, UI over a 3D game's rendered view | [Capture ordering below](#aetherglassbackdrop) |
 | AetherglassStyle | Shared visual Resource | Frost/Ember themes, per-window tint, flat menu style | [Style editing](customizing.md) |
-| AetherglassCapacity | Host-fed amount, gauge, status and warning | Carry weight, battery charge, population/budget limit | [Host examples](examples.md) |
+| AetherglassCapacity | Host-fed amount, optional material gauge, status and warning | Carry weight, battery charge, population/budget limit | [Host examples](examples.md) |
 | AetherglassCapacityIcons | Four replaceable Texture2D slots | Game-specific capacity symbols, warning-only icon sets | [Icon replacement](customizing.md) |
 | AetherglassEffectPanel | Glass panel with optional light and drift | Ambient menu card, magical status panel, configurable visual treatment | [Effect controls](effects.md) |
 | AetherglassEffectStyle | Independent light/drift/palette/motion Resource | One-color edge light, ambient cycling, deliberately stronger effects | [Effect API](api.md) |
+| AetherglassVisualizer | Optional procedural layer Resource | Fifteen patterns and editable saved looks | [Gallery](visualizers.md) |
+| AetherglassVisualizerInput | Shared runtime input and clock | React to game values, impacts and an audio bus | [Inputs](visualizers.md#share-input-across-looks) |
+| AetherglassEffectBinding | One typed signal target | Connect game events to glass settings or shader uniforms | [Host setup](../addons/aetherglass/README.md#bind-game-data-to-any-appearance-setting) |
 | AetherglassSidebar | Right-collapsing overlay using original glass panel | Material controls, audio/settings panel, inventory filters | [Sidebar guide](sidebar.md) |
 
 ## AetherglassPanel
@@ -94,6 +97,7 @@ Use it for settings, filters or diagnostic tools. Change heading, collapsed stat
 | `icons/warning.svg` | Original triangle warning icon |
 | `icons/full.svg` | Original full-capacity octagon icon |
 | `icons/over_capacity.svg` | Original over-capacity chevrons |
+| [icons/aetherglass.png](../addons/aetherglass/icons/aetherglass.png) | Liquid Horizon Ring class icon for the editor. [Large transparent artwork](assets/brand/liquid_horizon_ring.png) and [banner](assets/brand/aetherglass.webp) live in the source project |
 
 The actual icon previews are shown above. [Customization](customizing.md) includes resource replacement and Theme-editor pictures. These textures can also be used in an ordinary TextureRect or other host UI; status behavior comes from the widget, not the SVG file. Replace host art only with assets whose rights you can document. Included assets carry [provenance and MIT notices](../addons/aetherglass/PROVENANCE.md).
 
@@ -104,20 +108,21 @@ The actual icon previews are shown above. [Customization](customizing.md) includ
 | `glass/glass.gdshader` | Live diffusion, tint, rounded boundary and rim | CanvasItem quad, ShaderMaterial, correct quad_size, pre-UI viewport capture |
 | `glass/flat_glass.gdshader` | Darkened tint, rounded boundary and rim without sampling the scene | CanvasItem quad, ShaderMaterial, correct quad_size; no capture |
 | `glass/effect_glass.gdshader` | Live glass plus optional edge illumination and organic blur variation | Live dependencies plus explicit palette uniforms and host-fed effect_time for motion |
+| `visualizers/visualizer.gdshader` | Optional procedural layer with 15 algorithms | CanvasItem quad, size, phase and input uniforms, no capture |
 
 [Standalone shader guide](shaders.md) includes the real stock-node gallery, parameter tables, ColorRect code and TextureRect/Sprite2D limitations. A shader replaces that CanvasItem's drawn face; it is not a drop-in 3D Spatial shader or a sprite-alpha-preserving filter.
 
-## Functional widget slice
+## Material widgets
 
 | Component | Practical uses | Setup |
 |---|---|---|
-| AetherglassMaterial | Shared HUD appearance, menu theme, local alert material | Assign the Resource to shared/local material properties |
+| [AetherglassMaterial](api.md#aetherglassmaterial) | A solid resource color under glass with optional visualizer and host shader | Assign the Resource to Shared Material, Local Material or Fill Material |
 | AetherglassMaterialPanel | Single material preview, grouped settings, nested widget container | Shared Material + optional Local Material; ordinary children |
 | AetherglassMaterialSidebar | Common material controls, filters, debug settings | Same sidebar content API with shared/local material binding |
 | AetherglassButton | Actions, loadout selection, local game-condition warning | Native Button signals plus shared/local material |
 | AetherglassCheckBox | Enable actions, settings flags, feature toggles | Native CheckBox state/signals plus shared/local material |
-| AetherglassScrollBar | Scrollable loadouts, menus, text lists | Bind a real ScrollContainer; vertical only in this slice |
+| AetherglassScrollBar | Scrollable loadouts, menus, text lists | Bind a real ScrollContainer for vertical scrolling |
+| AetherglassSlider | Settings, draggable values and material controls | [HSlider](widgets.md#glass-material-sliders-and-checkboxes) with shared/local styling and an optional separate Fill Material |
+| AetherglassProgressBar | Health, charge, loading progress | [First meter](../addons/aetherglass/examples/first_meter.tscn) with a themed track and [layered fill](widgets.md#material-fills) |
 
-The [widget guide](widgets.md) contains Inspector and code examples, a saved declarative scene and dynamic game-condition use. The single-panel showcase is `demo/showcase/showcase.tscn`. The existing dropdown and text-field styles are preserved. Helper scripts for binding, native skins and the procedural checkmark are internal implementation details, not additional public widgets.
-
-**AetherglassSlider** extends HSlider for live volume/material parameters, settings values or debug controls. It uses the common shared/local material API and configurable translucent track/fill/thumb Theme values. See [widget setup](widgets.md#glass-material-sliders-and-checkboxes).
+The [widget guide](widgets.md) contains Inspector and code examples, a saved declarative scene and dynamic game-condition use. The widget showcase is `demo/showcase/showcase.tscn`. The existing dropdown and text-field styles are preserved. Helper scripts for binding, native skins and the procedural checkmark are internal implementation details, not additional public widgets.

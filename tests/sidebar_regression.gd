@@ -1,16 +1,9 @@
-extends SceneTree
-var checks := 0
-var failures := 0
-func check(ok: bool,label: String) -> void:
-    checks+=1
-    if not ok:
-        failures+=1
-        push_error(label)
-func _initialize() -> void:
-    call_deferred("run")
+extends "res://tests/suite.gd"
+
 func run() -> void:
     var ui: Control=load("res://demo/light_study/demo.tscn").instantiate()
     root.add_child(ui)
+    ui.fps.text = "waiting"
     await process_frame
     await process_frame
     var sidebar: AetherglassSidebar=ui.sidebar
@@ -52,7 +45,7 @@ func run() -> void:
     check(signals==[true,false],"one signal for each transition")
     sidebar.collapsed=false
     check(signals.size()==2,"same-state assignment emits nothing")
-    check(ui.fps.text.begins_with("FPS "),"corner FPS updates")
+    check(ui.fps.text.begins_with("FPS ") and ui.fps.text.trim_prefix("FPS ").is_valid_int(), "corner FPS updates")
     ui.effect.cycle_speed=3.0
     ui.effect.drift_speed=5.0
     ui.effect.brightness=2.0
@@ -61,7 +54,21 @@ func run() -> void:
     check(ui.effect.brightness==2.0 and ui.effect.spread_px==300.0,"visual guidance not enforced as hard limits")
     ui.effect.drift_amount=2.0
     check(ui.effect.drift_amount==2.0,"strength can exceed demo track")
+    sidebar.layout_direction = Control.LAYOUT_DIRECTION_RTL
+    for closed in [true, false]:
+        sidebar.collapsed = closed
+        await frames()
+        check(sidebar._panel.get_rect().end.x == sidebar.size.x and sidebar._toggle.get_rect().end.x == sidebar.size.x - 8, "RTL rail and toggle stay on the right")
+    sidebar.collapsed = true
+    sidebar.layout_direction = Control.LAYOUT_DIRECTION_LTR
+    await frames()
+    check(sidebar._panel.get_rect().end.x == sidebar.size.x and sidebar._toggle.get_rect().end.x == sidebar.size.x - 8, "direction switch keeps collapsed rail and arrow aligned")
+    var style := AetherglassStyle.new()
+    sidebar.glass_style = style
+    style.live_backdrop = false
+    check(sidebar._toggle_glass._glass_material.shader == AetherglassPanel.FLAT_SHADER and not sidebar._toggle_glass.is_processing(), "flat toggle needs no capture or animation")
+    style.live_backdrop = true
+    check(sidebar._toggle_glass._glass_material.shader == AetherglassEffectPanel.EFFECT_SHADER and sidebar._toggle_glass.is_processing(), "live toggle restores separate effect")
     ui.queue_free()
     await process_frame
-    print("SIDEBAR REGRESSION: %s checks, %s failures" % [checks,failures])
-    quit(1 if failures else 0)
+    finish("SIDEBAR REGRESSION")

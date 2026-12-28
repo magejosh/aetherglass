@@ -55,6 +55,6 @@ Collapse is instant and reversible. It preserves the right edge and the outer Co
 
 ## Layered edge-lit toggle
 
-The toggle keeps a 36×36 keyboard-focusable Button. A mouse-ignoring AetherglassEffectPanel draws behind its arrow, using the shared scene capture; normal Button fill is transparent, hover/press adds a light wash, and focus retains an outline. `toggle_effects` optionally supplies a separate AetherglassEffectStyle. Its motion is independent from the main material preview.
+The toggle keeps a 36×36 keyboard-focusable Button. A mouse-ignoring AetherglassEffectPanel draws behind its arrow, using the shared scene capture for live glass. The arrow switches to the flat shader with the body and resumes its independent effects when live glass returns. Normal Button fill is transparent, hover/press adds a light wash, and focus retains an outline. `toggle_effects` optionally supplies a separate AetherglassEffectStyle. Its motion is independent from the main material preview.
 
 The light-study demo sets edge light on, frost drift off, smooth palette cycling, `cycle_speed = 0.17` and `brightness = 0.31`. Its chosen colors are **#B9A0F7** purple and **#087F5B** deep emerald. These hex values are implementation choices for review, not exact user-specified colors. The default reusable sidebar has no optional toggle animation unless a host assigns this Resource.

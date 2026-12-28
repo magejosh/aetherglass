@@ -8,8 +8,6 @@ var checked:bool=false:
     set(value):
         checked=value
         queue_redraw()
-func _ready() -> void:
-    mouse_filter=Control.MOUSE_FILTER_IGNORE
 func _draw() -> void:
     if checked:
         draw_line(Vector2(5,13),Vector2(11,19),color,2.5,true)

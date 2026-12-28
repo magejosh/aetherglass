@@ -26,7 +26,7 @@ In the owner's **2026-10-06 Microsoft Surface Pro playtest of the canonical show
 
 ## Add the effects to your UI
 
-Keep the existing shared backdrop and default Theme setup. Add a PanelContainer and attach `res://addons/aetherglass/glass/effect_panel.gd` instead of the ordinary panel script. Assign its **Glass Style** as before. Create an **AetherglassEffectStyle** Resource in **Effects**, save it outside the add-on, and opt into the effects you need. Null Effects or both flags off selects the unchanged original shader.
+Keep the existing shared backdrop and default Theme setup. Add a PanelContainer and attach `res://addons/aetherglass/glass/effect_panel.gd` instead of the ordinary panel script. Assign its **Glass Style** as before. Create an **AetherglassEffectStyle** Resource in **Effects**, save it outside the add-on, and opt into the effects you need. Null Effects or both flags off selects the base glass shader.
 
 ```gdscript
 func configure_effects(panel: AetherglassEffectPanel, reduced_motion: bool) -> void:
@@ -56,7 +56,7 @@ The palette retains at most eight colors because the shader declares eight unifo
 
 ## Rendering limits
 
-Effects apply to live-backdrop glass. Flat mode keeps the original tint/rim shader. Drift modifies blur spacing and mip LOD; it has no visible effect when diffusion is off. The optional shader keeps the existing 25 screen samples, or the existing sharp single sample when diffusion is off. It adds fragment math, not another capture or render target.
+Effects apply to live-backdrop glass. Flat mode keeps the original tint/rim shader. Drift modifies blur spacing and mip LOD; it has no visible effect when diffusion is off. The optional shader uses 25 screen samples at normal spacing, one mip sample at zero spacing, or one sharp sample when diffusion is off. It adds fragment math, not another capture or render target.
 
 Static configuration is uploaded on changes; animated panels update time and, for cycling light, the interpolated palette. Disabled, flat, static, hidden, or motion-paused effects do not poll each frame. Background motion in this demo is separate scene code and redraws independently. Profile the additional shader work, panel coverage, palette size, and overdraw on your target hardware. This is a stylized edge-light/frost effect, not a physical fluid simulation.
 

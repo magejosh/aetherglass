@@ -1,15 +1,30 @@
+@tool
 extends Control
 ## Scene motion is independent of material animation. Foreground UI never moves.
-var motion_enabled: bool = true
-var elapsed: float = 0.0
-func _process(delta: float) -> void:
- if motion_enabled:
-  elapsed += delta
+@export var motion_enabled := true:
+ set(value):
+  motion_enabled = value
+  set_process(motion_enabled and not Engine.is_editor_hint())
+@export var background := Color("#142B39"):
+ set(value):
+  background = value
   queue_redraw()
+@export_range(-100.0, 100.0, 1.0, "suffix:px/s") var stripe_speed := 14.0
+var elapsed := 0.0
+
+func _ready() -> void:
+ set_process(motion_enabled and not Engine.is_editor_hint())
+ resized.connect(queue_redraw)
+
+func _process(delta: float) -> void:
+ elapsed += delta
+ queue_redraw()
+
 func _draw() -> void:
- draw_rect(Rect2(0, 0, 1280, 800), Color("#142B39"))
- # Slow lateral travel makes crisp outside / diffused inside easy to compare.
- var travel: float = fmod(elapsed * 14.0, 288.0)
+ draw_rect(Rect2(Vector2.ZERO, size), background)
+ var cover := maxf(size.x / 1280.0, size.y / 800.0)
+ draw_set_transform((size - Vector2(1280, 800) * cover) * 0.5, 0.0, Vector2.ONE * cover)
+ var travel := fposmod(elapsed * stripe_speed, 288.0)
  for i in range(-5, 20):
   var x: float = float(i) * 72.0 + travel
   draw_rect(Rect2(x, 90, 32, 710), Color(0.19 + float(posmod(i, 4)) * 0.055, 0.32, 0.37, 0.65))

@@ -1,12 +1,12 @@
 # Functional glass widgets and shared appearance
 
-This review adds a bounded set of common controls: buttons, a checkbox and a **vertical scrollbar bound to real content**, plus a material-aware panel and sidebar. It reuses the existing three glass shaders; it adds no new shader. Horizontal scrollbars and arbitrary other containers are outside this slice.
+Use the same material on panels, the sidebar, buttons, checkboxes, sliders and scrollbars. Progress bars, sliders and capacity gauges have a separate [Fill Material](#material-fills) slot. The [solid base](api.md#aetherglassmaterial), [visualizer and host shader](visualizers.md) are optional.
 
-![The current widget showcase with one material preview and functional common controls.](assets/screenshots/restyle_widgets_default.webp)
+![Widget Showcase with a different material in each of four progress bars.](assets/screenshots/widget_meters.webp)
 
 ## Try the showcase
 
-Open `demo/showcase/showcase.tscn`. The upper panel is the only material preview. The lower panel contains Activate/Reset buttons, an Enable actions checkbox, scrollable loadout buttons and a nested local-material button. Material controls on the right now include window tint. Changing shared tint, glow, frost or animation updates assigned panels and widgets together. The local button and sidebar toggle visibly demonstrate intentional exceptions.
+Open [showcase.tscn](../demo/showcase/showcase.tscn). The upper panel switches between **Energy** and **Game meters**. Choose **Visualizer Studio** to edit a look on a panel or bar. The lower panel contains Activate/Reset buttons, an Enable actions checkbox, scrollable loadout buttons and a nested local-material button. Material controls on the right now include window tint. Changing shared tint, glow, frost or animation updates assigned panels and widgets together. The local button and sidebar toggle visibly demonstrate intentional exceptions.
 
 Activate increments the counter; Reset clears it. Enable actions toggles those two controls' disabled state. Drag the scrollbar thumb, use its keyboard arrows/Home/End, scroll the content with the wheel, or focus a loadout button. The native ScrollContainer and vertical scrollbar stay synchronized. Selecting a loadout changes the counter readout to the selection. The thumb is proportional to visible viewport height divided by content height; adding content reduces its size.
 
@@ -16,16 +16,21 @@ The nested button toggles a simulated low-energy condition. Only that widget's t
 
 | Class | Native base / role | Appearance API |
 |---|---|---|
-| AetherglassMaterial | Resource containing base style, effects and tint mixing | glass_style, effects, tint_color, tint_strength |
+| AetherglassMaterial | Resource containing solid base, glass and optional layers | base_color, base_opacity, glass_style, effects, tint_color, tint_strength, visualizer, custom_effect, custom_effect_enabled |
 | AetherglassMaterialPanel | AetherglassEffectPanel with explicit shared/local binding | shared_material, local_material |
 | AetherglassMaterialSidebar | AetherglassSidebar with a material-aware content panel | shared_material, local_material; existing toggle_effects remains separate |
 | AetherglassButton | Button; preserves pressed, disabled, text, focus and keyboard behavior | shared_material, local_material |
 | AetherglassCheckBox | CheckBox; preserves toggled and button_pressed | shared_material, local_material |
 | AetherglassScrollBar | VScrollBar; preserves Range, dragging and keyboard behavior | shared_material, local_material; scroll_target |
+| AetherglassSlider | HSlider with themed glass track, fill and thumb | shared_material, local_material, fill_material |
+| AetherglassProgressBar | ProgressBar with a native track and percentage | fill_material |
+| AetherglassCapacity | Amount, gauge and host status | fill_material, gauge_height |
 
 `local_material` takes precedence over `shared_material`. Null local means the widget follows the explicitly assigned shared Resource. Both null means that control's fresh library-default material, with optional effects off. Binding is explicit; a widget does not inspect arbitrary ancestors or secretly mutate parent appearance. Godot Theme inheritance continues to provide native text/dropdown/field styles.
 
-A local Resource is a **complete material override**, not a per-property patch. `shared.make_local()` copies the nested style and effect Resources. It retains the appearance at that point and then stops following later shared changes. Clearing `local_material` returns to live shared defaults. This behavior is intentional and visible in the demo.
+A local Resource is a **complete material override**, not a per-property patch. `shared.make_local()` copies the nested style, effects, visualizer preset and custom ShaderMaterial. The input driver and shader code remain shared. It retains the appearance at that point and then stops following later shared changes. Clearing `local_material` returns to live shared defaults. This behavior is intentional and visible in the demo.
+
+In a Control’s `_ready()` method, you can build the same hierarchy in code.
 
 ```gdscript
 var shared := AetherglassMaterial.new()
@@ -50,17 +55,21 @@ button.local_material.tint_strength = 0.6
 button.local_material = null
 ```
 
-Assign a shared `.tres` Resource to **Shared Material** in the Inspector, then assign a different `.tres` to **Local Material** where needed. `demo/showcase/inspector_setup.tscn` is a saved scene with shared Resource references and a nested local warning override. Open its nodes and Resources to inspect the exact same properties used by code. This review does not replace the existing lower-level panel/style APIs.
+Assign a shared `.tres` Resource to **Shared Material** in the Inspector, then assign a different `.tres` to **Local Material** where needed. [inspector_setup.tscn](../demo/showcase/inspector_setup.tscn) is a saved scene with shared Resource references and a nested local warning override. Open its nodes and Resources to inspect the exact same properties used by code.
 
 ## Material properties
+
+Set `base_color` to choose the bottom layer's RGB and `base_opacity` to reveal it (0–1, default 0). Glass settings leave the base color intact. `glass_style.opacity` fades the overlay and `visualizer.intensity` controls just the pattern. See [all layer settings](api.md#aetherglassmaterial).
 
 `glass_style` uses AetherglassStyle: neutral tint, opacity, blur, live/flat rendering, radius and rim. `effects` uses AetherglassEffectStyle: glow palettes, strengths, spread, cycle speed and frost settings. Defaults retain the existing 0.94 opacity and 3.5% optional frost amplitude; optional glow/drift start off. `tint_strength` mixes from neutral to the selected film at 0–1. Film alpha is ignored; style opacity controls transparency separately. Nonfinite strength falls back to zero, nonfinite film channels to one, and negative film channels to zero. Positive HDR channels are permitted through code; renderer output limits still apply.
 
 `resolve_style()` returns the cached effective style. It is an implementation-facing view: edit the source material, not that derived Resource. The film uses `neutral_tint * Color.WHITE.lerp(tint_color, tint_strength)`, retaining scene detail and leaving a black backdrop black. Standard picker colors attenuate channels; values above one can brighten existing scene color.
 
-Material-aware panels additionally export `content_padding` (18 px), `radius_override` (-1 means material radius) and `opacity_scale` (1). Buttons use an 8 px geometry override, checkbox squares 6 px, and scroll surfaces 8 px. Track and thumb use different opacity scales to distinguish them while retaining their shared tint/effects. Geometry adjustments duplicate derived style without modifying the shared Resource.
+Material-aware panels additionally export `content_padding` (18 px), `radius_override` (-1 means material radius) and `opacity_scale` (1). This factor scales both the base and overlay. `tint_scale` (white) multiplies only the glass tint. Buttons use an 8 px geometry override, checkbox squares 6 px, and scroll surfaces 8 px. Track and thumb use different opacity scales to distinguish them while retaining their shared tint/effects. Each layer with overrides updates its private style in place. The shared Resource stays intact.
 
 ## Bind a real scrollbar
+
+Use this inside the same method with `shared` assigned as above. Place both controls in your own layout.
 
 ```gdscript
 var scroll := ScrollContainer.new()
@@ -74,11 +83,15 @@ bar.scroll_target = scroll
 add_child(bar)
 ```
 
-Place the scrollbar beside the target and give it the same height using your host layout. Assign **Scroll Target** in the Inspector or call `bind_scroll_container(scroll)`. The target uses `SCROLL_MODE_SHOW_NEVER` to hide its stock vertical bar while retaining real scrolling. The custom bar mirrors native min/max/page/value and sends its value back to `scroll_vertical`. It disconnects its old target when rebound or removed and restores that target's prior native scrollbar mode, provided the host has not changed it meanwhile. Bind one custom bar per target. `get_thumb_rect()` exposes the local visual thumb rectangle for inspection.
+Place the scrollbar beside the target and give it the same height using your host layout. Assign **Scroll Target** in the Inspector or call `bind_scroll_container(scroll)`. The target uses `SCROLL_MODE_SHOW_NEVER` to hide its stock vertical bar while retaining real scrolling. The custom bar mirrors native min/max/page/value and sends its value back to `scroll_vertical`. It disconnects its old target when rebound or removed and restores that target's prior native scrollbar mode, provided the host has not changed it meanwhile. Re-entering the tree resumes the binding. Bind one custom bar per target. `get_thumb_rect()` exposes the local visual thumb rectangle for inspection.
 
 The glass panels ignore mouse input. Godot owns the scrollbar's drag, wheel, track-page click and keyboard logic. The translucent layers do not simulate a decorative slider. Its empty native skins and one-pixel transparent arrow icons let the layers match the qualified engine's native thumb geometry; see the [pinned native scrollbar implementation](https://github.com/godotengine/godot/blob/8898c2b3d/scene/gui/scroll_bar.cpp#L454). This geometry is qualified on the tested engine only. An enormous content range can make its mathematically proportional thumb small; this slice does not invent a separate minimum-thumb policy.
 
+Silent native setters update the displayed range or checkbox on the next draw without emitting host change signals. Use the target's `scroll_vertical` for an intentional content scroll. Right-to-left layouts mirror the slider and checkbox. The sidebar stays on the physical right.
+
 ## Dynamic host game conditions
+
+[Bind any stock effect or custom shader uniform](../addons/aetherglass/README.md#bind-game-data-to-any-appearance-setting) to your own signals with `AetherglassEffectBinding`. Use a panel-local appearance for a visualizer when the smaller controls should retain ordinary glass. Assigning a visualizer to the common material draws a separate layer on every surface using it, including the slider’s track, fill and thumb.
 
 ```gdscript
 # Host-owned event handler; no game singleton is required by the library.
@@ -88,19 +101,40 @@ func set_low_energy(low: bool) -> void:
     warning_button.local_material.effects.brightness = 0.6 if low else 0.31
 ```
 
-The runnable showcase's `set_energy_warning(low)` also updates its energy data and restores its local palette/cycle mode. The special toggle retains purple #B9A0F7 / emerald #087F5B, cycle 0.17, brightness 0.31 and frost off, using the existing effect-panel support.
+The runnable showcase's `set_energy_warning(low)` also updates its energy data and restores its local palette/cycle mode. The special toggle retains purple #B9A0F7 / emerald #087F5B, cycle 0.17, brightness 0.42 and frost off. Light Study and the normal warning button use 0.31.
 
 ## Capture, nesting and limits
 
 Use one shared AetherglassBackdrop after the scene background and before the glass UI. Nested widgets sample that captured scene, then composite their own material over the parent; they do not recapture the parent's UI or multiply the parent's tint settings. Text and checkmarks stay separate sharp layers. The custom checkmark is procedural vector geometry; no external artwork is bundled.
 
-Every live glass surface still pays its shader cost. Scroll clipping limits visible child draws, but this slice makes no performance-budget claim. Prefer the existing flat/diffusion-off options where appropriate. Only the installed Godot 4.8.dev6 Mono Compatibility environment is targeted by this review. Native interaction/render evidence is recorded separately from source/headless checks.
+Every live glass surface still pays its shader cost. Scroll clipping limits visible child draws, but this slice makes no performance-budget claim. Prefer the existing flat/diffusion-off options where appropriate. See the [current candidate checks](release_readiness.md) for the tested engine and device. The [restyle captures](progress_theme_verification.md) document the previous review.
 
-Current [native interaction and capture evidence](progress_theme_verification.md) qualifies this review on the installed Compatibility target.
+## Material fills
+
+Start with the [single meter](../addons/aetherglass/examples/first_meter.tscn) for a color-first fill. On **Shield**, the **Fill Material** combines an opaque base with Starfield and 34% live glass. Adjust the native **Value** to move both layers together. The percentage stays above them. [Follow the Inspector steps](getting_started.md#open-a-complete-panel-and-bar) or [use a game signal](../addons/aetherglass/README.md#material-fills).
+
+### Four event-driven meters
+
+Open [meters.tscn](../demo/showcase/meters.tscn) in Godot. In **Values → ManaMeter → Mana**, change **Value**, then expand **Fill Material → Visualizer**. Try **Speed** 1.75, a warm **Highlight** or a different **Pattern**. Expand **Glass Style** for opacity, corners and live rendering. With the meter scene open, press **F6**. Use **Cast spell** to change the value and send a pulse. **Restore all** returns to the values authored on the four bars.
+
+| Bar | Effect | Demo response |
+|---|---|---|
+| Health | Radial Pulse | Two hits take 82 to 34 and enable a warm edge light at or below 35% |
+| Mana | Voronoi | Casting spends 20 and pulses the remaining cells |
+| Shield | Tessellation | Damage removes facets, Guard restores 35 |
+| Combat | Vortex | Hits and casts raise the value and speed, Guard reduces both |
+
+The **Meters** root exposes step sizes, the danger threshold and two **Responses** bindings. If you replace Health’s effect style or Combat’s entire visualizer, set the corresponding binding’s **Target** to the new resource. A binding can also point at a different surface. Clear it to remove that response. The scene uses ordinary `value_changed` signals. [meters.gd](../demo/showcase/meters.gd) supplies example responses. A host can choose its own units, event names and effects. [Copy the short host example](../addons/aetherglass/README.md#material-fills) to connect a game signal.
+
+For a new HUD, add **AetherglassProgressBar**, set the native range and give the bar a useful minimum height. Assign an **AetherglassMaterial** under **Fill Material** or drop in a [saved composition](visualizers.md#compare-and-save). Reuse the same Resource on other widgets for synchronized changes. To isolate a bar use `make_local()` and give its visualizer a new input when it needs independent signals. The four demo bars use scene-local materials.
+
+An **AetherglassSlider** can use the same material just for its fill while its thumb and track retain their normal style. On **AetherglassCapacity**, raise **Gauge Height** if a pattern needs more room. For all three, clearing **Fill Material** restores the regular appearance. Indeterminate progress uses the native theme.
 
 ## Capacity and energy gauge Theme
 
-The energy readout remains an actual ProgressBar driven by AetherglassCapacity. The library defaults replace the opaque white appearance with two rounded translucent tinted StyleBoxFlat Resources. Configure **AetherglassCapacity → gauge_background** and **gauge_fill** in a host Theme to choose color, alpha, border and radius; assign the Theme to the capacity widget or an ancestor. These native styles remain separate from the shader material controls and sample no screen texture. Their translucency lets the panel beneath show through.
+With Fill Material empty, the energy readout uses a themed ProgressBar driven by AetherglassCapacity. The library defaults replace the opaque white appearance with two rounded translucent tinted StyleBoxFlat Resources. Configure **AetherglassCapacity → gauge_background** and **gauge_fill** in a host Theme to choose color, alpha, border and radius; assign the Theme to the capacity widget or an ancestor. These native styles remain separate from the shader material controls and sample no screen texture. Their translucency lets the panel beneath show through.
+
+In a method with `capacity` pointing to the readout, you can set a Theme override.
 
 ```gdscript
 var theme := Theme.new()
@@ -116,11 +150,13 @@ Progress proportions, readable numeric data, clamping, warning statuses and stat
 
 ## Glass material sliders and checkboxes
 
-The material sidebar now uses AetherglassCheckBox and **AetherglassSlider** (native HSlider). Their native signals, keyboard behavior and live Resource callbacks remain intact; dropdowns, text fields and numeric editors keep their existing skins. Native white slider skins/icons are transparent, while separate mouse-ignoring glass track, value-fill and thumb surfaces supply the appearance. No shader is added. `shared_material` and `local_material` use the same precedence as other controls. The thumb uses the tested engine's 16 px geometry; a slider displays/edits a value, whereas the distinct AetherglassScrollBar still scrolls real content with a proportional thumb.
+The material sidebar now uses AetherglassCheckBox and **AetherglassSlider** (native HSlider). Their native signals, keyboard behavior and live Resource callbacks remain intact; dropdowns, text fields and numeric editors keep their existing skins. Native white slider skins/icons are transparent, while separate mouse-ignoring glass track, value-fill and thumb surfaces supply the appearance. `shared_material` and `local_material` use the same precedence as other controls. The thumb uses the tested engine's 16 px geometry; a slider displays/edits a value, whereas the distinct AetherglassScrollBar still scrolls real content with a proportional thumb.
 
 Theme type **AetherglassSlider** exposes colors `track_tint`, `fill_tint`, `thumb_tint`, `focus`; constants `track_opacity`, `fill_opacity`, `thumb_opacity` (percent) and `track_height` (pixels). These defaults live in the library Theme and can be overridden by a host Theme or explicit Control theme overrides. Native value/step/range/editable/tick behavior remains available. Geometry is qualified against the [pinned Slider implementation](https://github.com/godotengine/godot/blob/8898c2b3d/scene/gui/slider.cpp#L64); other engines need qualification.
 
 AetherglassCheckBox exposes compact `content_padding` (2 px default), uses a themed `checkmark` color under **AetherglassCheckBox**, and dims its glass/tick when disabled. Slider hover/drag marks its thumb and keyboard focus outlines the control; disabled sliders retain a dimmed visible thumb and do not edit values.
+
+This method excerpt binds a new slider to the `shared` material from the [first example](#common-inspector-and-code-api).
 
 ```gdscript
 var slider := AetherglassSlider.new()
@@ -134,4 +170,4 @@ add_child(slider)
 
 The current caret-only effect brightness is **0.42**, raised from 0.31 because it was below the requested minimum. Purple/emerald cycling remains 0.17. Other material/global brightness values are unchanged; the nested warning button's normal brightness remains 0.31. Earlier capture records describe their earlier 0.31 caret configuration.
 
-This source/theme pass was captured and exercised in the [completed native restyle pass](progress_theme_verification.md). The user's observed 36–37 FPS with glow/drift enabled and no obvious toggle difference is qualitative feedback, not a measured claim of zero effects overhead. Wizard QA is allowed to finish; this pass does not start or pause any other render work.
+This source/theme pass was captured and exercised in the [completed native restyle pass](progress_theme_verification.md). The user's observed 36–37 FPS with glow/drift enabled and no obvious toggle difference is qualitative feedback, not a measured claim of zero effects overhead.

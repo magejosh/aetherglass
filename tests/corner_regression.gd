@@ -1,13 +1,5 @@
-extends SceneTree
-var checks:=0
-var failures:=0
-func check(ok: bool,label: String) -> void:
-    checks+=1
-    if not ok:
-        failures+=1
-        push_error(label)
-func _initialize() -> void:
-    call_deferred("run")
+extends "res://tests/suite.gd"
+
 func run() -> void:
     var sidebar:=AetherglassSidebar.new()
     sidebar.size=Vector2(320,360)
@@ -20,18 +12,11 @@ func run() -> void:
     button.grab_focus()
     await process_frame
     check(button.has_focus(),"button accepts keyboard focus")
-    var press:=InputEventKey.new()
-    press.keycode=KEY_ENTER
-    press.pressed=true
-    root.push_input(press,true)
-    var release:=InputEventKey.new()
-    release.keycode=KEY_ENTER
-    root.push_input(release,true)
+    send_key(KEY_ENTER)
     await process_frame
     check(sidebar.collapsed,"Enter collapses focused button")
     check(button.has_focus() and button.accessibility_name=="Expand sidebar","focus and accessible label retained")
-    root.push_input(press,true)
-    root.push_input(release,true)
+    send_key(KEY_ENTER)
     await process_frame
     check(not sidebar.collapsed,"Enter reopens focused button")
     var e:=AetherglassEffectStyle.new()
@@ -62,7 +47,8 @@ func run() -> void:
     ui.tint_colors[1].color=Color("a080f0")
     ui.tint_colors[1].color_changed.emit(ui.tint_colors[1].color)
     ui.tint_strengths[1].value=0.4
-    check(ui.sample._glass_material.get_shader_parameter("tint")==ui.sample.glass_style.tint,"effect tint uploads through existing style API")
+    var expected := effect_tint * Color.WHITE.lerp(Color("a080f0"), 0.4)
+    check(ui.sample.glass_style.tint == expected and ui.sample._glass_material.get_shader_parameter("tint") == expected, "effect tint uploads through existing style API")
     check(ui.sample.glass_style.diffusion_enabled and ui.reference.glass_style.diffusion_enabled,"tint retains blur")
     check(ui.sidebar.toggle_effects.brightness==0.31 and ui.effect.brightness==0.28,"tint independent of edge glow")
     ui.tint_strengths[0].value=0.0
@@ -70,5 +56,4 @@ func run() -> void:
     ui.queue_free()
     sidebar.queue_free()
     await process_frame
-    print("CORNER REGRESSION: ",checks," checks, ",failures," failures")
-    quit(1 if failures else 0)
+    finish("CORNER REGRESSION")
