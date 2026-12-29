@@ -32,6 +32,7 @@
       "demo": "res://demo/light_study/demo.tscn",
       "test": "res://tests/effects_regression.gd",
       "configuration": "AetherglassEffectStyle",
+      "interaction_target": "Control",
       "default_effects": "disabled"
     },
     {
@@ -51,6 +52,7 @@
       "demo": "res://demo/showcase/showcase.tscn",
       "test": "res://tests/widgets_regression.gd",
       "configuration": "AetherglassMaterial",
+      "stack_example": "res://addons/aetherglass/examples/quiet_glass.tres",
       "shared_local_api": [
         "shared_material",
         "local_material"

@@ -55,10 +55,34 @@ func run() -> void:
  check(ui.local_button.local_material.effects.brightness==0.6 and ui.shared.effects.brightness==0.28,"local glow does not change shared effect")
  ui.set_energy_warning(false)
  check(ui.local_button.local_material.effects.cycle_speed==0.17 and ui.local_button.local_material.effects.brightness==0.31,"normal restores requested local animation")
- ui.toggles[0].button_pressed=true
+ var action: AetherglassMaterialPanel = ui.action_button._glass
+ var light := action._glass_material
+ check(ui.shared.effects.edge_on_interaction and ui.shared.effects.edge_light_enabled and ui.shared.base_opacity == 0.0, "showcase uses interactive edges over true glass")
+ ui.action_button.grab_focus()
  await frames()
- for surface in [ui.preview,ui.widget_panel,ui.action_button._glass,ui.checkbox._glass,ui.scrollbar._track,ui.scrollbar._thumb]:
-  check(surface._glass_material.shader==surface.EFFECT_SHADER,"live shared toggle reaches surface")
+ check(light.get_shader_parameter("edge_light_enabled") and light.get_shader_parameter("simultaneous") and light.get_shader_parameter("palette_count") == 3, "focus lights three directional accents")
+ check(light.get_shader_parameter("light_intensities")[0] > light.get_shader_parameter("light_intensities")[1] and light.get_shader_parameter("light_intensities")[1] > light.get_shader_parameter("light_intensities")[2], "the three accents have independent powers")
+ check(ui.preview._glass_material.shader == ui.preview.GLASS_SHADER and ui.widget_panel._glass_material.shader == ui.widget_panel.GLASS_SHADER and not ui.reset_button._glass._glass_material.get_shader_parameter("edge_light_enabled"), "shared light stays off on passive surfaces and siblings")
+ ui.action_button.button_down.emit()
+ check(light.get_shader_parameter("edge_brightness") > ui.shared.effects.brightness, "press boosts only the active control")
+ ui.action_button.button_up.emit()
+ ui.checkbox.grab_focus()
+ check(not light.get_shader_parameter("edge_light_enabled") and ui.checkbox._glass._glass_material.get_shader_parameter("edge_light_enabled"), "moving focus transfers the edge without changing the shared resource")
+ ui.checkbox.release_focus()
+ ui.action_button.mouse_entered.emit()
+ check(light.get_shader_parameter("edge_light_enabled") and is_equal_approx(light.get_shader_parameter("edge_brightness"), ui.shared.effects.brightness), "hover restores normal brightness")
+ ui.action_button.mouse_exited.emit()
+ check(not light.get_shader_parameter("edge_light_enabled") and not action.is_processing(), "leaving clears hover and sleeps")
+ ui.scrollbar.grab_focus()
+ check(ui.scrollbar._track._glass_material.get_shader_parameter("edge_light_enabled") and ui.scrollbar._thumb._glass_material.get_shader_parameter("edge_light_enabled"), "focused scroll controls light both layers")
+ ui.toggles[0].button_pressed = false
+ check(ui.scrollbar._thumb._glass_material.shader == action.GLASS_SHADER, "disabling interactive edges restores the original shader")
+ ui.toggles[0].button_pressed = true
+ ui.scrollbar.release_focus()
+ ui.shared.effects.edge_on_interaction = false
+ for surface in [ui.preview,ui.widget_panel,action,ui.checkbox._glass,ui.scrollbar._track,ui.scrollbar._thumb]:
+  check(surface._glass_material.shader == surface.EFFECT_SHADER and surface._glass_material.get_shader_parameter("edge_light_enabled"), "explicit constant edge still reaches all shared surfaces")
+ ui.shared.effects.edge_on_interaction = true
  ui.local_button.local_material=null
  await frames()
  check(ui.local_button._glass.glass_style.tint==ui.shared.resolve_style().tint,"clearing override returns to shared defaults")
@@ -131,6 +155,16 @@ func run() -> void:
  check(bar.value==110 and ui.scroll.vertical_scroll_mode==ScrollContainer.SCROLL_MODE_SHOW_NEVER,"re-entered scrollbar tracks content")
  ui.shared.glass_style.live_backdrop = false
  check(ui.sidebar._toggle_glass._glass_material.shader == AetherglassPanel.FLAT_SHADER,"flat material reaches sidebar toggle")
+ var studio: Control = ui._studio
+ check(not studio.visible and studio.source._viewers == 0 and studio.source._clock == null and not studio.is_processing(), "prepared Studio stays dormant until the first click")
+ ui.get_node("Frame/VisualizerGallery").pressed.emit()
+ check(studio.is_visible_in_tree() and not ui.is_processing() and not ui.scenery.is_processing() and not ui.get_node("Backdrop").visible, "Studio suspends the entire showcase backdrop and clock")
+ studio.get_node("%AddLayer").pressed.emit()
+ studio.get_node("%Back").pressed.emit()
+ check(not studio.visible and studio.source._clock == null and ui.scenery.is_processing() and ui.actions == 1, "back resumes the original widget state")
+ ui.get_node("Frame/VisualizerGallery").pressed.emit()
+ check(ui._studio == studio and studio.preview.shared_material.overlays.size() == 1, "reopening preserves the same Studio and unsaved stack")
+ studio.get_node("%Back").pressed.emit()
  await check_silent_controls()
  inspector.queue_free()
  ui.queue_free()

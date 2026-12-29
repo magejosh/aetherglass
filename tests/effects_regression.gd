@@ -38,6 +38,9 @@ func run() -> void:
     check(not panel.is_processing(), "drift does not process for sharp glass")
     style.diffusion_enabled = true
     check(panel.is_processing(), "diffusion restores drift")
+    var frosting := AetherglassEffectBinding.new(style, &"frosting")
+    check(frosting.apply(-1.0) and not panel.is_processing() and not panel._glass_material.get_shader_parameter("diffusion_enabled"), "clear glass takes the sharp path and suspends drift")
+    check(frosting.apply(2.0) and not frosting.apply(NAN) and style.frosting == 1.0 and panel.is_processing() and panel._glass_material.get_shader_parameter("sample_spacing") == style.blur_spacing, "full frosting restores the authored kernel and motion")
     style.live_backdrop = false
     check(panel._glass_material.shader == panel.FLAT_SHADER and not panel.is_processing(), "flat mode preserves original fallback")
     style.live_backdrop = true
@@ -128,6 +131,8 @@ func run() -> void:
     check(edits.size() == 1 and bound.glass_style == layer and bound._glass_material.get_shader_parameter("tint") == film, "one private layer update per film change")
     shared.glass_style.blur_lod = 1.25
     check(layer.blur_lod == 1.25 and layer.corner_radius == 6.0 and shared.glass_style.corner_radius == 12.0, "overrides follow source without mutating shared style")
+    shared.glass_style.frosting = 0.5
+    check(layer.frosting == 0.5 and bound._glass_material.get_shader_parameter("sample_spacing") == 1.75 and bound._glass_material.get_shader_parameter("blur_lod") == 0.625 and shared.glass_style.blur_spacing == 7.0, "private overrides scale the kernel without overwriting the shared settings")
     bound.radius_override = -1.0
     check(bound.glass_style == shared.resolve_style() and bound.glass_style != layer, "clearing the last override restores the resolved style")
     var previous := shared.effects
@@ -205,6 +210,34 @@ func check_visualizers() -> void:
     check(not layer.is_visible_in_tree() and input._viewers == 0 and input._clock == null, "transparent material suspends the visualizer")
     appearance.glass_style.opacity = 0.8
     check(layer.is_visible_in_tree() and input._viewers == 1 and is_equal_approx(shader.get_shader_parameter("intensity"), 0.8 * 0.75 * style.intensity), "opacity restores the existing masked layer")
+    var top := AetherglassVisualizer.preset(AetherglassVisualizer.Pattern.VORONOI)
+    top.intensity = style.intensity * 0.5
+    top.blend = AetherglassVisualizer.Blend.SCREEN
+    top.gradient = AetherglassVisualizer.GradientMode.LINEAR
+    top.gradient_angle = 90.0
+    top.input.attack = 0.0
+    top.input.set_scalar(0.75)
+    appearance.stack_limit = 0.45
+    appearance.overlays = [top]
+    await frames()
+    check(panel._surface.get_child_count() == 1 and shader.get_shader_parameter("layer_count") == 2 and shader.get_shader_parameter("b_blend") == 2, "two built-in lights share one masked surface")
+    check(is_equal_approx(shader.get_shader_parameter("intensity"), 0.30) and is_equal_approx(shader.get_shader_parameter("b_intensity"), 0.15) and is_equal_approx(layer.self_modulate.a, 0.6), "the combined limit preserves the two-to-one ratio through opacity and widget scaling")
+    check(is_equal_approx(shader.get_shader_parameter("b_drive").x, 0.75) and shader.get_shader_parameter("drive").x == 0.0 and is_equal_approx(shader.get_shader_parameter("b_gradient").w, 1.0), "the upper pattern has independent input and gradient direction")
+    var local_stack := appearance.make_local()
+    local_stack.overlays[0].intensity = 0.0
+    check(local_stack.stack_limit == 0.45 and local_stack.overlays[0].input == top.input and top.intensity > 0.0, "copying a stack shares its sources and isolates its edits")
+    var top_phase: float = shader.get_shader_parameter("b_phase")
+    check(appearance.set_visualizers([top, style]) and shader.get_shader_parameter("phase") == top_phase and shader.get_shader_parameter("b_algorithm") == style.pattern, "moving a pattern preserves its phase and changes its draw order")
+    check(not appearance.set_visualizers([style, top, style, top]) and appearance.visualizer == top, "an oversized stack is rejected without a partial edit")
+    top.enabled = false
+    check(top.input._viewers == 0 and input._viewers == 1 and shader.get_shader_parameter("intensity") == 0.0, "a muted first slot releases only its own input")
+    top.enabled = true
+    appearance.stack_limit = 0.0
+    check(not layer.visible and top.input._clock == null and input._clock == null, "zero light budget releases all clocks")
+    appearance.stack_limit = 0.45
+    check(layer.visible and top.input._viewers == 1 and input._viewers == 1, "restoring the budget resumes both inputs once")
+    appearance.set_visualizers([style])
+    check(top.changed.get_connections().is_empty() and top.input._viewers == 0 and is_equal_approx(shader.get_shader_parameter("intensity"), 0.8 * 0.75 * style.intensity), "removing overlays restores the original unbounded single preset")
     root.remove_child(panel)
     check(input._clock == null and style.changed.get_connections().is_empty(), "leaving releases input and preset observers")
     root.add_child(panel)
@@ -220,10 +253,24 @@ func check_visualizers() -> void:
     gallery.preset_dir = "res://tests"
     root.add_child(gallery)
     await frames()
+    check(gallery.source._viewers == 1 and gallery._atlas.render_target_update_mode == SubViewport.UPDATE_DISABLED and gallery.get_node("%Reference").texture.get_width() > 0, "the first Studio frame needs only one live effect and a real reference sheet")
     var ids := {}
-    for thumb in gallery.thumbnails:
-        ids[thumb.shared_material.visualizer.pattern] = true
-    check(ids.size() == 15 and ids.size() == AetherglassVisualizer.Pattern.size(), "gallery covers every independent pattern")
+    var opening_program: Shader = gallery.preview._visual_layer.material.shader
+    for page in gallery._pages:
+        page.pressed.emit()
+        for tile in gallery.tiles:
+            tile.pressed.emit()
+            var pattern: int = gallery.current.pattern
+            var active: ShaderMaterial = gallery.preview._visual_layer.material
+            if tile.accessibility_name == String(AetherglassVisualizer.Pattern.keys()[pattern]).capitalize() and active.get_shader_parameter("algorithm") == pattern and active.shader == opening_program:
+                ids[pattern] = true
+    check(ids.size() == 45 and ids.size() == AetherglassVisualizer.Pattern.size(), "all three pages select distinct labeled algorithms without switching the Studio shader")
+    gallery.get_node("%Originals").pressed.emit()
+    gallery.tiles[0].pressed.emit()
+    gallery.live.button_pressed = true
+    gallery.live.pressed.emit()
+    await frames(17)
+    check(gallery.source._viewers == 16 and gallery.thumbnails[0].shared_material.visualizer.pattern == AetherglassVisualizer.Pattern.TESLA_COIL, "only one page of reference lights animates on demand")
     var manual: AetherglassSlider = gallery.preview_fill
     var initial := manual.value
     gallery.get_node("%FillMode").button_pressed = true
@@ -235,6 +282,16 @@ func check_visualizers() -> void:
     manual.value = 0.61
     await frames()
     check(manual.is_visible_in_tree() and not gallery.is_processing() and bar.value == 61 and bar.fill_material == gallery.preview.shared_material, "manual preview fill owns the native value")
+    var glass: AetherglassStyle = bar.fill_material.glass_style
+    var frost: HSlider = gallery.get_node("%Frosting")
+    var live: Button = gallery.get_node("%LiveGlass")
+    var opacity := glass.opacity
+    gallery.get_node("%BaseOpacity").value = 1.0
+    frost.value = 0.5
+    check(live.button_pressed and frost.editable and bar.fill_material.base_opacity == 1.0 and glass.frosting == 0.5 and glass.opacity == opacity and bar._fill._glass_material.get_shader_parameter("blur_lod") == glass.blur_lod * 0.5, "Studio controls independently reach a real fill")
+    live.button_pressed = false
+    live.pressed.emit()
+    check(not frost.editable and bar._fill._glass_material.shader == panel.FLAT_SHADER and bar._fill._glass_material.get_shader_parameter("base_layer") == bar.fill_material.base_color, "flat mode keeps the backing and disables the live frosting control")
     gallery.get_node("%PanelMode").button_pressed = true
     check(not manual.is_visible_in_tree() and gallery.preview.visible and not bar.visible and gallery.source._viewers == 16, "a plain panel has no fill slider and releases the preview fill")
     gallery._game.button_pressed = true
@@ -255,6 +312,40 @@ func check_visualizers() -> void:
     AudioServer.add_bus_effect(buses, AudioEffectSpectrumAnalyzer.new())
     check(gallery.source.listen_to_bus(bus) and gallery.source._viewers == 16 and AudioServer.get_bus_effect_count(buses) == 1, "one host analyzer serves the shared input")
     gallery.source.stop_listening()
+    var menu: OptionButton = gallery.get_node("%Blend")
+    check(not menu.disabled and menu.selected == -1 and gallery.get_node("%BlendLabel").text == "Add layer with", "a single light offers a meaningful blend action")
+    menu.item_selected.emit(AetherglassVisualizer.Blend.MULTIPLY)
+    check(gallery._slot == 1 and game.overlays.size() == 1 and game.overlays[0].blend == AetherglassVisualizer.Blend.MULTIPLY and menu.selected == 3, "the first blend choice creates and selects an overlay")
+    gallery.get_node("%LayerIntensity").value = 0.16
+    var added: AetherglassVisualizer = gallery.current
+    check(game.overlays.size() == 1 and game.overlays[0] == added and added.intensity == 0.16 and gallery.parameters[0].value == 0.16, "Studio intensity controls edit the selected overlay")
+    gallery.get_node("%Backward").pressed.emit()
+    check(game.visualizer == added and gallery._slot == 0 and not menu.disabled and menu.selected == game.overlays[0].blend, "after reorder the base menu shows the actual blend above it")
+    menu.item_selected.emit(AetherglassVisualizer.Blend.NORMAL)
+    check(gallery._slot == 1 and game.overlays[0].blend == AetherglassVisualizer.Blend.NORMAL and added.blend == AetherglassVisualizer.Blend.MULTIPLY, "a blend from the base targets and selects the second light without overwriting the base")
+    gallery.get_node("%Worlds").pressed.emit()
+    gallery.tiles[14].pressed.emit()
+    check(game.overlays[0].pattern == AetherglassVisualizer.Pattern.JULIA_REEF and gallery.current.blend == AetherglassVisualizer.Blend.NORMAL and gallery.preview._visual_layer.material.get_shader_parameter("b_blend") == 1, "choosing the last tile preserves the selected mix across shader groups")
+    check(gallery.preview._visual_layer.material.shader == opening_program and gallery.preview._visual_layer.material.get_shader_parameter("layer_count") == 2, "mixing groups uses the same precompiled Studio program")
+    gallery.get_node("%Quiet").pressed.emit()
+    var quiet: AetherglassMaterial = gallery.preview.shared_material
+    check(quiet.base_opacity == 0 and quiet.overlays.size() == 2 and quiet.effects.edge_on_interaction and quiet.effects.drift_amount == 1.0 and quiet.glass_style.live_backdrop, "the authored quiet stack retains a transparent live backing")
+    gallery.get_node("%FillMode").button_pressed = true
+    check(bar.fill_material == quiet and bar._fill._visual_layer.material.get_shader_parameter("c_algorithm") == AetherglassVisualizer.Pattern.LIQUID_INTERFERENCE, "the third pattern reaches the actual progress fill")
+    gallery.hide()
+    check(gallery.source._viewers == 0 and gallery.source._clock == null and not gallery.is_processing() and gallery._atlas.render_target_update_mode == SubViewport.UPDATE_DISABLED, "the dormant Studio releases input and disables its thumbnail viewport")
+    gallery.show()
+    await frames(17)
+    check(gallery.source._viewers == 18 and gallery.current == quiet.overlays[0] and bar.fill_material == quiet, "Studio resumes the selected quiet overlay with no duplicate viewers")
+    check(gallery.get_node("%Variant").text.contains("Voronoi 3%") and gallery.get_node("%Quiet").text == "Restore previous", "the quiet comparison shows its actual mix and a return action")
+    gallery.get_node("%Quiet").pressed.emit()
+    check(gallery.preview.shared_material == game and gallery.current == game.overlays[0] and bar.fill_material == game and gallery._page == 2, "restore returns the exact edited material, selected layer, page and visible meter")
+    gallery.live.button_pressed = false
+    gallery.live.pressed.emit()
+    await frames()
+    check(gallery.source._viewers == 2 and gallery._atlas.render_target_update_mode == SubViewport.UPDATE_DISABLED, "turning off animation during a page change detaches all tiles")
+    gallery.get_node("%RemoveLayer").pressed.emit()
+    check(bar._fill._visual_layer.material.get_shader_parameter("layer_count") == 1 and menu.selected == -1, "going back to one layer removes both overlay uniforms from the active draw")
     gallery.queue_free()
     await frames()
     check(AudioServer.get_bus_index(bus) == buses and AudioServer.get_bus_effect_count(buses) == 1, "disconnect and scene teardown preserve the host audio bus")

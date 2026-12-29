@@ -22,9 +22,12 @@ See the [panel and button example](addons/aetherglass/README.md#react-to-game-si
 
 Open [project.godot](project.godot) in Godot 4.8 stable and press **F5**. On Windows, double-click [Try_Aetherglass_Showcase.cmd](Try_Aetherglass_Showcase.cmd) to play directly. Pass `--editor` to edit the showcase. To choose a specific Godot installation, set `GODOT` to the full path of its executable.
 
+- **Widget Showcase → Activate**. Hover or tab to a button to see three directional highlights. Hold it down for a brighter edge. The shared panels stay clear.
 - **Widget Showcase → Simulate low energy**. Watch the button change tint and glow while its surrounding panel keeps its appearance. **Restore energy** switches it back. See [`set_energy_warning()`](demo/showcase/showcase.gd).
 - **Widget Showcase → Game meters**. Take two hits to see the health rim light up. Cast a spell to drain mana and accelerate the vortex. Guard restores shield facets. See [the value and event handlers](demo/showcase/meters.gd).
-- **Visualizer Studio → Fill bar → Manual**. Drag **Preview fill**. Select Starfield, set **Base opacity** to 100% and **Glass opacity** to 34%, then turn on **Glass → Live glass** and **Edge light**. Enable **+ Glass** before saving to keep the whole material.
+- **Visualizer Studio**. Browse 45 patterns across Originals, Signals and Worlds. Try Pulse Trace on a health bar, Hex Shield on an armor bar or Rain on a window. **Animate tiles** brings the visible page to life.
+- **Visualizer Studio → Layers → Load quiet mix**. Compare three faint patterns over a moving, frosted backdrop. The numbered buttons select a layer. **Restore previous** brings back your edits. [Use the same material in your game](docs/visualizers.md#mix-patterns).
+- **Visualizer Studio → Fill bar → Manual**. Drag **Preview fill**. Set **Base opacity** to 45% and move **Frosting** from clear to fully diffused. Set the base to 100% for solid color under Starfield and **Edge light**. Enable **+ Glass** to save the whole material.
 
 ![Starfield and live glass over an opaque green fill.](docs/assets/screenshots/material_fill.webp)
 
@@ -54,7 +57,7 @@ For an existing HUD, keep **world → shared BackBufferCopy → glass panels →
 |---|---|
 | Choose a widget, Theme or icon | [Catalog](docs/components.md) · [Scenes](docs/examples.md) · [Customization](docs/customizing.md) |
 | Reuse a material or isolate one widget | [Inspector setup](demo/showcase/inspector_setup.tscn) · [Widgets](docs/widgets.md) · [Sidebar](docs/sidebar.md) |
-| Use signals, audio or a custom shader | [Studio and all 15 patterns](docs/visualizers.md) · [Host examples](addons/aetherglass/README.md) · [Raw shaders](docs/shaders.md) |
+| Use signals, audio or a custom shader | [Studio and all 45 patterns](docs/visualizers.md) · [Host examples](addons/aetherglass/README.md) · [Raw shaders](docs/shaders.md) |
 | Look up exact names, types and defaults | [API reference](docs/api.md) · [Machine-readable inventory](addons/aetherglass/components.json) |
 | Upgrade, diagnose or profile | [Migration](INSTALL.md#upgrade) · [Troubleshooting](docs/getting_started.md#if-the-result-differs) · [Effects and cost](docs/effects.md#quality-tiers-and-observed-performance) |
 | Work on the library | [Contributor and agent instructions](CONTRIBUTING.md) · [Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md) |

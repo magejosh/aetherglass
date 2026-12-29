@@ -1,0 +1,28 @@
+{
+  "mode": "widgets_review",
+  "exit_code": 1,
+  "samples": 1458,
+  "owned_foreground_samples": 0,
+  "foreground_before_pid": 13196,
+  "foreground_after_pid": 13196,
+  "capture_count": 6,
+  "diagnostics": [
+    "ERROR: actual tint slider updates live",
+    "ERROR: checkbox instantly enables shared glow",
+    "ERROR: shared shader switch reaches surface",
+    "ERROR: shared shader switch reaches surface",
+    "ERROR: shared shader switch reaches surface",
+    "ERROR: shared shader switch reaches surface",
+    "ERROR: shared shader switch reaches surface",
+    "ERROR: shared shader switch reaches surface",
+    "ERROR: shared shader switch reaches surface",
+    "ERROR: native local button drives game condition",
+    "ERROR: nested local warning leaves parent unchanged",
+    "ERROR: host data and shared glow stay distinct",
+    "ERROR: keyboard restores host condition",
+    "ERROR: native material sidebar collapse"
+  ],
+  "driver": [
+    "OpenGL API 3.3.0 - Build 31.0.101.2145 - Compatibility - Using Device: Intel - Intel(R) Iris(R) Plus Graphics"
+  ]
+}

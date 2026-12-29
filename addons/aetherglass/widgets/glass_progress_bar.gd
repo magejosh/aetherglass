@@ -66,6 +66,7 @@ func _sync_material() -> void:
         add_child(_track, false, Node.INTERNAL_MODE_FRONT)
         _track.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
         _fill = SKIN.layer("ProgressFill", -1.0)
+        _fill.interaction_target = self
         _fill.shared_material = fill_material
         add_child(_fill, false, Node.INTERNAL_MODE_FRONT)
         _sync_track()

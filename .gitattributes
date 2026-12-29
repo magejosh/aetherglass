@@ -1,2 +1,6 @@
 * text=auto eol=lf
 *.svg text eol=lf
+
+# The provenance manifests identify these archived sources by their original bytes.
+docs/provenance/dwarf-ui/frosted_glass.gdshader -text whitespace=cr-at-eol
+docs/provenance/restyle_capture.gd -text whitespace=cr-at-eol

@@ -39,6 +39,8 @@ func _ready() -> void:
     add_theme_constant_override("padding_right",0)
     _track = SKIN.layer("TrackGlass", 8.0, 0.45)
     _thumb = SKIN.layer("ThumbGlass", 8.0, 0.94)
+    _track.interaction_target = self
+    _thumb.interaction_target = self
     _sync_material()
     add_child(_track, false, Node.INTERNAL_MODE_FRONT)
     add_child(_thumb, false, Node.INTERNAL_MODE_FRONT)

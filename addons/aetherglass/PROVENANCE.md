@@ -14,4 +14,4 @@ The [four geometric icons](icons/PROVENANCE.md) were designed for Aetherglass. T
 
 The checkbox tick uses procedural geometry. The scrollbar uses native Godot behavior with transparent placeholder textures for the arrows. The add-on contains no copy of Godot's scrollbar code.
 
-The [visualizer shader](visualizers/visualizer.gdshader), 15 patterns, preset colors and host bindings were written for Aetherglass. They contain no third-party plug-in code, textures, music or recordings. The source-only gallery includes a separate host-defined meter shader. The [portable example](examples/first_meter.tscn) uses only Godot and Aetherglass resources. Audio analysis uses a host-provided analyzer when requested.
+The [visualizer shader](visualizers/visualizer.gdshader), 45 patterns, preset colors and host bindings were written for Aetherglass. They contain no third-party plug-in code, textures, music or recordings. The source-only gallery includes a separate host-defined meter shader. The [portable example](examples/first_meter.tscn) uses only Godot and Aetherglass resources. Audio analysis uses a host-provided analyzer when requested.

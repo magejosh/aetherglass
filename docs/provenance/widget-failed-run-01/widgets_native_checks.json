@@ -1,0 +1,18 @@
+{
+  "captures": [
+    "widgets_default",
+    "widgets_button_focus",
+    "widgets_scrolled",
+    "widgets_shared_material",
+    "widgets_local_warning",
+    "widgets_collapsed"
+  ],
+  "checks": 56,
+  "failures": 14,
+  "scroll_range": [
+    0.0,
+    706.0,
+    216.0
+  ],
+  "thumb_ratio": 0.30594902395088
+}

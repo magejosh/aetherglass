@@ -38,6 +38,7 @@ func _ready() -> void:
     _thumb = SKIN.layer("SliderThumb", 8.0)
     _sync_material()
     for panel in [_track, _fill, _thumb]:
+        panel.interaction_target = self
         add_child(panel, false, Node.INTERNAL_MODE_FRONT)
     resized.connect(_sync_layout)
     value_changed.connect(_sync_layout)

@@ -97,6 +97,15 @@ func run() -> void:
     check(surface.shader != null and surface.get_shader_parameter("algorithm") == 13 and is_equal_approx(surface.get_shader_parameter("drive").x, 0.8), "installed visualizer shader receives a host signal")
     preset.pattern = AetherglassVisualizer.Pattern.LAVA_LAMP
     check(surface.get_shader_parameter("algorithm") == 14 and button._glass._visual_layer == null, "pattern switches keep local overrides isolated")
+    var program := surface.shader
+    preset.pattern = AetherglassVisualizer.Pattern.EQUALIZER
+    preset.input.spectrum[6] = 0.74
+    preset.input.sampled.emit()
+    check(surface.shader != program and surface.get_shader_parameter("algorithm") == 15 and is_equal_approx(surface.get_shader_parameter("spectrum")[6], 0.74), "the installed equalizer receives the shared bins when switching groups")
+    preset.pattern = AetherglassVisualizer.Pattern.JULIA_REEF
+    check(surface.get_shader_parameter("algorithm") == 44 and is_equal_approx(surface.get_shader_parameter("drive").x, 0.8) and surface.get_shader_parameter("quad_size") == panel.size, "the last installed pattern keeps its live input and dimensions")
+    preset.pattern = AetherglassVisualizer.Pattern.LAVA_LAMP
+    check(surface.shader == program and surface.get_shader_parameter("algorithm") == 14, "returning to a legacy ID reuses the original program")
     var overlay := ShaderMaterial.new()
     overlay.shader = Shader.new()
     overlay.shader.code = "shader_type canvas_item; uniform float heat; void fragment() { COLOR = vec4(heat, 0.0, 0.0, COLOR.a); }"
@@ -112,14 +121,16 @@ func run() -> void:
     host.add_child(bar)
     bar.value = 40
     check(bar._fill.size == Vector2(120, 40) and bar._fill._glass_material.shader == panel.EFFECT_SHADER and bar._fill._custom_layer.material == overlay and bar._fill._visual_layer.preset == preset, "installed ProgressBar composes glass, visualizer and host shader at the native fraction")
-    check(bar._fill._base_skin == null, "old materials allocate no solid base")
+    check(bar._fill._base_layer.a == 0.0 and shared.glass_style.frosting == 1.0, "existing materials keep the full blur kernel and no backing")
     var first: Control = load("res://addons/aetherglass/examples/first_meter.tscn").instantiate()
     host.add_child(first)
     await process_frame
     var shield: AetherglassProgressBar = first.get_node("%Shield")
     var style := shield.fill_material
-    var base := shield._fill._base_skin
-    check(shield.value == 72 and base.bg_color == Color(style.base_color, 1.0) and shield._fill._glass_material.shader == panel.EFFECT_SHADER and shield._fill._visual_layer.preset.pattern == AetherglassVisualizer.Pattern.STARFIELD, "portable example includes solid color, edge light and stars")
+    var face := shield._fill._glass_material
+    check(shield.value == 72 and face.get_shader_parameter("base_layer") == Color(style.base_color, 1.0) and shield._fill._glass_material.shader == panel.EFFECT_SHADER and shield._fill._visual_layer.preset.pattern == AetherglassVisualizer.Pattern.STARFIELD, "portable example includes solid color, edge light and stars")
+    var quiet := load("res://addons/aetherglass/examples/quiet_glass.tres") as AetherglassMaterial
+    check(quiet != null and quiet.get_visualizers().size() == 3 and quiet.base_opacity == 0.0 and quiet.effects.edge_on_interaction, "portable Quiet Glass loads three optional lights over a transparent backing")
     var own := style.make_local()
     shield.fill_material = own
     if DisplayServer.get_name() != "headless":
@@ -138,13 +149,32 @@ func run() -> void:
         await RenderingServer.frame_post_draw
         var hot := root.get_texture().get_image().get_pixelv(point)
         check(hot.r - cold.r > 0.25 and cold.b - hot.b > 0.25, "late shader code and named input recolor the filled pixels")
+        own.custom_effect = null
+        own.visualizer.enabled = false
+        own.effects.brightness = 0.0
+        own.glass_style.opacity = 1.0
+        # A screen sample that replaces the backing can pass every uniform check.
+        for live in [true, false]:
+            own.glass_style.live_backdrop = live
+            var colors: Array[Color] = []
+            for strength in [0.0, 0.5, 1.0]:
+                own.base_opacity = strength
+                await RenderingServer.frame_post_draw
+                colors.append(root.get_texture().get_image().get_pixelv(point))
+            var expected := colors[0].lerp(own.base_color, 0.5)
+            check(colors[2].to_html(false) == own.base_color.to_html(false), "opaque backing keeps its color under full glass, live=%s" % live)
+            check(absf(colors[1].g - expected.g) < 0.02 and absf(colors[1].b - expected.b) < 0.02, "half backing mixes the scene and base once, live=%s" % live)
+        own.glass_style.live_backdrop = true
+        own.visualizer.enabled = true
         own.visualizer.input.paused = false
     var color := AetherglassEffectBinding.new(own, &"base_color")
     var alpha := AetherglassEffectBinding.new(own, &"base_opacity")
-    check(own.base_opacity == 1 and own.base_color == style.base_color and color.apply(Color.BLUE) and alpha.apply(0.5) and base.bg_color == Color(0, 0, 1, 0.5) and style.base_color != Color.BLUE and style.base_opacity == 1, "local base bindings change only this fill")
+    check(own.base_opacity == 1 and own.base_color == style.base_color and color.apply(Color.BLUE) and alpha.apply(0.5) and face.get_shader_parameter("base_layer") == Color(0, 0, 1, 0.5) and style.base_color != Color.BLUE and style.base_opacity == 1, "local base bindings change only this fill")
     own.glass_style.opacity = 0.0
-    check(not shield._fill._surface.visible and base.bg_color == Color(0, 0, 1, 0.5) and own.visualizer.input._clock == null, "turning off the overlay leaves the independently colored base")
-    check(not alpha.apply(INF) and alpha.apply(-1.0) and shield._fill._base_skin == null and own.base_opacity == 0, "base opacity is bounded and zero releases the underlay")
+    check(shield._fill._surface.visible and not shield._fill._visual_layer.is_visible_in_tree() and face.get_shader_parameter("base_layer") == Color(0, 0, 1, 0.5) and own.visualizer.input._clock == null, "turning off the overlay leaves the independently colored base")
+    check(not alpha.apply(INF) and alpha.apply(-1.0) and not shield._fill._surface.visible and own.base_opacity == 0, "base opacity is bounded and zero hides a fully transparent surface")
+    if DisplayServer.get_name() != "headless":
+        await check_stack_pixels(shield)
     var sidebar := AetherglassSidebar.new()
     host.add_child(sidebar)
     check(sidebar.get_content_container() is VBoxContainer, "sidebar host content")
@@ -152,3 +182,53 @@ func run() -> void:
     await process_frame
     print("PACKAGE SMOKE: ", checks, " checks, ", failures, " failures")
     quit(1 if failures else 0)
+
+func check_stack_pixels(bar: AetherglassProgressBar) -> void:
+    # A single-color Economy pattern makes the light order measurable on any GPU.
+    var stack := AetherglassMaterial.new()
+    stack.glass_style.live_backdrop = false
+    stack.glass_style.opacity = 1.0
+    stack.base_color = Color("101010")
+    stack.base_opacity = 1.0
+    stack.stack_limit = 1.0
+    bar.show_percentage = false
+    bar.fill_material = stack
+    var transform := bar.get_global_transform_with_canvas()
+    var left := Vector2i(transform * (bar.size * Vector2(bar.ratio * 0.2, 0.5)))
+    var right := Vector2i(transform * (bar.size * Vector2(bar.ratio * 0.8, 0.5)))
+    var outside := Vector2i(transform * (bar.size * Vector2(0.9, 0.5)))
+    await RenderingServer.frame_post_draw
+    var blank := root.get_texture().get_image()
+    var layers: Array[AetherglassVisualizer] = []
+    for color in [Color.RED, Color.BLUE, Color.GREEN]:
+        var look := AetherglassVisualizer.new()
+        look.quality = AetherglassVisualizer.Quality.ECONOMY
+        look.input.paused = true
+        look.shadow = color
+        look.midtone = color
+        look.highlight = color
+        look.intensity = 0.5
+        look.blend = AetherglassVisualizer.Blend.NORMAL
+        layers.append(look)
+    stack.set_visualizers([layers[0], layers[1]])
+    await RenderingServer.frame_post_draw
+    var blue := root.get_texture().get_image().get_pixelv(left)
+    stack.set_visualizers([layers[1], layers[0]])
+    await RenderingServer.frame_post_draw
+    var red := root.get_texture().get_image().get_pixelv(left)
+    check(blue.b - red.b > 0.04 and red.r - blue.r > 0.04, "reversing Normal layers reverses the dominant emitted color")
+    stack.glass_style.opacity = 0.5
+    await RenderingServer.frame_post_draw
+    var half := root.get_texture().get_image().get_pixelv(left)
+    var expected := blank.get_pixelv(left).lerp(red, 0.5)
+    check(absf(half.r - expected.r) < 0.008 and absf(half.b - expected.b) < 0.008, "glass opacity fades the mixed light once")
+    stack.glass_style.opacity = 1.0
+    layers[2].gradient = AetherglassVisualizer.GradientMode.LINEAR
+    layers[2].gradient_strength = 1.0
+    stack.set_visualizers(layers)
+    await RenderingServer.frame_post_draw
+    var image := root.get_texture().get_image()
+    check(image.get_pixelv(right).g - image.get_pixelv(left).g > 0.03 and image.get_pixelv(outside) == blank.get_pixelv(outside), "a directional third light stops at the real fill endpoint")
+    stack.stack_limit = 0.0
+    await RenderingServer.frame_post_draw
+    check(root.get_texture().get_image().get_pixelv(left) == blank.get_pixelv(left), "muting a stack restores the backing pixel")

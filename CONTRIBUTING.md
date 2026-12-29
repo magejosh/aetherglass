@@ -35,3 +35,7 @@ python -B tools/verify_release.py --godot $godot --label local
 
 4. Open [the showcase](Try_Aetherglass_Showcase.cmd) or use **F5**. For Inspector changes, edit a copy, save and reopen it and run with **F6**. For visual changes, check the rendered result at the target viewport. Profile changes to captures, shader taps and animation.
 5. Report exact engine, renderer, commands, results and unverified configurations. Separate headless behavior from rendered performance. Keep review packages private. There is no third-party test dependency.
+
+## Refresh the Studio tiles
+
+After editing the stock shader or [tile scene](demo/visualizers/tile.tscn), use a graphical Godot build from the project root. Run `godot --path . --script res://tools/render_patterns.gd`, then `godot --headless --editor --path . --import --quit`. The first command renders the [reference sheet](demo/visualizers/patterns.webp) at a fixed time and input using Studio’s tile layout. Check each page against **Animate tiles** before committing the artwork.

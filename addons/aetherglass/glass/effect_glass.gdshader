@@ -21,6 +21,7 @@ uniform int palette_count = 1;
 uniform bool simultaneous = false;
 uniform vec4 light_colors[8];
 uniform float light_intensities[8];
+uniform vec4 base_layer : source_color = vec4(0.0);
 float frost_field(vec2 p, float t) {
  vec2 warp = vec2(sin(p.y * 1.8 + t * 0.71), cos(p.x * 1.5 - t * 0.53));
  return (sin(p.x * 2.7 + warp.x + t) + cos(p.y * 2.3 + warp.y - t * 0.67) + sin((p.x + p.y) * 1.9 + t * 0.39)) / 3.0;
@@ -47,14 +48,17 @@ void fragment() {
  vec2 extent = max(quad_size * 0.5, vec2(0.5));
  float radius = min(corner_radius, min(extent.x, extent.y));
  float distance = rounded_distance(point, extent, radius);
+ float mask = 1.0 - smoothstep(-0.65, 0.65, distance);
  if (opacity <= 0.0 || tint.a <= 0.0) {
-  COLOR = vec4(0.0);
+  COLOR = vec4(base_layer.rgb, base_layer.a * mask);
  } else if (distance > 0.5) {
   float shadow = (1.0 - smoothstep(0.0, 4.5, distance)) * 0.13;
   COLOR = vec4(0.0, 0.0, 0.0, shadow);
  } else {
   vec3 diffuse;
-  if (!diffusion_enabled) {
+  if (base_layer.a >= 1.0) {
+   diffuse = base_layer.rgb;
+  } else if (!diffusion_enabled) {
    diffuse = textureLod(backdrop, SCREEN_UV, 0.0).rgb;
   } else {
    float scale = 1.0;
@@ -77,13 +81,11 @@ void fragment() {
     diffuse *= 1.0 / 256.0;
    }
   }
-  // Multiplicative tint preserves scene hue and cannot illuminate a black backdrop.
-  vec3 frost = diffuse * tint.rgb;
   float rim = 1.0 - smoothstep(0.0, 1.7, abs(distance + 0.35));
   float inner = exp(-max(-distance, 0.0) * 0.38) * 0.05;
   float top_left = clamp(0.55 - point.y / max(extent.y, 1.0) * 0.24 - point.x / max(extent.x, 1.0) * 0.16, 0.15, 0.95);
   float scene_light = dot(diffuse, vec3(0.2126, 0.7152, 0.0722));
-  frost += rim_strength * vec3(rim * (0.11 + 0.42 * top_left) + inner * scene_light);
+  vec3 reflection = rim_strength * vec3(rim * (0.11 + 0.42 * top_left) + inner * scene_light);
   if (edge_light_enabled && edge_brightness > 0.0) {
    vec3 illumination = vec3(0.0);
    vec2 direction = point / max(extent, vec2(1.0));
@@ -103,9 +105,17 @@ void fragment() {
    illumination /= max(total_weight, 1.0);
    float glow_distance = illumination_distance(point, extent, radius, edge_spread);
    float inward = exp(-max(-glow_distance, 0.0) / max(edge_spread, 1.0));
-   frost += illumination * edge_brightness * inward;
+   reflection += illumination * edge_brightness * inward;
   }
-  float alpha = (1.0 - smoothstep(-0.65, 0.65, distance)) * opacity * tint.a;
-  COLOR = vec4(frost, alpha);
+  float film = opacity * tint.a;
+  vec3 transmitted = diffuse * tint.rgb;
+  if (base_layer.a > 0.0) {
+   // Backing blocks transmission, not surface reflections. Return straight alpha.
+   float alpha = mix(film, 1.0, base_layer.a);
+   vec3 color = mix(transmitted * film, base_layer.rgb, base_layer.a) + reflection * film;
+   COLOR = vec4(color / alpha, mask * alpha);
+  } else {
+   COLOR = vec4(transmitted + reflection, mask * film);
+  }
  }
 }

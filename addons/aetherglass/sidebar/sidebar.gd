@@ -90,6 +90,7 @@ func _ensure_ui() -> void:
     var toggle_style:=AetherglassStyle.new()
     toggle_style.corner_radius=8.0
     _toggle_glass.glass_style=toggle_style
+    _toggle_glass.interaction_target = _toggle
     _toggle_glass.effects=toggle_effects
     _toggle.add_child(_toggle_glass,false,Node.INTERNAL_MODE_FRONT)
     _toggle.pressed.connect(toggle)

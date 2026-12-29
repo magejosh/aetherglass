@@ -12,8 +12,8 @@ Choose the smallest piece that fits your game. You can use the packaged controls
 | AetherglassCapacity | Host-fed amount, optional material gauge, status and warning | Carry weight, battery charge, population/budget limit | [Host examples](examples.md) |
 | AetherglassCapacityIcons | Four replaceable Texture2D slots | Game-specific capacity symbols, warning-only icon sets | [Icon replacement](customizing.md) |
 | AetherglassEffectPanel | Glass panel with optional light and drift | Ambient menu card, magical status panel, configurable visual treatment | [Effect controls](effects.md) |
-| AetherglassEffectStyle | Independent light/drift/palette/motion Resource | One-color edge light, ambient cycling, deliberately stronger effects | [Effect API](api.md) |
-| AetherglassVisualizer | Optional procedural layer Resource | Fifteen patterns and editable saved looks | [Gallery](visualizers.md) |
+| AetherglassEffectStyle | Independent light/drift/palette/motion Resource | Hover and focus highlights, state warnings and ambient drift | [Effect API](api.md) |
+| AetherglassVisualizer | Optional procedural layer Resource | 45 patterns, up to three ordered layers and editable saved looks | [Gallery](visualizers.md) · [Quiet Glass](../addons/aetherglass/examples/quiet_glass.tres) |
 | AetherglassVisualizerInput | Shared runtime input and clock | React to game values, impacts and an audio bus | [Inputs](visualizers.md#share-input-across-looks) |
 | AetherglassEffectBinding | One typed signal target | Connect game events to glass settings or shader uniforms | [Host setup](../addons/aetherglass/README.md#bind-game-data-to-any-appearance-setting) |
 | AetherglassSidebar | Right-collapsing overlay using original glass panel | Material controls, audio/settings panel, inventory filters | [Sidebar guide](sidebar.md) |
@@ -108,7 +108,7 @@ The actual icon previews are shown above. [Customization](customizing.md) includ
 | `glass/glass.gdshader` | Live diffusion, tint, rounded boundary and rim | CanvasItem quad, ShaderMaterial, correct quad_size, pre-UI viewport capture |
 | `glass/flat_glass.gdshader` | Darkened tint, rounded boundary and rim without sampling the scene | CanvasItem quad, ShaderMaterial, correct quad_size; no capture |
 | `glass/effect_glass.gdshader` | Live glass plus optional edge illumination and organic blur variation | Live dependencies plus explicit palette uniforms and host-fed effect_time for motion |
-| `visualizers/visualizer.gdshader` | Optional procedural layer with 15 algorithms | CanvasItem quad, size, phase and input uniforms, no capture |
+| `visualizers/visualizer.gdshader` | Optional procedural layer with 45 algorithms | CanvasItem quad, size, phase and input uniforms, no capture |
 
 [Standalone shader guide](shaders.md) includes the real stock-node gallery, parameter tables, ColorRect code and TextureRect/Sprite2D limitations. A shader replaces that CanvasItem's drawn face; it is not a drop-in 3D Spatial shader or a sprite-alpha-preserving filter.
 

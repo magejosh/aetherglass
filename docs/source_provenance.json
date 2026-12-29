@@ -1,7 +1,7 @@
 {
   "rights_basis": "User-directed extraction of their Dwarf UI and explicit MIT selection on 2026-10-02; no game art copied",
   "license": "MIT",
-  "shader_reference": "E:\\GameDev\\DwarfMinerHudPill-f084c0030874\\project\\ui\\frosted_glass.gdshader",
+  "shader_reference": "provenance/dwarf-ui/frosted_glass.gdshader",
   "shader_reference_sha256": "7638ad3d00735005f864ff9127f9548af30c04bc2b02beea05385c0f24529d1d",
   "license_file": "../LICENSE",
   "copyright_holder": "magejosh",
@@ -11,5 +11,6 @@
     "history_limit": "The inspected local Dwarf snapshots have revision manifests but no Git history or earlier shader-authoring record. Source reuse is established; original authorship is not independently established by these snapshots.",
     "notices": "No external attribution or license notice found in the two shader references or existing Aetherglass package. This absence is not proof of authorship.",
     "authorization": "The user describes Dwarf and the extracted UI as their project and expressly selected MIT for Aetherglass."
-  }
+  },
+  "shader_historical_origin": "E:\\GameDev\\DwarfMinerHudPill-f084c0030874\\project\\ui\\frosted_glass.gdshader"
 }

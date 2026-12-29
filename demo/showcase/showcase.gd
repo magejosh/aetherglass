@@ -25,6 +25,7 @@ var tint_picker: ColorPickerButton
 var tint_slider: HSlider
 var actions := 0
 var warning_state := false
+@onready var _studio: Control = $VisualizerStudio
 
 func _ready() -> void:
     setup(shared)
@@ -39,9 +40,33 @@ func _ready() -> void:
         item.text = "%s %02d" % [prefix, index]
         item.pressed.connect(func(): readout.text = "Selected loadout %02d" % index)
     build_material_controls(sidebar.get_content_container())
+    # The opaque scenery covers Studio for this single launch draw. Prepare
+    # the actual controls, text, atlas and selected light in the same viewport.
+    if DisplayServer.get_name() != "headless" and scenery.background.a == 1.0:
+        _studio.show()
+        RenderingServer.frame_post_draw.connect(_finish_startup, CONNECT_ONE_SHOT)
+
+func _finish_startup() -> void:
+    if $Frame.visible: _studio.hide()
 
 func _open_studio() -> void:
-    get_tree().change_scene_to_file("res://demo/visualizers/gallery.tscn")
+    _show_studio(true)
+
+func _close_studio() -> void:
+    _show_studio(false)
+
+func _show_studio(open: bool) -> void:
+    # Keep the authored scenes and their edits alive. The hidden view has no
+    # backdrop copy, thumbnail rendering, simulation or moving scenery.
+    $Frame.visible = not open
+    $Backdrop.visible = not open
+    scenery.visible = not open
+    scenery.set_process(not open and scenery.motion_enabled)
+    set_process(not open)
+    _studio.visible = open
+    _studio.process_mode = PROCESS_MODE_INHERIT if open else PROCESS_MODE_DISABLED
+    var destination: Button = _studio.get_node("%Back") if open else $Frame/VisualizerGallery
+    destination.grab_focus()
 
 func _show_meters(enabled: bool) -> void:
     %Meters.visible = enabled
@@ -71,7 +96,7 @@ func set_energy_warning(low: bool) -> void:
     local_button.text = "Restore energy" if low else "Simulate low energy"
 
 func build_material_controls(v: VBoxContainer) -> void:
-    toggle(v, "Edge light", effect.edge_light_enabled, func(on: bool): effect.edge_light_enabled = on)
+    toggle(v, "Edge light on hover or focus", effect.edge_light_enabled, func(on: bool): effect.edge_light_enabled = on)
     toggle(v, "Frost drift", effect.frost_drift_enabled, func(on: bool): effect.frost_drift_enabled = on)
     toggle(v, "Animate material", effect.motion_enabled, func(on: bool): effect.motion_enabled = on)
     toggle(v, "Move background", scenery.motion_enabled, func(on: bool): scenery.motion_enabled = on)

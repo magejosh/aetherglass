@@ -33,16 +33,19 @@ Add ordinary Control children as content. The glass ColorRect lives under a non-
 
 | Export | Type | Default | Meaning |
 |---|---|---|---|
-| opacity | float | 0.94 | 0-1 opacity, multiplied by tint alpha |
+| opacity | float | 0.94 | 0–1 overlay fade, multiplied by tint alpha. Does not change backing opacity |
+| frosting | float | 1 | 0–1, Inspector step 0.01. Clear at 0, full authored diffusion at 1. Affects live glass only |
 | tint | Color | (0.91, 0.93, 0.95, 1) | Multiplicative scene tint in live mode |
 | corner_radius | float | 12 | 0–64 local px in Inspector. Direct assignment accepts larger nonnegative values. The shader caps the visible radius at half the shorter side. |
 | blur_spacing | float | 7 | Screen pixel tap spacing, 0-16 |
 | blur_lod | float | 3 | Mipmap LOD, 0-5 |
-| diffusion_enabled | bool | true | 25 taps with positive spacing and diffusion on. One mip tap at zero spacing, one sharp tap with diffusion off. |
+| diffusion_enabled | bool | true | Enables blur. With `frosting` above zero use 25 taps at positive spacing or one mip tap at zero spacing. Otherwise sample the sharp scene once. An opaque backing skips the samples. |
 | live_backdrop | bool | true | Live screen shader vs flat tint/rim shader |
 | rim_strength | float | 1 | 0-1 rim lighting |
 
-Nonfinite scalar style inputs fall back to the respective defaults in the table. Zero opacity or zero tint alpha hides the surface, including its corner shadow. On a material panel this hides the pattern and host overlay. Its optional solid base is independent.
+Nonfinite scalar inputs use the defaults above. Zero overlay opacity or tint alpha hides the glass, corner shadow, pattern and host overlay. The solid base stays visible at its own opacity.
+
+`frosting` scales the supplied spacing by its square and LOD by its value, keeping taps close together at low blur. Existing styles keep their original settings. Bind a normalized signal with `AetherglassEffectBinding.new(material.glass_style, &"frosting")`. The setting does not change the tint, surface light, pattern intensity or sharp controls.
 
 Changes emit `Resource.changed` and refresh attached panels, including panels using the null-property fallback. Switching to a custom style detaches the fallback subscription; switching back to null restores it. Shared Resources intentionally update all users; call `duplicate(true)` for independent edits. Save custom styles as `.tres`. Flat mode does not read the screen. Frost and ember presets remain shared defaults; do not mutate them for per-panel variation.
 
@@ -91,6 +94,8 @@ Inventory, energy, counts, unit conversion and maximum calculation stay outside 
 
 Adds exported `effects: AetherglassEffectStyle`, default null. Null or both effect flags off uses the original live glass shader. The inherited `glass_style` and Theme behavior remain unchanged. Flat mode uses the original flat shader. Each panel tracks its own `elapsed: float` phase in seconds, initially 0; switching resources preserves phase. `motion_enabled` freezes/resumes it, and visibility pauses updates. Hosts may call `apply_effects() -> void` for an immediate refresh, although ordinary Resource changes already refresh the panel.
 
+The exported `interaction_target: Control` defaults to null. Assign the node that receives hover and focus, or use the built-in targets on material widgets. Targets are per panel, independent of other users of the same effect resource. A held BaseButton or dragged Slider uses 1.4× the configured brightness. A hidden or disabled control loses its interaction highlight.
+
 ## AetherglassEffectStyle
 
 [glass/effect_style.gd](../addons/aetherglass/glass/effect_style.gd) extends `Resource`.
@@ -98,6 +103,7 @@ Adds exported `effects: AetherglassEffectStyle`, default null. Null or both effe
 | Export | Type | Default | Meaning |
 |---|---|---|---|
 | edge_light_enabled | bool | false | Independent opt-in to inward edge lighting |
+| edge_on_interaction | bool | false | Require a hovered, focused or held target. An untargeted passive panel stays dark. Requires edge_light_enabled and live glass |
 | frost_drift_enabled | bool | false | Independent opt-in to blur variation |
 | motion_enabled | bool | true | Freeze/resume material phase |
 | palette_mode | PaletteMode | SINGLE | SINGLE (0), CYCLE (1), SIMULTANEOUS (2) |
@@ -128,19 +134,23 @@ Sidebar `toggle_effects: AetherglassEffectStyle` defaults to null. Assign it to 
 | Export | Type | Default | Limits and behavior |
 |---|---|---|---|
 | `base_color` | Color | white | RGB clamped to 0–1. Alpha ignored. Nonfinite RGB leaves the old color |
-| `base_opacity` | float | 0 | 0–1, nonfinite → 0. Zero disables and releases the solid base |
+| `base_opacity` | float | 0 | 0–1, nonfinite → 0. Zero leaves the original glass. One blocks the entire background at normal panel scale. |
 | `glass_style` | AetherglassStyle | new | Source for the glass overlay. Null resolves to a fresh default style |
 | `effects` | AetherglassEffectStyle | new | Both effects off. Null disables both |
 | `tint_color` | Color | white | Film RGB, ignores alpha. Each negative channel becomes 0, nonfinite becomes 1. HDR allowed |
 | `tint_strength` | float | 0 | 0–1, nonfinite → 0. Interpolates from white to the film |
-| `visualizer` | AetherglassVisualizer | null | Optional built-in pattern |
+| `visualizer` | AetherglassVisualizer | null | First built-in pattern |
+| `overlays` | Array[AetherglassVisualizer] | [] | Up to two additional presets, back to front. Reassign the array after structural edits. Empty slots are skipped |
+| `stack_limit` | float | 0.65 | 0–1, nonfinite → 0. With at least two assigned patterns, bounds total intensity and RGB peak. Zero suspends the stack |
 | `custom_effect` | ShaderMaterial | null | Optional host canvas shader over the pattern |
 | `custom_effect_enabled` | bool | true | Switches the host shader independently |
 
-The drawing order is solid base → glass with tint and effects → built-in pattern → custom shader → sharp content. The base and overlay use one widget rectangle, including on inverted and vertical bars. The base follows rounded corners without adding a screen capture. Base opacity stays independent of glass tint and opacity. Pattern intensity multiplies the resolved glass opacity and tint alpha. A host shader should respect incoming `COLOR.a`.
+The base and glass share a shader pass and a rounded boundary, including on inverted and vertical bars. Base opacity controls the blend between the backing and the transmitted scene. Surface reflections and edge light remain above it. The [built-in layers](visualizers.md#mix-patterns), custom shader and sharp controls draw next. The resolved glass opacity and tint alpha fade the combined pattern light once. A host shader should respect incoming `COLOR.a`.
 
 - `resolve_style() -> AetherglassStyle` returns a cached glass style with the tint film applied. Edit the source properties and let the resource invalidate its cache. Base-only edits skip that rebuild.
-- `make_local() -> AetherglassMaterial` copies appearance settings, nested style, effects, preset and ShaderMaterial. Shader code and runtime visualizer input remain shared. Assign `copy.visualizer.input = AetherglassVisualizerInput.new()` on a visualizer for an independent driver.
+- `get_visualizers() -> Array[AetherglassVisualizer]` returns a new array of the current non-null resources in draw order.
+- `set_visualizers(layers: Array[AetherglassVisualizer]) -> bool` assigns zero to three resources together, preserving phase when reordering. An empty array clears the stack. More than three entries or any null entry returns false without an edit.
+- `make_local() -> AetherglassMaterial` copies appearance settings, nested style, effects, all presets and ShaderMaterial. Shader code and runtime visualizer input remain shared. Assign `copy.visualizer.input = AetherglassVisualizerInput.new()` on a visualizer for an independent driver.
 - Material setters and nested style/effect changes propagate through `Resource.changed`. Active visualizer layers observe the preset directly. Host shader uniform changes use Godot's ShaderMaterial API.
 
 ## Material-aware common widgets
@@ -183,7 +193,7 @@ An indeterminate bar uses Godot’s own moving indicator. [Example with a game s
 | Property | Type | Default | Values |
 |---|---|---|---|
 | `enabled` | bool | true | false hides and detaches |
-| `pattern` | Pattern | AURORA | 0–14 |
+| `pattern` | Pattern | AURORA | [0–44](visualizers.md#choose-a-pattern) |
 | `quality` | Quality | FULL | FULL, ECONOMY or STILL |
 | `shadow`, `midtone`, `highlight` | Color | #3731AC, #16C5AB, #BFFFEA | Three RGB colors |
 | `intensity` | float | 0.55 | 0–1, multiplied by surface opacity and tint alpha |
@@ -192,9 +202,13 @@ An indeterminate bar uses Godot’s own moving indicator. [Example with a game s
 | `aspect_correction` | float | 1 | 0–1, from fitting the fill to preserving proportions on aspect-aware patterns |
 | `mapping` | Mapping | ALL | ALL, LOW, MID, HIGH, EVENT or INVERT_LOW |
 | `gain` | float | 1 | 0–2, applied before clamping |
+| `blend` | Blend | ADD | ADD (0), NORMAL (1), SCREEN (2), MULTIPLY (3). Applies to earlier pattern light |
+| `gradient` | GradientMode | UNIFORM | UNIFORM (0), LINEAR (1), RADIAL (2), DRIFT (3) |
+| `gradient_strength` | float | 0.8 | 0–1 attenuation. Zero is uniform |
+| `gradient_angle` | float | 0 | 0–360 clockwise degrees for Linear and Drift. Zero increases toward the right |
 | `input` | AetherglassVisualizerInput | new | Runtime only. Assign the same driver to share game and audio signals |
 
-Direct assignment clamps the enum IDs and scalar ranges. Nonfinite intensity and speed reset to 0. Nonfinite scale, aspect and gain reset to 1. Assigning null to `input` creates a new driver.
+Direct assignment clamps the enum IDs and scalar ranges. Nonfinite intensity, speed, gradient strength and angle reset to 0. Nonfinite scale, aspect and gain reset to 1. Assigning null to `input` creates a new driver.
 
 ### AetherglassVisualizerInput
 

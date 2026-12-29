@@ -39,6 +39,6 @@ The [current restyle manifest](assets/restyle_capture_manifest.json) binds all e
 
 ## Human showcase acceptance (2026-10-06)
 
-The owner played the canonical showcase in `E:\GameDev\Aetherglass` on a **Microsoft Surface Pro** and approved its appearance and behavior as within expected parameters. This is human acceptance of that showcase, separate from the 76 automated native checks and earlier headless results; no new automated or controlled performance run was performed for this record.
+The owner played the canonical showcase on a **Microsoft Surface Pro** and approved its appearance and behavior as within expected parameters. This is human acceptance of that showcase, separate from the 76 automated native checks and earlier headless results. No additional performance run accompanied this review.
 
 The owner reported approximately **60 FPS average with Frost Drift off, versus around 50 FPS average with it on**, across the other settings they tried. Edge Light had no consistent measurable impact; a possible change of around one FPS was within variation. These are device- and scene-specific user observations, not universal benchmarks. The owner found the Frost Drift cost acceptable and requested the [low/budget versus high/ultra quality-tier guidance](effects.md#quality-tiers-and-observed-performance). Runtime defaults are unchanged.

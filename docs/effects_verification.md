@@ -2,7 +2,7 @@
 
 This historical effect integration record extends baseline `3cfdc568839c22a372273029e770b9428e60cc84`. Existing glass/capacity scripts, default resources, original demo and original regression file are unchanged. The approved MIT licensing draft is carried into this review copy separately; the main checkout and its staged licensing diff are preserved.
 
-The received private source ZIP was verified against Git blob `4e78f88b63867d59a413eb51fe95856c7d39ec7f`, 521,031 bytes, SHA-256 `20a532e541bdf2eac8e303a531480307fb68734ed25fcc3c31e0c300d904884d`. It supplies the original effect visual design and moving-background example. Integration adds Resource change notifications, finite/nonnegative validation, original-shader fallback when disabled, and motion-aware updates.
+The earlier Aetherglass light-study archive contained 521,031 bytes and matched SHA-256 `20a532e541bdf2eac8e303a531480307fb68734ed25fcc3c31e0c300d904884d`. It supplied the effect design and moving-background example. Integration added Resource change notifications, finite and nonnegative value checks, the original shader fallback when effects are disabled, and motion-aware updates.
 
 ## Windows results
 

@@ -8,6 +8,7 @@
   "renderer": "Compatibility",
   "capture_script": {
     "path": "native_capture/restyle_capture.gd",
+    "archived_path_relative_to_manifest": "../provenance/restyle_capture.gd",
     "sha256": "fd8e247cd8c4d66cb6248e9f08fb7fdf2a1bd7a0801e8dc4102800f2514f02da"
   },
   "capture_log_sha256": "30802e03b2a138cb2ef08f24248f97e557a196b98ce8c4ffb581385d8c204e0b",
@@ -175,6 +176,7 @@
       "source_png": "native_capture/restyle_slider_disabled.png"
     }
   ],
-  "native_evidence_root_relative_to_project": "../AetherglassProgressReview/native_capture",
-  "evidence_location_note": "Raw PNGs/scripts/logs are retained in the existing local review evidence folders; they are not copied into the runtime add-on."
+  "evidence_location_note": "Raw PNGs/scripts/logs are retained in the existing local review evidence folders; they are not copied into the runtime add-on.",
+  "historical_native_evidence_root_relative_to_original_project": "../AetherglassProgressReview/native_capture",
+  "canonical_evidence_note": "Retained checks/safety in this manifest and rendered documentation images are canonical. Historical staging paths identify origins and are not live dependencies."
 }

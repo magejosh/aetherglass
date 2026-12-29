@@ -7,6 +7,12 @@ enum PaletteMode { SINGLE, CYCLE, SIMULTANEOUS }
     set(value):
         edge_light_enabled = value
         emit_changed()
+## Gate the edge per control. Ordinary warnings and existing materials stay explicit.
+@export var edge_on_interaction := false:
+    set(value):
+        if edge_on_interaction == value: return
+        edge_on_interaction = value
+        emit_changed()
 @export var frost_drift_enabled: bool = false:
     set(value):
         frost_drift_enabled = value

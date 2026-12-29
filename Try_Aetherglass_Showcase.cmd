@@ -1,6 +1,7 @@
 @echo off
 setlocal
 for %%G in (godot4.exe godot.exe) do if not defined GODOT set "GODOT=%%~$PATH:G"
+if not defined GODOT if exist "C:\Godot\4.8-stable\Godot_v4.8-stable_win64.exe" set "GODOT=C:\Godot\4.8-stable\Godot_v4.8-stable_win64.exe"
 for %%V in (dev7 dev6) do if not defined GODOT (
   if exist "C:\Godot\4.8-%%V-mono\Godot_v4.8-%%V_mono_win64\Godot_v4.8-%%V_mono_win64.exe" set "GODOT=C:\Godot\4.8-%%V-mono\Godot_v4.8-%%V_mono_win64\Godot_v4.8-%%V_mono_win64.exe"
 )
@@ -15,7 +16,7 @@ if /I "%~1"=="--editor" (
   exit /b
 )
 findstr /C:"AetherglassProgressBar" "%~dp0.godot\global_script_class_cache.cfg" >nul 2>&1
-if not errorlevel 1 if exist "%~dp0.godot\imported\aetherglass.png-*.ctex" goto play
+if not errorlevel 1 if exist "%~dp0.godot\imported\aetherglass.png-*.ctex" if exist "%~dp0.godot\imported\patterns.webp-*.ctex" goto play
 echo Importing Aetherglass for first use or upgrade...
 start "" /wait "%GODOT%" --headless --editor --path "%~dp0." --import --quit
 if errorlevel 1 (

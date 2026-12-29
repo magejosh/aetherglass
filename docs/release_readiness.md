@@ -1,5 +1,13 @@
 # Release readiness
 
+## Studio 45 · Unreleased · 2026-12-29
+
+The [Studio guide](visualizers.md) describes the current 45 patterns and three-layer editor. The [earlier single-layer view](assets/screenshots/material_studio.webp) shows the separate Frosting control before the library expanded. Both builds still report `0.1.0-rc.5`. Check the package hash when identifying a build.
+
+On Windows with Godot 4.8 stable, the Studio 45 source passed 121 effects checks and 66 widget checks. The [showcase launcher](../Try_Aetherglass_Showcase.cmd) passed 31 pointer interaction checks. The isolated [package smoke test](../tests/package_smoke.gd) passed 50 checks in Compatibility OpenGL, including the 41 headless checks. With a common palette and fixed time, all 45 patterns produced distinct images and responded to a changed host input.
+
+The tested `Studio45.zip` contained 74 payload files and a manifest. Its SHA-256 was `c5487c046b932af16f5e32d6264ab5fe0b901e4abcfd3e15a7e2ff10e1639748`. The manifest records the working tree before commit. Rebuilding from a commit changes the manifest and archive hash.
+
 ## 0.1.0-rc.5 · Liquid Horizon Ring · 2026-12-26
 
 [Install and upgrade](../INSTALL.md) · [First meter in the ZIP](../addons/aetherglass/examples/first_meter.tscn) · [Studio controls](visualizers.md#compare-and-save) · [Layer API](api.md#aetherglassmaterial) · [Brand assets](../addons/aetherglass/icons/PROVENANCE.md#liquid-horizon-ring)
@@ -26,8 +34,10 @@ The original `dist/aetherglass-addon-0.1.0-rc.5.zip` has 74 entries and 70,368 b
 
 ### Try the examples
 
-- In **Visualizer Studio → Fill bar → Manual**, drag **Preview fill**. Try Starfield with the green base at 100%, glass opacity 34%, **Live glass** and **Edge light**. Enable **+ Glass** to save all layers. The optional base defaults to 0 on existing materials.
-- In **Widget Showcase → Game meters**, try taking two hits, casting, guarding and restoring. The game controls and the four standalone shaders are unchanged.
+Use the current source for these examples. The original RC5 package predates the separate **Frosting** control and the fix for glass covering the backing color.
+
+- In **Visualizer Studio → Fill bar → Manual**, drag **Preview fill**. Try Starfield with a green base, **Live glass** and **Edge light**. Compare 45% and 100% **Base opacity** while changing **Frosting**. Enable **+ Glass** to save all layers.
+- In **Widget Showcase → Game meters**, try taking two hits, casting, guarding and restoring.
 - In the [editor guide](getting_started.md#open-a-complete-panel-and-bar), edit the example’s Shield and save a local variant. The Studio preview uses simulated or manual input. Games can still use [audio analysis](visualizers.md#optional-host-audio), [event pulses and named shader inputs](../addons/aetherglass/README.md#plug-in-your-own-shader).
 
 ### RC4 comparison on the tablet

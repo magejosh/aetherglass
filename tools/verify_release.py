@@ -6,14 +6,14 @@ from package_addon import ROOT, build
 # Exact completion contracts catch skipped assertions as well as wrong entry points.
 SUITES = {
     "regression": ("AETHERGLASS", 58),
-    "effects_regression": ("EFFECT REGRESSION", 89),
+    "effects_regression": ("EFFECT REGRESSION", 121),
     "sidebar_regression": ("SIDEBAR REGRESSION", 27),
     "corner_regression": ("CORNER REGRESSION", 25),
-    "widgets_regression": ("WIDGET REGRESSION", 52),
+    "widgets_regression": ("WIDGET REGRESSION", 66),
     "slider_skin_regression": ("SLIDER SKIN REGRESSION", 37),
     "progress_theme_regression": ("PROGRESS THEME REGRESSION", 27),
 }
-CONSUMER = ("PACKAGE SMOKE", 37)
+CONSUMER = ("PACKAGE SMOKE", 41)
 
 def main():
     parser = argparse.ArgumentParser()

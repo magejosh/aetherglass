@@ -24,6 +24,7 @@ func _ready() -> void:
     var empty:=SKIN.empty_icon(26)
     for key in ["checked","unchecked","checked_disabled","unchecked_disabled","radio_checked","radio_unchecked","radio_checked_disabled","radio_unchecked_disabled"]:add_theme_icon_override(key,empty)
     _glass = SKIN.layer("CheckGlass", 6.0)
+    _glass.interaction_target = self
     _sync_material()
     add_child(_glass,false,Node.INTERNAL_MODE_FRONT)
     _mark=MARK.new()

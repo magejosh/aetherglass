@@ -71,13 +71,25 @@ The [material](glass/glass_material.gd) draws each layer inside the same physica
 
 | Layer | Inspector and code | What it changes |
 |---|---|---|
-| Solid Base | `base_color: Color` defaults to white, `base_opacity: float` defaults to 0 | Independent RGB and opacity from 0 to 1. At zero the base allocates no drawing style. |
-| Glass Style | [`glass_style`](glass/glass_style.gd) → `opacity` (0.94), `tint`, `corner_radius`, diffusion and rim | Opacity × tint alpha fades the glass, built-in visualizer and conforming custom shader together. The solid color remains. |
+| Solid Base | `base_color: Color` defaults to white, `base_opacity: float` defaults to 0 | 0 shows the scene through the glass. 1 blocks the scene with solid color. |
+| [Glass Style](glass/glass_style.gd) | `frosting: float` defaults to 1 | Live glass only. 0 keeps background detail sharp. 1 uses the full diffusion settings. |
+| Overlay fade | `glass_style.opacity` defaults to 0.94 | Opacity × tint alpha fades the glass, patterns and custom effects together. The base remains. |
 | Tint and effects | `tint_color`, `tint_strength` (0–1), [`effects`](glass/effect_style.gd) | Tint multiplies the glass. Live glass supports optional edge light and drifting frost. |
-| Pattern | [`visualizer`](visualizers/visualizer.gd) | Optional additive color and motion. `intensity` changes only this layer. |
+| Patterns | [`visualizer`](visualizers/visualizer.gd), `overlays`, `stack_limit` | One optional pattern plus up to two more. Each has its own intensity, colors, speed and mapping. |
 | Host layer | `custom_effect`, `custom_effect_enabled` | A host ShaderMaterial after the pattern, below content. |
 
-For the sample’s green fill, use **Solid Base → Base Color** `#0BBB67`, **Base Opacity** 1, **Glass Style → Opacity** 0.34, **Live Backdrop** on and **Effects → Edge Light Enabled** on. Choose **Visualizer → Pattern → Starfield**. To see the base alone, set glass opacity to zero. To see glass alone, set base opacity to zero and clear the optional layers. A material panel’s `opacity_scale` also scales its base. Tint never recolors the base.
+For the sample’s green fill, use **Solid Base → Base Color** `#0BBB67` and **Base Opacity** 1. Choose **Visualizer → Pattern → Starfield** and enable **Effects → Edge Light Enabled**. The sample uses **Glass Style → Opacity** 0.34 to soften the highlights. The green stays put even at 1.
+
+To see through the fill, lower **Base Opacity** to 0.45, set **Glass Style → Opacity** to 1 and enable **Live Backdrop** and **Diffusion Enabled**. Move **Frosting** between 0 and 1. The scene softens while the percentage and pattern stay sharp. At full base opacity there is no scene left to blur. **Frosting** uses your existing **Blur Spacing** and **Blur LOD** as its maximum. The panel’s `opacity_scale` scales both layers.
+
+Drive the two properties separately from game code. Add this method to your FirstMeter script.
+
+```gdscript
+func show_shield(coverage: float, frost: float) -> void:
+    var material: AetherglassMaterial = %Shield.fill_material
+    material.base_opacity = coverage
+    material.glass_style.frosting = frost
+```
 
 - **Visualizer** adds optional motion inside the filled portion. For a narrow bar, try Tessellation with Pattern Scale 0.7, or Radial Pulse with Aspect Correction near 0. Set **Gain** for sensitivity. Leave Aspect Correction at 1 for circular geometry.
 - **Custom Effect** accepts a host CanvasItem ShaderMaterial. Its UV range covers the fill. Use the [named signal binding](#bind-game-data-to-any-appearance-setting) for custom uniforms or regular appearance properties.
@@ -119,7 +131,7 @@ The warning uses live glass. With `set_value_no_signal()` the geometry updates o
 
 ## Add an effect without replacing the glass
 
-On an AetherglassMaterialPanel, create or select **Shared Material** or **Local Material**. Leave **Visualizer** and **Custom Effect** empty for the normal liquid glass. The renderer draws any solid base, then glass, the optional visualizer and host material, and finally your ordinary sharp controls. All use the same panel bounds. A shared material affects every assigned surface, including tracks and thumbs. Give a large hero panel its own material if smaller widgets should stay quiet.
+On an AetherglassMaterialPanel, create or select **Shared Material** or **Local Material**. Leave **Visualizer**, **Overlays** and **Custom Effect** empty for the normal liquid glass. The renderer combines the base and glass in one pass. The optional visualizer and host material draw above it, followed by sharp controls. All use the same panel bounds. A shared material affects every assigned surface, including tracks and thumbs. Give a large hero panel its own material if smaller widgets should stay quiet.
 
 For a quick preview, create an **AetherglassVisualizer** in the Visualizer slot. Select Pattern, then edit Shadow, Midtone, Highlight, Intensity, Speed, Pattern Scale, Aspect Correction, Mapping and Gain. Changing Pattern keeps your settings. To load all the defaults for one look, use `AetherglassVisualizer.preset(pattern)`. Save a variant as a normal `.tres` in your own project. Assign it to another material to share future edits. `make_local()` copies the appearance and host uniforms, keeps the shader code and input driver shared, and lets you replace the driver independently. In a host method with a material panel called `Status` and an assigned Shared Material, try this preset.
 
@@ -130,11 +142,35 @@ look.input.set_vector(Vector3(0.7, 0.4, 0.05))
 $Status.shared_material.visualizer = look
 ```
 
-The [visualizer](visualizers/visualizer.gd) has 15 patterns. The [input](visualizers/visualizer_input.gd) accepts `set_scalar(value)` for all three channels, `set_vector(Vector3(x, y, z))` or `pulse(strength)`. Values use 0–1. Nonfinite input becomes zero. Set `attack`, `release` and `pulse_decay` in seconds. Assign one input to multiple looks to share their clock, levels and optional audio analysis. Drivers, active signals and playback state stay out of saved presets.
+The [visualizer](visualizers/visualizer.gd) has 45 patterns. Existing IDs 0–14 keep their original meanings. Try `AetherglassVisualizer.Pattern.PULSE_TRACE` for a health signal, `HEX_SHIELD` for armor or `RAIN` for weather. The [input](visualizers/visualizer_input.gd) accepts `set_scalar(value)` for all three channels, `set_vector(Vector3(x, y, z))` or `pulse(strength)`. Values use 0–1. Nonfinite input becomes zero. Set `attack`, `release` and `pulse_decay` in seconds. Assign one input to multiple looks to share their clock, levels and optional audio analysis. Drivers, active signals and playback state stay out of saved presets.
 
 - **All** combines X/Y/Z with events. **Low**, **Mid**, **High** and **Invert Low** isolate X, Y, Z or 1−X. **Event** uses pulses. Gain controls sensitivity.
-- **Economy** uses one inexpensive moving gradient in the selected colors. **Still** freezes the current pattern and unsubscribes it. Setting speed to zero preserves input response. Set `look.input.paused = true` to pause the whole group. For no overlay draws set `look.enabled = false`, or clear the Visualizer slot to remove the layer.
-- **Audio is optional.** In the host project, put one AudioEffectSpectrumAnalyzer on a bus such as `Music`. Call `look.input.listen_to_bus(&"Music")` once and check its boolean return. The driver reads the first enabled analyzer on that bus at up to 30 Hz, takes the larger of each audio band and game value, and passes 12 frequency bins to Circular Spectrum in All mode. Use `stop_listening()` to return to host values alone. Reconnect after changing the bus or analyzer. No bus, microphone or audio player is created by the add-on.
+- **Economy** uses one inexpensive moving gradient in the selected colors. **Still** freezes the current pattern and unsubscribes it. Setting speed to zero preserves input response. Set `look.input.paused = true` to pause the whole group. Disable a pattern to skip its calculation and input updates. Call `material.set_visualizers([])` to remove all built-in layers.
+- **Audio is optional.** In the host project, put one AudioEffectSpectrumAnalyzer on a bus such as `Music`. Call `look.input.listen_to_bus(&"Music")` once and check its boolean return. The driver reads the first enabled analyzer on that bus at up to 30 Hz, takes the larger of each audio band and game value, and passes 12 frequency bins to Circular Spectrum and Equalizer in All mode. Use `stop_listening()` to return to host values alone. Reconnect after changing the bus or analyzer. No bus, microphone or audio player is created by the add-on.
+
+### Stack patterns on live or flat glass
+
+Drag [Quiet Glass](examples/quiet_glass.tres) into **Shared Material** on a panel or **Fill Material** on a bar. Keep **Base Opacity** at 0 for clear transmission. This example mixes Flowing Noise (7%), Voronoi (3%) and Liquid Interference (2%). To change just one widget, give it a local copy. In a host script with a material panel named `Status`, call this from `_ready()`.
+
+```gdscript
+var appearance := preload("res://addons/aetherglass/examples/quiet_glass.tres").make_local()
+var driver := AetherglassVisualizerInput.new()
+for layer in appearance.get_visualizers():
+    layer.input = driver
+appearance.overlays[0].mapping = AetherglassVisualizer.Mapping.LOW
+appearance.overlays[1].mapping = AetherglassVisualizer.Mapping.EVENT
+$Status.local_material = appearance
+driver.set_scalar(0.4)
+driver.pulse(0.7)
+```
+
+**Visualizer** goes first, followed by **Overlays** in array order. Under each pattern’s **Compositing** group, select Add, Normal, Screen or Multiply. The first pattern supplies the initial light. The rest combine with that light, leaving the game and base color underneath. **Gradient** can be Uniform, Linear, Radial or Drift. Strength (0–1) varies the fade. Angle (0–360°) directs Linear and Drift. Drift follows that pattern’s speed. The **Stack Limit** (0–1, default 0.65) scales the weights together when their total exceeds the limit and bounds bright peaks. This limit applies with two or three assigned patterns. A single pattern retains its full range.
+
+`get_visualizers()` returns the current resource references in a new array. Reorder the array and pass it to `set_visualizers(layers)` to preserve animation phases. More than three entries or a null entry returns false without changing the stack. A custom effect still draws last. All built-in patterns share one rounded draw with no additional scene capture. Each active algorithm adds work per covered pixel. The first use of a new group of patterns or a new combination in a stack can incur shader compilation. Changes to speed, intensity, input and blend mode reuse the same program.
+
+### Light only the active control
+
+On a live material, enable **Effects → Edge Light Enabled** and **Edge On Interaction**. Select **Simultaneous** to distribute the colors around the edge. Buttons, checkboxes, sliders, scrollbars and the sidebar toggle supply their own target. For a standalone panel, set **Interaction Target** to a focusable Control in the Inspector. A progress bar can react if you enable mouse or focus input on the bar. A passive surface stays unlit. Leave **Edge On Interaction** off for persistent state such as the low-health warning. **Frost Drift** varies diffusion separately and needs a visible backdrop.
 
 ## Bind game data to any appearance setting
 
@@ -142,10 +178,10 @@ An [AetherglassEffectBinding](glass/effect_binding.gd) points to a specific Reso
 
 | Target | Examples of valid parameters |
 |---|---|
-| AetherglassStyle | `live_backdrop`, `diffusion_enabled`, `opacity`, `tint`, `corner_radius`, `blur_spacing`, `blur_lod`, `rim_strength` |
-| AetherglassEffectStyle | `edge_light_enabled`, `frost_drift_enabled`, `motion_enabled`, `palette_mode`, `palette`, `intensities`, `brightness`, `spread_px`, `cycle_speed`, `drift_amount`, `drift_speed` |
-| AetherglassMaterial | `base_color`, `base_opacity`, `tint_color`, `tint_strength`, `custom_effect_enabled` |
-| AetherglassVisualizer | `enabled`, `pattern`, `quality`, `shadow`, `midtone`, `highlight`, `intensity`, `speed`, `pattern_scale`, `aspect_correction`, `mapping`, `gain` |
+| AetherglassStyle | `live_backdrop`, `diffusion_enabled`, `frosting`, `opacity`, `tint`, `corner_radius`, `blur_spacing`, `blur_lod`, `rim_strength` |
+| AetherglassEffectStyle | `edge_light_enabled`, `edge_on_interaction`, `frost_drift_enabled`, `motion_enabled`, `palette_mode`, `palette`, `intensities`, `brightness`, `spread_px`, `cycle_speed`, `drift_amount`, `drift_speed` |
+| AetherglassMaterial | `base_color`, `base_opacity`, `tint_color`, `tint_strength`, `stack_limit`, `custom_effect_enabled` |
+| AetherglassVisualizer | `enabled`, `pattern`, `quality`, `shadow`, `midtone`, `highlight`, `intensity`, `speed`, `pattern_scale`, `aspect_correction`, `mapping`, `gain`, `blend`, `gradient`, `gradient_strength`, `gradient_angle` |
 | ShaderMaterial | Your uniform names, for example `charge`, `direction` or `accent` |
 
 `apply(value) -> bool` accepts the declared type, including integer inputs for floats. It clamps to range hints, honors `or_greater`, and returns false for an unknown name, invalid enum, wrong type or nonfinite number, vector or color. Unchanged values skip the setter. Use PackedColorArray and PackedFloat32Array for stock palette and intensities. The effect Resource sanitizes each entry and keeps up to eight. Custom uniforms support bool, int, float, Vector2/3/4 and Color. Set textures and other specialized uniforms with Godot’s `set_shader_parameter()`. For a material, bind the source `glass_style`, never the cached result of `resolve_style()`.
@@ -214,7 +250,7 @@ For a reusable custom look, save the host ShaderMaterial and the enclosing [Aeth
 
 This GDScript add-on was tested on Windows with Godot 4.8 stable (standard) and 4.8.dev7 Mono, Intel Iris Plus and Compatibility OpenGL 3.3. Mono is optional. Check other renderers, platforms and exports in your own project. Use a rendered run to judge appearance and shader performance.
 
-Live diffusion uses 25 mip-filtered samples at normal spacing, one mip sample at zero spacing and one sharp sample with diffusion disabled. `live_backdrop = false` selects the flat tint/rim shader without screen capture. The sidebar arrow follows its panel's mode. Overlapping panels sample the same pre-UI backdrop. Profile covered pixels and overdraw in your actual game.
+Live diffusion uses 25 mip-filtered samples at normal spacing, one mip sample at zero spacing and one sharp sample at zero frosting or with diffusion disabled. A fully opaque base skips sampling. `live_backdrop = false` selects the flat tint/rim shader without screen capture. The sidebar arrow follows its panel’s mode. Overlapping panels sample the same pre-UI backdrop. Profile covered pixels and overdraw in your actual game.
 
 Frost Drift should stay off for low/budget presets and be enabled for high/ultra only where performance permits. An earlier Surface Pro showcase playtest showed roughly 60 FPS off versus 50 FPS on. This observation is device-specific. Optional effects default off. Edge Light had no consistent observed impact in that playtest.
 
@@ -224,14 +260,15 @@ Frost Drift should stay off for low/budget presets and be enabled for high/ultra
 |---|---|
 | A class is missing | Confirm `res://addons/aetherglass/`, wait for asset import and check the first script error. Remove duplicate add-on copies from the project after preserving your changes. |
 | Live glass looks empty | Put the backdrop after visible world content and before the glass. Match viewport, layer and z order. A black backdrop stays black under multiplicative tint. |
-| Base color barely shows | Raise `base_opacity`, lower `glass_style.opacity` and check the effective local material. Pattern-only presets have no solid base. |
+| Base color barely shows | Increase `base_opacity`, check the effective local material and try lowering the visualizer intensity. Pattern-only presets have no base. |
+| Frosting has no effect | Turn on Live Backdrop and Diffusion Enabled, lower Base Opacity below 1, and check that blur spacing or LOD is positive. A flat style has no scene to blur. |
 | A bar is blank or very thin | Give it a positive range, value above minimum and enough height. Check indeterminate mode. Use `fill_material` on the bar itself. |
 | All widgets change together | Give the local widget `make_local()`. Replace `visualizer.input` too for independent signals. Retarget old bindings. |
 | A shader or signal seems idle | Check `apply()`, target type, mapping, gain, visibility, layer intensity and Still mode. Use a live backdrop for edge light. Check the analyzer bus and enabled slot for audio. |
 
 ## Files, license and further examples
 
-[components.json](components.json) lists classes, native bases, shader capture needs and scripts relative to this folder. Paths under `res://demo/`, `res://tests/` and `docs/` refer to the source project. The [first meter](examples/first_meter.tscn) ships here. This portable guide works offline and requires no GitHub account.
+[components.json](components.json) lists classes, native bases, shader capture needs and scripts relative to this folder. Paths under `res://demo/`, `res://tests/` and `docs/` refer to the source project. The [first meter](examples/first_meter.tscn) and [Quiet Glass material](examples/quiet_glass.tres) ship here. This portable guide works offline and requires no GitHub account.
 
 Keep the [MIT license](LICENSE), [code/shader provenance](PROVENANCE.md), and [icon provenance](icons/PROVENANCE.md). Host assets retain their own terms. No game art, saves or gameplay models are included.
 

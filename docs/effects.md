@@ -2,6 +2,12 @@
 
 [Overview](../README.md) · [Setup](getting_started.md) · [API](api.md) · [Rendered checks](effects_verification.md)
 
+## Light a control on hover or focus
+
+In [Widget Showcase](../demo/showcase/showcase.tscn), hover **Activate**, move focus with Tab and hold the button. The controller distributes cyan `#75D9ED`, lavender `#B9A0F7` and amber `#F3BC83` at powers 1, 0.8 and 0.65. A press brightens the active edge by 40%. A shared material does not spread focus to neighboring controls.
+
+Enable **Edge Light Enabled** and **Edge On Interaction** on the effect resource. Use **Palette Mode → Simultaneous** for directional accents. For a standalone effect or material panel, set **Interaction Target** to a Control that receives mouse input or keyboard focus. The target can be the panel itself. Leave the interaction option off when a host event controls the whole warning, such as low health. Existing effects keep that behavior. Both modes need live glass.
+
 ## Try the moving-background example
 
 Open `demo/light_study/demo.tscn` and run the current scene (F6). The example fits inside the current viewport; 1280 × 800 gives the controls their native design size. The upper card uses ordinary AetherglassPanel glass. The lower card uses AetherglassEffectPanel. The background moves behind both; labels, gauges and card bounds stay stationary.
@@ -56,7 +62,7 @@ The palette retains at most eight colors because the shader declares eight unifo
 
 ## Rendering limits
 
-Effects apply to live-backdrop glass. Flat mode keeps the original tint/rim shader. Drift modifies blur spacing and mip LOD; it has no visible effect when diffusion is off. The optional shader uses 25 screen samples at normal spacing, one mip sample at zero spacing, or one sharp sample when diffusion is off. It adds fragment math, not another capture or render target.
+Effects apply to live-backdrop glass. Flat mode keeps the original tint/rim shader. Drift modifies blur spacing and mip LOD; it stops when diffusion is off, frosting is zero or a solid backing blocks the scene. The optional shader uses 25 screen samples at normal spacing, one mip sample at zero spacing, or one sharp sample when diffusion is off. It adds fragment math, not another capture or render target.
 
 Static configuration is uploaded on changes; animated panels update time and, for cycling light, the interpolated palette. Disabled, flat, static, hidden, or motion-paused effects do not poll each frame. Background motion in this demo is separate scene code and redraws independently. Profile the additional shader work, panel coverage, palette size, and overdraw on your target hardware. This is a stylized edge-light/frost effect, not a physical fluid simulation.
 

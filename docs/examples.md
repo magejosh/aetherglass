@@ -12,7 +12,7 @@ Open the repository's `project.godot` and let import finish. Run the project (F5
 | [demo/showcase/showcase.tscn](../demo/showcase/showcase.tscn) | Shared tint, controls, native scrolling and a nested local warning |
 | [demo/showcase/meters.tscn](../demo/showcase/meters.tscn) | [Four material fills](widgets.md#material-fills), editable starting values, button actions and event bindings |
 | [demo/showcase/inspector_setup.tscn](../demo/showcase/inspector_setup.tscn) | Inspector-authored shared and local materials |
-| [demo/visualizers/gallery.tscn](../demo/visualizers/gallery.tscn) | [Panel and bar previews, 15 patterns, base and glass settings, saved variants and a custom meter](visualizers.md) |
+| [demo/visualizers/gallery.tscn](../demo/visualizers/gallery.tscn) | [Panel and bar previews, 45 patterns, base and glass settings, saved variants and a custom meter](visualizers.md) |
 | [demo/light_study/demo.tscn](../demo/light_study/demo.tscn) | Edge light, drifting frost, palette/speed controls, collapsible glass sidebar, FPS counter |
 | [demo/sidebar/sidebar_demo.tscn](../demo/sidebar/sidebar_demo.tscn) | Separate settings-sidebar use case using the guide's exact function |
 | [demo/shader_gallery/shader_gallery.tscn](../demo/shader_gallery/shader_gallery.tscn) | Three standalone ShaderMaterials on stock ColorRects |

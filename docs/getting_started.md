@@ -17,7 +17,7 @@ Open [first_meter.tscn](../addons/aetherglass/examples/first_meter.tscn) and pre
 ![The sample runs on its own with a sharp percentage and translucent stars over a solid green shield.](assets/screenshots/first_meter.webp)
 
 1. Select **Card → Content → Shield**. Edit **Value** from 72 to 41. The colored base and glass should end at the percentage shown. The empty track comes from **Theme Overrides → Styles → Background**.
-2. Expand **Fill Material → Solid Base**. Set **Base Color** to a resource color and **Base Opacity** to 1. Try **Glass Style → Opacity** at 0 to isolate the base, then 0.34 to bring back the overlay. Set Base Opacity to 0 for the original transparent treatment.
+2. Expand **Fill Material → Solid Base**. Set **Base Opacity** to 1 for a solid backing. Lower it to 0.45 and open **Glass Style**. Set **Opacity** to 1 and move **Frosting** from 0 to 1. Only the scene behind the fill softens. Set **Opacity** to 0 to see the base alone.
 3. Under **Fill Material**, change **Tint Color** and increase **Tint Strength**. Open **Visualizer** for **Pattern**, **Intensity**, **Pattern Scale**, **Speed** and **Gain**. In **Effects**, toggle **Edge Light Enabled**. Run with **F6** for motion. The editor preview is static.
 4. Save the **Fill Material** resource as a `.tres` in your game. Drop it into another fill or a material panel's **Shared Material** slot. Select **Card** to see its separate panel appearance. Use [the signal example](../addons/aetherglass/README.md#material-fills) for independent per-instance changes.
 
@@ -59,7 +59,7 @@ Expand the resource to edit the glass.
 
 ![Frost style Inspector showing opacity 0.94, radius 12, blur spacing 7, LOD 3, diffusion enabled, live backdrop enabled, and rim strength 1.](assets/screenshots/style_inspector.webp)
 
-**Diffusion Enabled** controls blur. **Live Backdrop** switches between sampling the scene and flat tint/rim rendering. For flat UI, turn off Live Backdrop on every glass style and remove or disable the backdrop capture. [Duplicate the resource](customizing.md) before editing a shared preset for a single panel.
+**Frosting** controls how much of the configured blur is applied. **Diffusion Enabled** switches blur off or on. **Live Backdrop** switches between sampling the scene and flat tint/rim rendering. For flat UI, turn off Live Backdrop on every glass style and remove or disable the backdrop capture. [Duplicate the resource](customizing.md) before editing a shared preset for a single panel.
 
 ## 4. Configure capacity
 

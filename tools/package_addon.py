@@ -24,7 +24,8 @@ SOURCES = COMPONENTS + (
 ASSETS = (
     "LICENSE", "PROVENANCE.md", "README.md", "components.json", "icons/PROVENANCE.md",
     "icons/aetherglass.png", "icons/capacity.svg", "icons/warning.svg", "icons/full.svg", "icons/over_capacity.svg",
-    "examples/first_meter.tscn", "icons/default_icons.tres", "themes/default_theme.tres", "themes/frost.tres", "themes/ember.tres",
+    "examples/first_meter.tscn", "examples/quiet_glass.tres",
+    "icons/default_icons.tres", "themes/default_theme.tres", "themes/frost.tres", "themes/ember.tres",
 )
 PORTABLE = {"LICENSE", "INSTALL.md", "CHANGELOG.md", "VERSION"}
 PORTABLE.update(f"{ADDON}/{path}" for path in ASSETS + SOURCES)

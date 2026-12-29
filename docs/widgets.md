@@ -6,7 +6,7 @@ Use the same material on panels, the sidebar, buttons, checkboxes, sliders and s
 
 ## Try the showcase
 
-Open [showcase.tscn](../demo/showcase/showcase.tscn). The upper panel switches between **Energy** and **Game meters**. Choose **Visualizer Studio** to edit a look on a panel or bar. The lower panel contains Activate/Reset buttons, an Enable actions checkbox, scrollable loadout buttons and a nested local-material button. Material controls on the right now include window tint. Changing shared tint, glow, frost or animation updates assigned panels and widgets together. The local button and sidebar toggle visibly demonstrate intentional exceptions.
+Open [showcase.tscn](../demo/showcase/showcase.tscn). The upper panel switches between **Energy** and **Game meters**. Choose **Visualizer Studio** to edit a look on a panel or bar. The lower panel contains Activate/Reset buttons, an Enable actions checkbox, scrollable loadout buttons and a nested local-material button. The right sidebar edits the shared material. [Edge light on hover or focus](effects.md#light-a-control-on-hover-or-focus) lights the active control. **Frost drift** changes the diffusion over moving scenery. Use **Animate material** to freeze the effect phase. Switching between the showcase and Studio keeps both sets of edits in memory and suspends the hidden view.
 
 Activate increments the counter; Reset clears it. Enable actions toggles those two controls' disabled state. Drag the scrollbar thumb, use its keyboard arrows/Home/End, scroll the content with the wheel, or focus a loadout button. The native ScrollContainer and vertical scrollbar stay synchronized. Selecting a loadout changes the counter readout to the selection. The thumb is proportional to visible viewport height divided by content height; adding content reduces its size.
 
@@ -16,8 +16,8 @@ The nested button toggles a simulated low-energy condition. Only that widget's t
 
 | Class | Native base / role | Appearance API |
 |---|---|---|
-| AetherglassMaterial | Resource containing solid base, glass and optional layers | base_color, base_opacity, glass_style, effects, tint_color, tint_strength, visualizer, custom_effect, custom_effect_enabled |
-| AetherglassMaterialPanel | AetherglassEffectPanel with explicit shared/local binding | shared_material, local_material |
+| AetherglassMaterial | Resource containing solid base, glass and optional layers | base_color, base_opacity, glass_style, effects, tint_color, tint_strength, visualizer, overlays, stack_limit, custom_effect, custom_effect_enabled |
+| AetherglassMaterialPanel | AetherglassEffectPanel with explicit shared/local binding | shared_material, local_material, interaction_target |
 | AetherglassMaterialSidebar | AetherglassSidebar with a material-aware content panel | shared_material, local_material; existing toggle_effects remains separate |
 | AetherglassButton | Button; preserves pressed, disabled, text, focus and keyboard behavior | shared_material, local_material |
 | AetherglassCheckBox | CheckBox; preserves toggled and button_pressed | shared_material, local_material |
@@ -28,7 +28,7 @@ The nested button toggles a simulated low-energy condition. Only that widget's t
 
 `local_material` takes precedence over `shared_material`. Null local means the widget follows the explicitly assigned shared Resource. Both null means that control's fresh library-default material, with optional effects off. Binding is explicit; a widget does not inspect arbitrary ancestors or secretly mutate parent appearance. Godot Theme inheritance continues to provide native text/dropdown/field styles.
 
-A local Resource is a **complete material override**, not a per-property patch. `shared.make_local()` copies the nested style, effects, visualizer preset and custom ShaderMaterial. The input driver and shader code remain shared. It retains the appearance at that point and then stops following later shared changes. Clearing `local_material` returns to live shared defaults. This behavior is intentional and visible in the demo.
+A local Resource is a **complete material override**, not a per-property patch. `shared.make_local()` copies the nested style, effects, visualizer presets and custom ShaderMaterial. The input driver and shader code remain shared. It retains the appearance at that point and then stops following later shared changes. Clearing `local_material` returns to live shared defaults. This behavior is intentional and visible in the demo.
 
 In a Control’s `_ready()` method, you can build the same hierarchy in code.
 
@@ -59,7 +59,7 @@ Assign a shared `.tres` Resource to **Shared Material** in the Inspector, then a
 
 ## Material properties
 
-Set `base_color` to choose the bottom layer's RGB and `base_opacity` to reveal it (0–1, default 0). Glass settings leave the base color intact. `glass_style.opacity` fades the overlay and `visualizer.intensity` controls just the pattern. See [all layer settings](api.md#aetherglassmaterial).
+Set `base_color` to choose the backing RGB and `base_opacity` to blend it over the scene (0–1, default 0). `glass_style.frosting` controls live blur (0–1, default 1). A solid backing leaves no scene to blur. `glass_style.opacity` fades the overlay, and `visualizer.intensity` controls the first pattern. Add up to two more under **Overlays** and adjust each independently. See [mixing instructions](visualizers.md#mix-patterns) and [all layer settings](api.md#aetherglassmaterial).
 
 `glass_style` uses AetherglassStyle: neutral tint, opacity, blur, live/flat rendering, radius and rim. `effects` uses AetherglassEffectStyle: glow palettes, strengths, spread, cycle speed and frost settings. Defaults retain the existing 0.94 opacity and 3.5% optional frost amplitude; optional glow/drift start off. `tint_strength` mixes from neutral to the selected film at 0–1. Film alpha is ignored; style opacity controls transparency separately. Nonfinite strength falls back to zero, nonfinite film channels to one, and negative film channels to zero. Positive HDR channels are permitted through code; renderer output limits still apply.
 
@@ -168,6 +168,6 @@ slider.value_changed.connect(func(value: float): shared.tint_strength = value)
 add_child(slider)
 ```
 
-The current caret-only effect brightness is **0.42**, raised from 0.31 because it was below the requested minimum. Purple/emerald cycling remains 0.17. Other material/global brightness values are unchanged; the nested warning button's normal brightness remains 0.31. Earlier capture records describe their earlier 0.31 caret configuration.
+The showcase caret and the local energy button use their own three-color interaction styles, with brightness 0.42 and 0.31 respectively. The host’s low-energy state selects a separate warm light that stays on until energy recovers.
 
 This source/theme pass was captured and exercised in the [completed native restyle pass](progress_theme_verification.md). The user's observed 36–37 FPS with glow/drift enabled and no obvious toggle difference is qualitative feedback, not a measured claim of zero effects overhead.

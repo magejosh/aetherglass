@@ -14,6 +14,7 @@ var _glass:AetherglassMaterialPanel
 func _ready() -> void:
     SKIN.apply(self)
     _glass = SKIN.layer("ButtonGlass", 8.0)
+    _glass.interaction_target = self
     _sync_material()
     add_child(_glass,false,Node.INTERNAL_MODE_FRONT)
     resized.connect(_sync_layout)

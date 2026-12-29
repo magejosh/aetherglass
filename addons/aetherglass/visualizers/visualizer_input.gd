@@ -30,6 +30,9 @@ var _audio_time := 0.0
 var _viewers := 0
 var _animated := 0
 var _clock: SceneTree
+# Studio auditions every algorithm through one driver. Ordinary games keep
+# the smaller shader programs for their chosen effects.
+var _preview_all_patterns := false
 
 func _init() -> void:
     spectrum.resize(BINS.size() - 1)

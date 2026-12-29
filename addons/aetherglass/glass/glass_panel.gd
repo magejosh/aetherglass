@@ -14,6 +14,7 @@ const DEFAULT_THEME: Theme = preload("res://addons/aetherglass/themes/default_th
 var _observed_style: AetherglassStyle
 var _surface: ColorRect
 var _glass_material: ShaderMaterial
+var _base_layer := Color.TRANSPARENT
 func _init() -> void:
 	theme_type_variation = &"AetherglassPanel"
 func _ready() -> void:
@@ -71,12 +72,16 @@ func _sync_surface() -> void:
 	if _glass_material.shader != desired_shader:
 		_glass_material.shader = desired_shader
 		_sync_bounds()
-	_surface.visible = style.opacity > 0.0 and style.tint.a > 0.0
+		if _base_layer.a > 0.0:
+			_glass_material.set_shader_parameter("base_layer", _base_layer)
+	_surface.visible = _base_layer.a > 0.0 or (style.opacity > 0.0 and style.tint.a > 0.0)
 	_glass_material.set_shader_parameter("corner_radius", style.corner_radius)
 	_glass_material.set_shader_parameter("opacity", style.opacity)
 	_glass_material.set_shader_parameter("tint", style.tint)
 	_glass_material.set_shader_parameter("rim_strength", style.rim_strength)
 	if style.live_backdrop:
-		_glass_material.set_shader_parameter("sample_spacing", style.blur_spacing)
-		_glass_material.set_shader_parameter("blur_lod", style.blur_lod)
-		_glass_material.set_shader_parameter("diffusion_enabled", style.diffusion_enabled)
+		# Mip footprint grows exponentially. Keep taps close together near the clear end.
+		var frost := style.frosting
+		_glass_material.set_shader_parameter("sample_spacing", style.blur_spacing * frost * frost)
+		_glass_material.set_shader_parameter("blur_lod", style.blur_lod * frost)
+		_glass_material.set_shader_parameter("diffusion_enabled", style.diffusion_enabled and frost > 0.0)

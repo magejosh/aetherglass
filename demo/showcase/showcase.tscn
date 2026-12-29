@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://demo/light_study/scenery.gd" id="Scenery"]
 [ext_resource type="Theme" path="res://demo/interface.tres" id="Interface"]
 [ext_resource type="PackedScene" path="res://demo/showcase/meters.tscn" id="Meters"]
+[ext_resource type="PackedScene" path="res://demo/visualizers/gallery.tscn" id="Studio"]
 [ext_resource type="Resource" path="res://demo/showcase/local_warning.tres" id="Warning"]
 [ext_resource type="Script" path="res://addons/aetherglass/glass/glass_backdrop.gd" id="Capture"]
 [ext_resource type="Script" path="res://addons/aetherglass/glass/material_panel.gd" id="Panel"]
@@ -25,6 +26,8 @@ corner_radius = 26
 [sub_resource type="Resource" id="Light"]
 resource_local_to_scene = true
 script = ExtResource("Light")
+edge_light_enabled = true
+edge_on_interaction = true
 palette_mode = 2
 
 [sub_resource type="Resource" id="Shared"]
@@ -38,9 +41,8 @@ tint_color = Color(0.45098, 0.701961, 0.901961, 1)
 resource_local_to_scene = true
 script = ExtResource("Light")
 edge_light_enabled = true
-palette_mode = 1
-palette = PackedColorArray(0.72549, 0.627451, 0.968627, 1, 0.031373, 0.498039, 0.356863, 1)
-intensities = PackedFloat32Array(1, 1)
+edge_on_interaction = true
+palette_mode = 2
 cycle_speed = 0.17
 brightness = 0.42
 
@@ -48,9 +50,8 @@ brightness = 0.42
 resource_local_to_scene = true
 script = ExtResource("Light")
 edge_light_enabled = true
-palette_mode = 1
-palette = PackedColorArray(0.72549, 0.627451, 0.968627, 1, 0.031373, 0.498039, 0.356863, 1)
-intensities = PackedFloat32Array(1, 1)
+edge_on_interaction = true
+palette_mode = 2
 cycle_speed = 0.17
 brightness = 0.31
 
@@ -74,6 +75,11 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("Showcase")
 low_energy_material = ExtResource("Warning")
+
+[node name="VisualizerStudio" parent="." instance=ExtResource("Studio")]
+visible = false
+process_mode = 4
+layout_mode = 1
 
 [node name="Scenery" type="Control" parent="."]
 unique_name_in_owner = true
@@ -338,6 +344,7 @@ offset_bottom = 20
 theme_override_font_sizes/font_size = 14
 text = "FPS —"
 
+[connection signal="back_requested" from="VisualizerStudio" to="." method="_close_studio"]
 [connection signal="pressed" from="Frame/VisualizerGallery" to="." method="_open_studio"]
 [connection signal="toggled" from="Frame/View/GameMeters" to="." method="_show_meters"]
 [connection signal="pressed" from="Frame/WidgetPanel/Widgets/Actions/Activate" to="." method="_activate"]

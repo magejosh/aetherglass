@@ -19,6 +19,21 @@ extends Resource
         if visualizer == value: return
         visualizer = value
         emit_changed()
+## Up to two more lights, back to front. Reassign after editing the array in code.
+@export var overlays: Array[AetherglassVisualizer] = []:
+    set(value):
+        if value.size() > 2:
+            push_warning("Aetherglass supports one visualizer plus two overlays.")
+            return
+        overlays = value.duplicate()
+        emit_changed()
+## Total light budget when two or more presets are assigned. Zero mutes the stack.
+@export_range(0.0, 1.0, 0.01) var stack_limit := 0.65:
+    set(value):
+        var next := clampf(value, 0.0, 1.0) if is_finite(value) else 0.0
+        if next == stack_limit: return
+        stack_limit = next
+        emit_changed()
 ## An optional host CanvasItem material, composited after any built-in visualizer.
 @export var custom_effect: ShaderMaterial:
     set(value):
@@ -98,6 +113,25 @@ func resolve_style() -> AetherglassStyle:
         _style=glass_style.duplicate() if glass_style!=null else AetherglassStyle.new()
         _style.tint*=Color.WHITE.lerp(tint_color,tint_strength)
     return _style
+## Ordered snapshot. Change the resources directly, or use set_visualizers to reorder.
+func get_visualizers() -> Array[AetherglassVisualizer]:
+    var layers: Array[AetherglassVisualizer] = []
+    if visualizer != null: layers.append(visualizer)
+    for overlay in overlays:
+        if overlay != null and layers.size() < 3: layers.append(overlay)
+    return layers
+
+## Replace the stack atomically so moving an active layer preserves its phase.
+func set_visualizers(layers: Array[AetherglassVisualizer]) -> bool:
+    if layers.size() > 3 or layers.has(null): return false
+    var blocked := is_blocking_signals()
+    set_block_signals(true)
+    visualizer = layers[0] if not layers.is_empty() else null
+    overlays = layers.slice(1)
+    set_block_signals(blocked)
+    if not blocked: emit_changed()
+    return true
+
 ## Explicit local copy, including nested Resources, for host-owned edits.
 func make_local() -> AetherglassMaterial:
     var copy:=AetherglassMaterial.new()
@@ -106,6 +140,11 @@ func make_local() -> AetherglassMaterial:
     if visualizer != null:
         copy.visualizer = visualizer.duplicate()
         copy.visualizer.input = visualizer.input
+    for overlay in overlays:
+        var layer := overlay.duplicate() as AetherglassVisualizer if overlay != null else null
+        if layer != null: layer.input = overlay.input
+        copy.overlays.append(layer)
+    copy.stack_limit = stack_limit
     if custom_effect != null: copy.custom_effect = custom_effect.duplicate()
     copy.custom_effect_enabled = custom_effect_enabled
     copy.tint_color=tint_color

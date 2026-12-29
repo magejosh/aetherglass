@@ -1,5 +1,7 @@
 .godot/
 .mono/
+# An installed Mono editor may create a local SDK pin in this GDScript project.
+/global.json
 *.tmp
 override.cfg
 export.cfg

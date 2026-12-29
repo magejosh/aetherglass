@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased · Visualizer Studio
+
+- Expanded the library from 15 to 45 procedural patterns. Signals and Worlds add 30 algorithms. The original pattern IDs and saved presets still work. Equalizer and Circular Spectrum share the host’s optional 12 audio bins.
+- The source project’s Visualizer Studio opens from the Widget Showcase with a live preview. Choose a page to see 15 reference samples, then use **Animate tiles** to run that page.
+- Layer up to three lights inside the same glass panel or fill. Use the numbered buttons and choose a blend, intensity and gradient per layer. **Load quiet mix** compares three restrained lights, with an option to return to your previous material.
+- Frosting controls background detail independently of base transparency. Directional edge light can follow hover, focus and press.
+
 ## 0.1.0-rc.5 · Layered fills and custom shader updates
 
 - Added opt-in `base_color` and `base_opacity` to AetherglassMaterial. The rounded solid color and translucent glass share the same bounds. Existing materials retain the original appearance.

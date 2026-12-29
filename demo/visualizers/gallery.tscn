@@ -1,9 +1,11 @@
 [gd_scene format=3]
 [ext_resource type="Texture2D" path="res://demo/aetherglass.png" id="Logo"]
+[ext_resource type="Texture2D" path="res://demo/visualizers/patterns.webp" id="Patterns"]
 [ext_resource type="Script" path="res://demo/visualizers/gallery.gd" id="Gallery"]
 [ext_resource type="Script" path="res://demo/fit_content.gd" id="Fit"]
 [ext_resource type="Script" path="res://demo/light_study/scenery.gd" id="Scenery"]
 [ext_resource type="Theme" path="res://demo/interface.tres" id="Interface"]
+[ext_resource type="Resource" path="res://addons/aetherglass/examples/quiet_glass.tres" id="Quiet"]
 [ext_resource type="Shader" path="res://demo/visualizers/charge.gdshader" id="Charge"]
 [ext_resource type="Script" path="res://addons/aetherglass/glass/glass_backdrop.gd" id="Backdrop"]
 [ext_resource type="Script" path="res://addons/aetherglass/glass/material_panel.gd" id="Panel"]
@@ -16,14 +18,16 @@
 [sub_resource type="Resource" id="Glass"]
 resource_local_to_scene = true
 script = ExtResource("Style")
-live_backdrop = false
-tint = Color(0.203922, 0.294118, 0.47451, 1)
+opacity = 1.0
+frosting = 0.7
 corner_radius = 17
 rim_strength = 0.56
 
 [sub_resource type="Resource" id="Light"]
 resource_local_to_scene = true
 script = ExtResource("Light")
+edge_on_interaction = true
+palette_mode = 2
 
 [sub_resource type="Resource" id="Surface"]
 resource_local_to_scene = true
@@ -86,6 +90,15 @@ corner_radius_bottom_right = 17
 [sub_resource type="ButtonGroup" id="SurfaceTab"]
 
 
+[sub_resource type="AtlasTexture" id="PageArt"]
+resource_local_to_scene = true
+atlas = ExtResource("Patterns")
+region = Rect2(0, 0, 798, 385)
+
+[sub_resource type="ButtonGroup" id="Page"]
+
+[sub_resource type="ButtonGroup" id="Layer"]
+
 [sub_resource type="ButtonGroup" id="Source"]
 
 
@@ -99,6 +112,7 @@ grow_vertical = 2
 script = ExtResource("Gallery")
 game_shader = SubResource("Host")
 warning_light = SubResource("Warning")
+quiet_glass = ExtResource("Quiet")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
@@ -263,7 +277,8 @@ anchor_right = 1
 anchor_bottom = 1
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
+focus_mode = 2
+mouse_filter = 0
 script = ExtResource("Panel")
 shared_material = SubResource("Surface")
 content_padding = 0
@@ -295,6 +310,8 @@ theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 23
 theme_override_styles/background = SubResource("Track")
 value = 65
+focus_mode = 2
+mouse_filter = 0
 script = ExtResource("Bar")
 
 [node name="Meter" type="Label" parent="Frame/Stage"]
@@ -317,7 +334,7 @@ unique_name_in_owner = true
 layout_mode = 0
 offset_left = 22
 offset_top = 170
-offset_right = 572
+offset_right = 413
 offset_bottom = 208
 theme_type_variation = &"OnGlass"
 theme_override_font_sizes/font_size = 28
@@ -330,7 +347,7 @@ unique_name_in_owner = true
 layout_mode = 0
 offset_left = 23
 offset_top = 208
-offset_right = 683
+offset_right = 776
 offset_bottom = 231
 theme_type_variation = &"OnGlass"
 theme_override_font_sizes/font_size = 15
@@ -339,16 +356,103 @@ vertical_alignment = 1
 clip_text = true
 theme_override_colors/font_color = Color(0.854902, 0.905882, 0.984314, 1)
 
+[node name="LayerStrip" type="HBoxContainer" parent="Frame/Stage"]
+layout_mode = 0
+offset_left = 424
+offset_top = 171
+offset_right = 776
+offset_bottom = 207
+theme_override_constants/separation = 7
+alignment = 2
+mouse_filter = 2
+
+[node name="EditLabel" type="Label" parent="Frame/Stage/LayerStrip"]
+layout_mode = 2
+theme_type_variation = &"OnGlass"
+theme_override_font_sizes/font_size = 16
+text = "Edit layer"
+
+[node name="Layer1" type="Button" parent="Frame/Stage/LayerStrip"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(43, 36)
+layout_mode = 2
+text = "1"
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("Layer")
+
+[node name="Layer2" type="Button" parent="Frame/Stage/LayerStrip"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(43, 36)
+layout_mode = 2
+text = "2"
+toggle_mode = true
+button_group = SubResource("Layer")
+
+[node name="Layer3" type="Button" parent="Frame/Stage/LayerStrip"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(43, 36)
+layout_mode = 2
+text = "3"
+toggle_mode = true
+button_group = SubResource("Layer")
+
+[node name="AddLayer" type="Button" parent="Frame/Stage/LayerStrip"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(97, 36)
+layout_mode = 2
+text = "+ Layer"
+tooltip_text = "Add a light above this stack. Choose any pattern to replace it."
+
 [node name="LibraryTitle" type="Label" parent="Frame"]
 layout_mode = 0
 offset_left = 32
 offset_top = 346
-offset_right = 262
+offset_right = 176
 offset_bottom = 384
 theme_override_font_sizes/font_size = 21
-text = "Pattern library"
+text = "45 patterns"
 vertical_alignment = 1
 clip_text = true
+
+[node name="Originals" type="Button" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 182
+offset_top = 347
+offset_right = 294
+offset_bottom = 383
+text = "Originals"
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("Page")
+tooltip_text = "The original 15 effects, including Tesla Coil, Plasma Globe and Lava Lamp."
+
+[node name="Signals" type="Button" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 302
+offset_top = 347
+offset_right = 402
+offset_bottom = 383
+text = "Signals"
+toggle_mode = true
+button_group = SubResource("Page")
+tooltip_text = "15 displays, instruments and geometric effects."
+
+[node name="Worlds" type="Button" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 410
+offset_top = 347
+offset_right = 510
+offset_bottom = 383
+text = "Worlds"
+toggle_mode = true
+button_group = SubResource("Page")
+tooltip_text = "15 atmospheric, organic and cosmic effects."
 
 [node name="Enabled" type="Button" parent="Frame"]
 unique_name_in_owner = true
@@ -360,7 +464,7 @@ offset_bottom = 383
 text = "Pattern on"
 toggle_mode = true
 button_pressed = true
-tooltip_text = "Compare the active pattern with the glass alone."
+tooltip_text = "Mute the selected layer without losing its settings."
 
 [node name="Live" type="Button" parent="Frame"]
 unique_name_in_owner = true
@@ -369,10 +473,9 @@ offset_left = 682
 offset_top = 347
 offset_right = 830
 offset_bottom = 383
-text = "Live previews"
+text = "Animate tiles"
 toggle_mode = true
-button_pressed = true
-tooltip_text = "Freeze the comparison tiles to save GPU time."
+tooltip_text = "Animate the 15 visible samples. The large preview always uses your settings."
 
 [node name="Library" type="Control" parent="Frame"]
 layout_mode = 0
@@ -393,7 +496,20 @@ theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 11
 columns = 5
 
+[node name="Reference" type="TextureRect" parent="Frame/Library"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1
+anchor_bottom = 1
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("PageArt")
+expand_mode = 1
+
 [node name="SheetView" type="TextureRect" parent="Frame/Library"]
+visible = false
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -411,6 +527,7 @@ transparent_bg = true
 size = Vector2i(798, 385)
 
 [node name="Sheet" type="Control" parent="Atlas"]
+visible = false
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -432,7 +549,7 @@ unique_name_in_owner = true
 layout_mode = 0
 offset_left = 22
 offset_top = 14
-offset_right = 136
+offset_right = 105
 offset_bottom = 49
 text = "Pattern"
 toggle_mode = true
@@ -442,11 +559,22 @@ button_group = SubResource("SurfaceTab")
 [node name="GlassTab" type="Button" parent="Frame/Editor"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 143
+offset_left = 112
 offset_top = 14
-offset_right = 257
+offset_right = 184
 offset_bottom = 49
 text = "Glass"
+toggle_mode = true
+button_group = SubResource("SurfaceTab")
+
+[node name="LayersTab" type="Button" parent="Frame/Editor"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 191
+offset_top = 14
+offset_right = 283
+offset_bottom = 49
+text = "Layers"
 toggle_mode = true
 button_group = SubResource("SurfaceTab")
 
@@ -796,6 +924,7 @@ offset_right = 236
 offset_bottom = 36
 text = "Live glass"
 toggle_mode = true
+button_pressed = true
 tooltip_text = "Capture the scene behind the material."
 
 [node name="Edge" type="Button" parent="Frame/Editor/Glass"]
@@ -807,6 +936,7 @@ offset_right = 352
 offset_bottom = 36
 text = "Edge light"
 toggle_mode = true
+tooltip_text = "Hover or focus the preview to see its directional lighting."
 
 [node name="TintStrengthLabel" type="Label" parent="Frame/Editor/Glass"]
 layout_mode = 0
@@ -962,6 +1092,7 @@ vertical_alignment = 1
 clip_text = true
 
 [node name="Hint" type="Label" parent="Frame/Editor/Glass"]
+unique_name_in_owner = true
 layout_mode = 0
 offset_left = 1
 offset_top = 216
@@ -969,7 +1100,367 @@ offset_right = 353
 offset_bottom = 243
 theme_type_variation = &"Muted"
 theme_override_font_sizes/font_size = 13
-text = "Lower Aspect to stretch a pattern across the fill."
+text = "Frosting softens the scene behind the glass."
+vertical_alignment = 1
+clip_text = true
+
+[node name="Layers" type="Control" parent="Frame/Editor"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 22
+offset_top = 62
+offset_right = 374
+offset_bottom = 432
+visible = false
+
+[node name="Backward" type="Button" parent="Frame/Editor/Layers"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 108
+offset_bottom = 35
+text = "Move back"
+tooltip_text = "Move this pattern closer to the glass."
+
+[node name="Forward" type="Button" parent="Frame/Editor/Layers"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 116
+offset_top = 0
+offset_right = 252
+offset_bottom = 35
+text = "Move forward"
+tooltip_text = "Draw this pattern after the one above it."
+
+[node name="RemoveLayer" type="Button" parent="Frame/Editor/Layers"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 260
+offset_top = 0
+offset_right = 352
+offset_bottom = 35
+text = "Remove"
+tooltip_text = "Remove the selected layer. Use Pattern off to mute the last layer."
+
+[node name="BlendLabel" type="Label" parent="Frame/Editor/Layers"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1
+offset_top = 40
+offset_right = 165
+offset_bottom = 63
+theme_type_variation = &"Muted"
+text = "Add layer with"
+vertical_alignment = 1
+clip_text = true
+theme_override_font_sizes/font_size = 13
+
+[node name="GradientLabel" type="Label" parent="Frame/Editor/Layers"]
+layout_mode = 0
+offset_left = 183
+offset_top = 40
+offset_right = 352
+offset_bottom = 63
+theme_type_variation = &"Muted"
+text = "Gradient"
+vertical_alignment = 1
+clip_text = true
+theme_override_font_sizes/font_size = 13
+
+[node name="Blend" type="OptionButton" parent="Frame/Editor/Layers"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0
+offset_top = 64
+offset_right = 170
+offset_bottom = 98
+fit_to_longest_item = false
+allow_reselect = true
+tooltip_text = "Choose how the next light combines with this one."
+selected = 0
+item_count = 4
+popup/item_0/text = "Add"
+popup/item_0/id = 0
+popup/item_1/text = "Normal"
+popup/item_1/id = 1
+popup/item_2/text = "Screen"
+popup/item_2/id = 2
+popup/item_3/text = "Multiply"
+popup/item_3/id = 3
+
+[node name="Gradient" type="OptionButton" parent="Frame/Editor/Layers"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 182
+offset_top = 64
+offset_right = 352
+offset_bottom = 98
+fit_to_longest_item = false
+tooltip_text = "Drift moves with the speed of this pattern."
+selected = 0
+item_count = 4
+popup/item_0/text = "Uniform"
+popup/item_0/id = 0
+popup/item_1/text = "Linear"
+popup/item_1/id = 1
+popup/item_2/text = "Radial"
+popup/item_2/id = 2
+popup/item_3/text = "Drift"
+popup/item_3/id = 3
+
+[node name="LayerIntensityLabel" type="Label" parent="Frame/Editor/Layers"]
+layout_mode = 0
+offset_left = 1
+offset_top = 102
+offset_right = 103
+offset_bottom = 134
+theme_type_variation = &"Muted"
+text = "Intensity"
+vertical_alignment = 1
+clip_text = true
+
+[node name="LayerIntensity" type="HSlider" parent="Frame/Editor/Layers"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 102
+offset_top = 102
+offset_right = 286
+offset_bottom = 134
+accessibility_name = "Intensity"
+tooltip_text = "Strength of this pattern before the stack limit."
+max_value = 1
+step = 0.01
+script = ExtResource("Slider")
+shared_material = SubResource("SliderGlass")
+
+[node name="LayerIntensityValue" type="Label" parent="Frame/Editor/Layers"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 291
+offset_top = 102
+offset_right = 351
+offset_bottom = 134
+theme_type_variation = &"Readout"
+horizontal_alignment = 2
+vertical_alignment = 1
+clip_text = true
+
+[node name="DepthLabel" type="Label" parent="Frame/Editor/Layers"]
+layout_mode = 0
+offset_left = 1
+offset_top = 136
+offset_right = 103
+offset_bottom = 168
+theme_type_variation = &"Muted"
+text = "Depth"
+vertical_alignment = 1
+clip_text = true
+
+[node name="Depth" type="HSlider" parent="Frame/Editor/Layers"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 102
+offset_top = 136
+offset_right = 286
+offset_bottom = 168
+accessibility_name = "Depth"
+tooltip_text = "How far the gradient fades the pattern. At zero the pattern is uniform."
+max_value = 1
+step = 0.01
+script = ExtResource("Slider")
+shared_material = SubResource("SliderGlass")
+
+[node name="DepthValue" type="Label" parent="Frame/Editor/Layers"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 291
+offset_top = 136
+offset_right = 351
+offset_bottom = 168
+theme_type_variation = &"Readout"
+horizontal_alignment = 2
+vertical_alignment = 1
+clip_text = true
+
+[node name="AngleLabel" type="Label" parent="Frame/Editor/Layers"]
+layout_mode = 0
+offset_left = 1
+offset_top = 170
+offset_right = 103
+offset_bottom = 202
+theme_type_variation = &"Muted"
+text = "Direction"
+vertical_alignment = 1
+clip_text = true
+
+[node name="Angle" type="HSlider" parent="Frame/Editor/Layers"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 102
+offset_top = 170
+offset_right = 286
+offset_bottom = 202
+accessibility_name = "Direction"
+tooltip_text = "Direction of the linear fade or the drifting field."
+max_value = 360
+step = 1
+script = ExtResource("Slider")
+shared_material = SubResource("SliderGlass")
+
+[node name="AngleValue" type="Label" parent="Frame/Editor/Layers"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 291
+offset_top = 170
+offset_right = 351
+offset_bottom = 202
+theme_type_variation = &"Readout"
+horizontal_alignment = 2
+vertical_alignment = 1
+clip_text = true
+
+[node name="LimitLabel" type="Label" parent="Frame/Editor/Layers"]
+layout_mode = 0
+offset_left = 1
+offset_top = 204
+offset_right = 103
+offset_bottom = 236
+theme_type_variation = &"Muted"
+text = "Light limit"
+vertical_alignment = 1
+clip_text = true
+
+[node name="Limit" type="HSlider" parent="Frame/Editor/Layers"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 102
+offset_top = 204
+offset_right = 286
+offset_bottom = 236
+accessibility_name = "Light limit"
+tooltip_text = "Combined light budget when two or more patterns are assigned. Zero mutes the stack."
+max_value = 1
+step = 0.01
+script = ExtResource("Slider")
+shared_material = SubResource("SliderGlass")
+
+[node name="LimitValue" type="Label" parent="Frame/Editor/Layers"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 291
+offset_top = 204
+offset_right = 351
+offset_bottom = 236
+theme_type_variation = &"Readout"
+horizontal_alignment = 2
+vertical_alignment = 1
+clip_text = true
+
+[node name="MixHint" type="Label" parent="Frame/Editor/Layers"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1
+offset_top = 236
+offset_right = 352
+offset_bottom = 259
+theme_type_variation = &"Muted"
+theme_override_font_sizes/font_size = 13
+vertical_alignment = 1
+clip_text = true
+
+[node name="Quiet" type="Button" parent="Frame/Editor/Layers"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0
+offset_top = 268
+offset_right = 171
+offset_bottom = 303
+text = "Load quiet mix"
+tooltip_text = "Compare a three-layer mix with frost drift and hover light. Press again to restore your material."
+
+[node name="Drift" type="Button" parent="Frame/Editor/Layers"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 181
+offset_top = 268
+offset_right = 352
+offset_bottom = 303
+text = "Frost drift"
+toggle_mode = true
+tooltip_text = "Vary the diffusion across live glass. Frosting and a visible background are required."
+
+[node name="VariationLabel" type="Label" parent="Frame/Editor/Layers"]
+layout_mode = 0
+offset_left = 1
+offset_top = 305
+offset_right = 103
+offset_bottom = 337
+theme_type_variation = &"Muted"
+text = "Variation"
+vertical_alignment = 1
+clip_text = true
+
+[node name="Variation" type="HSlider" parent="Frame/Editor/Layers"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 102
+offset_top = 305
+offset_right = 286
+offset_bottom = 337
+accessibility_name = "Variation"
+tooltip_text = "Variation in the amount of frosting. This does not change the base color."
+max_value = 1
+step = 0.001
+script = ExtResource("Slider")
+shared_material = SubResource("SliderGlass")
+
+[node name="VariationValue" type="Label" parent="Frame/Editor/Layers"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 291
+offset_top = 305
+offset_right = 351
+offset_bottom = 337
+theme_type_variation = &"Readout"
+horizontal_alignment = 2
+vertical_alignment = 1
+clip_text = true
+
+[node name="FrostSpeedLabel" type="Label" parent="Frame/Editor/Layers"]
+layout_mode = 0
+offset_left = 1
+offset_top = 338
+offset_right = 103
+offset_bottom = 370
+theme_type_variation = &"Muted"
+text = "Frost speed"
+vertical_alignment = 1
+clip_text = true
+
+[node name="FrostSpeed" type="HSlider" parent="Frame/Editor/Layers"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 102
+offset_top = 338
+offset_right = 286
+offset_bottom = 370
+accessibility_name = "Frost speed"
+tooltip_text = "Speed of the moving frost. Use zero to hold a static field."
+max_value = 2
+step = 0.01
+script = ExtResource("Slider")
+shared_material = SubResource("SliderGlass")
+
+[node name="FrostSpeedValue" type="Label" parent="Frame/Editor/Layers"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 291
+offset_top = 338
+offset_right = 351
+offset_bottom = 370
+theme_type_variation = &"Readout"
+horizontal_alignment = 2
 vertical_alignment = 1
 clip_text = true
 
@@ -983,6 +1474,7 @@ mouse_filter = 2
 color = Color(0.152941, 0.207843, 0.290196, 1)
 
 [node name="Solid" type="Control" parent="Frame/Editor"]
+unique_name_in_owner = true
 layout_mode = 0
 offset_left = 22
 offset_top = 327
@@ -995,7 +1487,7 @@ offset_top = 0
 offset_right = 216
 offset_bottom = 36
 theme_override_font_sizes/font_size = 19
-text = "Solid base"
+text = "Base & glass"
 vertical_alignment = 1
 
 [node name="BaseColor" type="ColorPickerButton" parent="Frame/Editor/Solid"]
@@ -1041,7 +1533,7 @@ offset_top = 37
 offset_right = 286
 offset_bottom = 71
 accessibility_name = "Base opacity"
-tooltip_text = "Raise this for a solid fill, then lower Glass opacity to reveal it."
+tooltip_text = "0% leaves the scene visible. 100% blocks it with the base color."
 min_value = 0
 max_value = 1
 step = 0.01
@@ -1062,33 +1554,33 @@ horizontal_alignment = 2
 vertical_alignment = 1
 clip_text = true
 
-[node name="OpacityLabel" type="Label" parent="Frame/Editor/Solid"]
+[node name="FrostingLabel" type="Label" parent="Frame/Editor/Solid"]
 layout_mode = 0
 offset_left = 1
 offset_top = 71
 offset_right = 102
 offset_bottom = 105
 theme_type_variation = &"Muted"
-text = "Glass opacity"
+text = "Frosting"
 vertical_alignment = 1
 clip_text = true
 
-[node name="Opacity" type="HSlider" parent="Frame/Editor/Solid"]
+[node name="Frosting" type="HSlider" parent="Frame/Editor/Solid"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 102
 offset_top = 71
 offset_right = 286
 offset_bottom = 105
-accessibility_name = "Glass opacity"
-tooltip_text = "Lower this to see more of the solid base. This also fades the pattern and edge light."
+accessibility_name = "Frosting"
+tooltip_text = "Live glass only. 0% keeps the scene sharp. 100% diffuses its details without fading the base or pattern."
 min_value = 0
 max_value = 1
 step = 0.01
 script = ExtResource("Slider")
 shared_material = SubResource("SliderGlass")
 
-[node name="OpacityValue" type="Label" parent="Frame/Editor/Solid"]
+[node name="FrostingValue" type="Label" parent="Frame/Editor/Solid"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 291
@@ -1251,7 +1743,7 @@ offset_right = 283
 offset_bottom = 644
 text = "+ Glass"
 toggle_mode = true
-tooltip_text = "Include solid base, glass, tint and pattern. The demo overlay stays here."
+tooltip_text = "Include the base, glass and all layers. The demo overlay stays here."
 
 [node name="Save" type="Button" parent="Frame/Editor"]
 unique_name_in_owner = true
@@ -1294,7 +1786,15 @@ theme_override_colors/font_color = Color(0.509804, 0.933333, 0.843137, 1)
 [connection signal="toggled" from="Frame/FillMode" to="." method="_set_fill"]
 [connection signal="pressed" from="Frame/Live" to="." method="_toggle_previews"]
 [connection signal="toggled" from="Frame/Enabled" to="." method="_set_enabled"]
-[connection signal="toggled" from="Frame/Editor/GlassTab" to="." method="_set_tab"]
+[connection signal="pressed" from="Frame/Editor/PatternTab" to="." method="_set_tab"]
+[connection signal="pressed" from="Frame/Editor/GlassTab" to="." method="_set_tab"]
+[connection signal="pressed" from="Frame/Editor/LayersTab" to="." method="_set_tab"]
+[connection signal="pressed" from="Frame/Stage/LayerStrip/AddLayer" to="." method="_add_layer"]
+[connection signal="pressed" from="Frame/Editor/Layers/Backward" to="." method="_move_layer" binds=[-1]]
+[connection signal="pressed" from="Frame/Editor/Layers/Forward" to="." method="_move_layer" binds=[1]]
+[connection signal="pressed" from="Frame/Editor/Layers/RemoveLayer" to="." method="_remove_layer"]
+[connection signal="pressed" from="Frame/Editor/Layers/Quiet" to="." method="_quiet"]
+[connection signal="toggled" from="Frame/Editor/Layers/Drift" to="." method="_set_drift"]
 [connection signal="pressed" from="Frame/Editor/Reset" to="." method="_reset"]
 [connection signal="pressed" from="Frame/Editor/Glass/LiveGlass" to="." method="_sync_capture"]
 [connection signal="toggled" from="Frame/Editor/Glass/Edge" to="." method="_set_edge"]
