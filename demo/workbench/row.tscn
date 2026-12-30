@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[node name="Field" type="HBoxContainer"]
+custom_minimum_size = Vector2(0, 34)
+size_flags_horizontal = 3
+theme_override_constants/separation = 5
+
+[node name="Caption" type="Label" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(97, 0)
+mouse_filter = 1
+theme_type_variation = &"Muted"
+theme_override_font_sizes/font_size = 13
+vertical_alignment = 1
+text = "Setting"
+
+[node name="Value" type="HBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 5

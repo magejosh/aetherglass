@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased · Designer Workbench
+
+- Compose 19 kinds of native and glass controls. Test state links, undo edits and save editable Godot scenes. Export a full layout or a reusable branch. Copy a panel with its children and reactions between layouts.
+- Added [AetherglassLayout](addons/aetherglass/layout/layout.gd), [AetherglassReaction](addons/aetherglass/layout/reaction.gd), a keyed [warning stack](addons/aetherglass/widgets/warning_stack.gd) and two portable examples.
+- Added an [agent skill](skills/aetherglass/SKILL.md) with installation discovery and opt-in live edits. The source project also supports creating scenes offline.
+- Simplified Showcase and Studio settings, added contextual help and made the active workspace and effect controls clearer. A button's explicit font color survives startup.
+
 ## Unreleased · Visualizer Studio
 
 - Expanded the library from 15 to 45 procedural patterns. Signals and Worlds add 30 algorithms. The original pattern IDs and saved presets still work. Equalizer and Circular Spectrum share the host’s optional 12 audio bins.

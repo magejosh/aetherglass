@@ -17,6 +17,11 @@ Choose the smallest piece that fits your game. You can use the packaged controls
 | AetherglassVisualizerInput | Shared runtime input and clock | React to game values, impacts and an audio bus | [Inputs](visualizers.md#share-input-across-looks) |
 | AetherglassEffectBinding | One typed signal target | Connect game events to glass settings or shader uniforms | [Host setup](../addons/aetherglass/README.md#bind-game-data-to-any-appearance-setting) |
 | AetherglassSidebar | Right-collapsing overlay using original glass panel | Material controls, audio/settings panel, inventory filters | [Sidebar guide](sidebar.md) |
+| AetherglassLayout | Editable Control root with named state and action signals | Reusable HUD, menu or single exported component | [Beacon relay](../addons/aetherglass/examples/relay.tscn) |
+| AetherglassReaction | Resource connecting one channel to a Control | Fill, label, tint, frost, threshold or event-driven styling | [Layout API](api.md#aetherglassreaction) |
+| AetherglassWarningStack | Prioritized keyed alerts | Low resources and status warnings | [Control kit](../addons/aetherglass/examples/control_kit.tscn) |
+
+The [Workbench palette](workbench.md) also uses standard Godot controls. The pill is an editable glass panel and label, the readout is a label, the icon button uses a native Button icon, and the [layout theme](../addons/aetherglass/themes/layout.tres) styles native fields and tooltips. Customize the [warning row](../addons/aetherglass/widgets/warning_row.tscn) by assigning a replacement scene.
 
 ## AetherglassPanel
 

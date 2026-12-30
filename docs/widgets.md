@@ -6,11 +6,17 @@ Use the same material on panels, the sidebar, buttons, checkboxes, sliders and s
 
 ## Try the showcase
 
-Open [showcase.tscn](../demo/showcase/showcase.tscn). The upper panel switches between **Energy** and **Game meters**. Choose **Visualizer Studio** to edit a look on a panel or bar. The lower panel contains Activate/Reset buttons, an Enable actions checkbox, scrollable loadout buttons and a nested local-material button. The right sidebar edits the shared material. [Edge light on hover or focus](effects.md#light-a-control-on-hover-or-focus) lights the active control. **Frost drift** changes the diffusion over moving scenery. Use **Animate material** to freeze the effect phase. Switching between the showcase and Studio keeps both sets of edits in memory and suspends the hidden view.
+Open [showcase.tscn](../demo/showcase/showcase.tscn) and press **F6**. Hover a setting name, readout or control for help.
 
-Activate increments the counter; Reset clears it. Enable actions toggles those two controls' disabled state. Drag the scrollbar thumb, use its keyboard arrows/Home/End, scroll the content with the wheel, or focus a loadout button. The native ScrollContainer and vertical scrollbar stay synchronized. Selecting a loadout changes the counter readout to the selection. The thumb is proportional to visible viewport height divided by content height; adding content reduces its size.
+- **Energy**. Choose **Simulate low energy**. The gauge falls and the button switches to a warm local material. Its surrounding panel keeps the shared material. **Restore energy** reverses both changes.
+- **Game meters**. Take a hit, cast or guard to change [four live fills](#material-fills). Each has its own material. **Restore all** returns to the authored starting values.
+- **Enable actions**. Turn this off to see both counter buttons disable. **Activate** adds one and **Reset count** clears the counter.
+- **Tint samples**. Choose a swatch or pick a custom **Shared tint**. Choosing a color starts neutral glass at 35% tint, then preserves your chosen strength. **Clear tint** returns to neutral and remembers the color. Edit **Tint Samples** and **Sample Strength** on the showcase root in the Inspector.
+- **Light & motion**. [Edge light](effects.md#light-a-control-on-hover-or-focus) responds to hover, focus and press. Set the colors with the pickers or enter `#RRGGBB`. Try **Smooth cycle** for color transitions. **Frosting** controls background blur. Enable **Frost drift** for uneven diffusion, then adjust variation and speed. **Animate material** pauses the active cycle or drift independently of **Move scenery**.
 
-The nested button toggles a simulated low-energy condition. Only that widget's tint/glow changes; the surrounding nested panel retains its assigned shared material. The host also updates the energy readout. There is no game manager or game-specific calculation inside the add-on.
+Drag the tint list's scrollbar thumb, use its arrows, Home or End keys, scroll with the wheel or focus a sample button. The native `ScrollContainer` and glass scrollbar stay synchronized. The thumb shrinks as the list grows.
+
+Choose [Visualizer Studio](../demo/visualizers/gallery.tscn) to edit a look on a panel or bar, or [Designer Workbench](../demo/workbench/workbench.tscn) to compose a layout. Switching workspaces keeps edits in memory and pauses the hidden view.
 
 ## Common Inspector and code API
 
@@ -101,7 +107,7 @@ func set_low_energy(low: bool) -> void:
     warning_button.local_material.effects.brightness = 0.6 if low else 0.31
 ```
 
-The runnable showcase's `set_energy_warning(low)` also updates its energy data and restores its local palette/cycle mode. The special toggle retains purple #B9A0F7 / emerald #087F5B, cycle 0.17, brightness 0.42 and frost off. Light Study and the normal warning button use 0.31.
+In the runnable showcase, [`set_energy_warning(low)`](../demo/showcase/showcase.gd) switches between the button’s original local material and [local_warning.tres](../demo/showcase/local_warning.tres). It also updates the capacity gauge. The host chooses the warning state and values.
 
 ## Capture, nesting and limits
 

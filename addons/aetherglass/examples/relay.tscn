@@ -1,0 +1,256 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/aetherglass/layout/layout.gd" id="layout"]
+[ext_resource type="Script" path="res://addons/aetherglass/layout/reaction.gd" id="reaction"]
+[ext_resource type="Script" path="res://addons/aetherglass/glass/glass_backdrop.gd" id="copy"]
+[ext_resource type="Script" path="res://addons/aetherglass/glass/material_panel.gd" id="panel"]
+[ext_resource type="Script" path="res://addons/aetherglass/glass/glass_material.gd" id="material"]
+[ext_resource type="Script" path="res://addons/aetherglass/glass/glass_style.gd" id="style"]
+[ext_resource type="Script" path="res://addons/aetherglass/glass/effect_style.gd" id="light"]
+[ext_resource type="Script" path="res://addons/aetherglass/visualizers/visualizer.gd" id="pattern"]
+[ext_resource type="Script" path="res://addons/aetherglass/widgets/glass_progress_bar.gd" id="bar"]
+[ext_resource type="Script" path="res://addons/aetherglass/widgets/glass_button.gd" id="button"]
+[ext_resource type="Script" path="res://addons/aetherglass/widgets/glass_slider.gd" id="slider"]
+[ext_resource type="Script" path="res://addons/aetherglass/widgets/glass_check_box.gd" id="check"]
+[ext_resource type="Theme" path="res://addons/aetherglass/themes/layout.tres" id="theme"]
+
+[sub_resource type="Resource" id="Glass"]
+script = ExtResource("style")
+corner_radius = 23.0
+frosting = 0.68
+rim_strength = 0.95
+
+[sub_resource type="Resource" id="LowPower"]
+script = ExtResource("light")
+palette = PackedColorArray(1, 0.41, 0.22, 1, 1, 0.74, 0.38, 1)
+palette_mode = 2
+brightness = 0.65
+spread_px = 62.0
+
+[sub_resource type="Resource" id="Console"]
+script = ExtResource("material")
+glass_style = SubResource("Glass")
+effects = SubResource("LowPower")
+tint_color = Color(0.22, 0.54, 0.73, 1)
+tint_strength = 0.43
+base_color = Color(0.03, 0.10, 0.19, 1)
+base_opacity = 0.20
+
+[sub_resource type="Resource" id="Ionosphere"]
+script = ExtResource("pattern")
+pattern = 4
+shadow = Color(0.04, 0.20, 0.49, 1)
+midtone = Color(0.16, 0.84, 0.76, 1)
+highlight = Color(0.82, 1, 0.92, 1)
+intensity = 0.74
+speed = 0.65
+pattern_scale = 0.72
+
+[sub_resource type="Resource" id="Charge"]
+script = ExtResource("material")
+base_color = Color(0.017, 0.5, 0.58, 1)
+base_opacity = 0.94
+visualizer = SubResource("Ionosphere")
+
+[sub_resource type="Resource" id="SignalLamp"]
+script = ExtResource("style")
+corner_radius = 16.0
+
+[sub_resource type="Resource" id="Signal"]
+script = ExtResource("material")
+glass_style = SubResource("SignalLamp")
+base_color = Color(0.03, 0.54, 0.46, 1)
+base_opacity = 0.63
+
+[sub_resource type="Resource" id="Hover"]
+script = ExtResource("light")
+palette_mode = 2
+edge_on_interaction = true
+edge_light_enabled = true
+brightness = 0.49
+
+[sub_resource type="Resource" id="Action"]
+script = ExtResource("material")
+base_color = Color(0.03, 0.54, 0.51, 1)
+base_opacity = 0.63
+effects = SubResource("Hover")
+
+[sub_resource type="Resource" id="Switch"]
+script = ExtResource("material")
+effects = SubResource("Hover")
+
+[sub_resource type="Resource" id="PowerFill"]
+script = ExtResource("reaction")
+target = NodePath("Console/Content/Charge")
+channel = &"power"
+
+[sub_resource type="Resource" id="SetPower"]
+script = ExtResource("reaction")
+target = NodePath("Console/Content/Power")
+channel = &"power"
+response = 7
+
+[sub_resource type="Resource" id="Safety"]
+script = ExtResource("reaction")
+target = NodePath("Console/Content/Transmit")
+channel = &"power"
+response = 4
+
+[sub_resource type="Resource" id="Warning"]
+script = ExtResource("reaction")
+target = NodePath("Console")
+channel = &"power"
+response = 3
+
+[sub_resource type="Resource" id="Online"]
+script = ExtResource("reaction")
+target = NodePath("Console/Content/Online")
+channel = &"power"
+response = 5
+
+[sub_resource type="Resource" id="Offline"]
+script = ExtResource("reaction")
+target = NodePath("Console/Content/Offline")
+channel = &"power"
+response = 9
+
+[node name="Relay" type="Control"]
+layout_mode = 3
+offset_right = 672.0
+offset_bottom = 448.0
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("layout")
+initial_state = Dictionary[String, float]({"power": 0.72})
+reactions = Array[ExtResource("reaction")]([SubResource("PowerFill"), SubResource("SetPower"), SubResource("Safety"), SubResource("Warning"), SubResource("Online"), SubResource("Offline")])
+
+[node name="Backdrop" type="BackBufferCopy" parent="."]
+copy_mode = 2
+script = ExtResource("copy")
+
+[node name="Console" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -228.0
+offset_top = -164.0
+offset_right = 228.0
+offset_bottom = 164.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("panel")
+local_material = SubResource("Console")
+content_padding = 0.0
+metadata/design_kind = "panel"
+
+[node name="Content" type="Control" parent="Console"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Heading" type="Label" parent="Console/Content"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 25.0
+offset_right = 300.0
+offset_bottom = 65.0
+theme_override_font_sizes/font_size = 28
+text = "Beacon relay"
+clip_text = true
+metadata/design_kind = "label"
+
+[node name="Online" type="PanelContainer" parent="Console/Content"]
+layout_mode = 0
+offset_left = 319.0
+offset_top = 29.0
+offset_right = 428.0
+offset_bottom = 61.0
+script = ExtResource("panel")
+content_padding = 2.0
+local_material = SubResource("Signal")
+metadata/design_kind = "pill"
+
+[node name="Field" type="Label" parent="Console/Content/Online"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "●   Online"
+horizontal_alignment = 1
+clip_text = true
+
+[node name="Charge" type="ProgressBar" parent="Console/Content"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 87.0
+offset_right = 428.0
+offset_bottom = 137.0
+tooltip_text = "Current output as a share of transmitter capacity."
+value = 72.0
+script = ExtResource("bar")
+fill_material = SubResource("Charge")
+metadata/design_kind = "progress"
+
+[node name="PowerLabel" type="Label" parent="Console/Content"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 160.0
+offset_right = 266.0
+offset_bottom = 185.0
+mouse_filter = 1
+tooltip_text = "Adjust the slider to test low power. Transmission needs at least 35%."
+theme_override_colors/font_color = Color(0.77, 0.92, 0.98, 1)
+theme_override_font_sizes/font_size = 16
+text = "Transmission power"
+clip_text = true
+metadata/design_kind = "label"
+
+[node name="Offline" type="Label" parent="Console/Content"]
+visible = false
+layout_mode = 0
+offset_left = 279.0
+offset_top = 160.0
+offset_right = 427.0
+offset_bottom = 185.0
+theme_override_colors/font_color = Color(1, 0.73, 0.45, 1)
+theme_override_font_sizes/font_size = 16
+text = "Low power"
+horizontal_alignment = 2
+clip_text = true
+metadata/design_kind = "label"
+
+[node name="Power" type="HSlider" parent="Console/Content"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 185.0
+offset_right = 428.0
+offset_bottom = 226.0
+tooltip_text = "Slide below 35% to see the warning and disable Transmit."
+value = 72.0
+script = ExtResource("slider")
+local_material = SubResource("Switch")
+metadata/design_kind = "slider"
+
+[node name="Repeat" type="CheckBox" parent="Console/Content"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 251.0
+offset_right = 236.0
+offset_bottom = 297.0
+tooltip_text = "Send a repeat preference to the host."
+text = "Repeat signal"
+script = ExtResource("check")
+local_material = SubResource("Switch")
+metadata/design_kind = "checkbox"
+
+[node name="Transmit" type="Button" parent="Console/Content"]
+layout_mode = 0
+offset_left = 260.0
+offset_top = 249.0
+offset_right = 428.0
+offset_bottom = 299.0
+text = "Transmit"
+tooltip_text = "Send a Transmit action to the host while power is sufficient."
+script = ExtResource("button")
+local_material = SubResource("Action")
+metadata/design_kind = "button"

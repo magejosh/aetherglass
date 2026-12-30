@@ -1,5 +1,15 @@
 # Release readiness
 
+## Designer Workbench · Unreleased · 2026-12-30
+
+Identify this build by `feature_id: workbench-v1` in [components.json](../addons/aetherglass/components.json). The runtime version remains `0.1.0-rc.5`. The [installer](../INSTALL.md) explains which files to put in a game. The source [launcher](../Try_Aetherglass_Showcase.cmd) opens all three workspaces.
+
+On Windows x64, standard Godot 4.8 stable (`6b1d9928d`) passed 346 focused headless checks across [Workbench](../tests/workbench_regression.gd), [effects](../tests/effects_regression.gd), [sliders](../tests/slider_skin_regression.gd), [widgets](../tests/widgets_regression.gd) and [progress bars](../tests/progress_theme_regression.gd). The [offline scene builder](workbench.md#build-without-an-open-window) created and reopened a water gauge and inserted it in another layout.
+
+The Windows launcher ran with Compatibility OpenGL 3.3 on Intel Iris Plus. Pointer checks covered canvas movement and resizing, preview input, navigation, saved layouts and component reuse. An installed [skill](../skills/aetherglass/SKILL.md) queried the visible selection, edited one layer of a three-light mix and read back a manual edit to a different layer. The displayed shader and controls reflected the change. The live session also rejected an outdated revision and closed when leaving Workbench.
+
+These checks use simulated input and Dummy audio. They do not establish physical touch behavior, exported game performance or support for other operating systems or renderers.
+
 ## Studio 45 · Unreleased · 2026-12-29
 
 The [Studio guide](visualizers.md) describes the current 45 patterns and three-layer editor. The [earlier single-layer view](assets/screenshots/material_studio.webp) shows the separate Frosting control before the library expanded. Both builds still report `0.1.0-rc.5`. Check the package hash when identifying a build.
@@ -271,7 +281,7 @@ The following rc.1 results describe the earlier source snapshot and installed en
 
 ## Rebuild and verify
 
-The verifier writes to `dist/aetherglass-addon-<version>.zip` even when a different evidence label is used. Preserve any same-version candidate first. From the repository root, set `$godot` to the full path of a Godot console executable and choose a fresh evidence label.
+The current verifier writes to `dist/Workbench.zip` even when a different evidence label is used. It leaves the earlier RC5 and Studio 45 archives in place. From the repository root, set `$godot` to the full path of a Godot console executable and choose a fresh evidence label.
 
 ```powershell
 python -B tools/verify_release.py --godot $godot --label current-engine

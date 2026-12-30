@@ -8,10 +8,15 @@ func run() -> void:
  check(ui.sidebar._panel.size.y<=760,"custom checkbox/slider controls still fit sidebar")
  check(ui.toggles.size()==4,"four independent material toggles")
  for toggle in ui.toggles:check(toggle is AetherglassCheckBox,"all material checkboxes use reusable glass class")
- var sliders:=ui.find_children("*","HSlider",true,false)
- check(sliders.size()==6,"six actual material sliders")
- for slider in sliders:check(slider is AetherglassSlider,"every material slider uses reusable glass class")
- var slider:AetherglassSlider=sliders[3]
+ # Studio and Workbench have their own independent controls.
+ var sliders:=ui.get_node("Frame").find_children("*","HSlider",true,false)
+ check(sliders.size()==7,"seven material sliders in Widget Showcase")
+ for control in sliders:
+  check(control is AetherglassSlider,"every material slider uses reusable glass class")
+  var label:Label=control.get_node("../Name")
+  check(not label.tooltip_text.is_empty() and label.tooltip_text==control.tooltip_text and label.mouse_filter!=Control.MOUSE_FILTER_IGNORE,"hover help reaches the setting name and slider")
+ check_showcase_settings(ui)
+ var slider:AetherglassSlider=ui.get_node("%FrostVariation")
  check(slider.shared_material==ui.shared,"slider follows shared material")
  check(slider._track.opacity_scale<1 and slider._fill.opacity_scale<1 and slider._thumb.opacity_scale<1,"all slider parts translucent by default")
  slider.value=1.0
@@ -64,6 +69,35 @@ func run() -> void:
  await check_state_changes()
  await frames()
  finish("SLIDER SKIN REGRESSION")
+
+func check_showcase_settings(ui:Control) -> void:
+ var sample:AetherglassButton=ui.content.get_child(1)
+ sample.pressed.emit()
+ check(ui.shared.tint_color.is_equal_approx(sample.get_node("Color").color) and is_equal_approx(ui.shared.tint_strength,ui.sample_strength) and ui.readout.text=="Activations: 0","a sample tints neutral glass without replacing the counter")
+ ui.get_node("%ClearTint").pressed.emit()
+ check(ui.shared.tint_strength==0.0 and ui.get_node("%ClearTint").disabled,"clear tint restores neutral glass")
+ var modes:OptionButton=ui.get_node("%PaletteMode")
+ var cycle:Control=ui.get_node("%CycleSpeed")
+ modes.select(AetherglassEffectStyle.PaletteMode.SINGLE)
+ modes.item_selected.emit(modes.selected)
+ check(ui.fields[0].is_visible_in_tree() and not ui.fields[1].is_visible_in_tree() and not cycle.is_visible_in_tree(),"single mode shows only its active color")
+ modes.select(AetherglassEffectStyle.PaletteMode.CYCLE)
+ modes.item_selected.emit(modes.selected)
+ check(cycle.is_visible_in_tree() and ui.fields[1].is_visible_in_tree() and ui.get_node("%Animate").visible,"cycle mode exposes motion and additional accents")
+ modes.select(AetherglassEffectStyle.PaletteMode.SIMULTANEOUS)
+ modes.item_selected.emit(modes.selected)
+ var power:SpinBox=ui.fields[1].get_node("../Power")
+ var initial:=power.value
+ power.value=36
+ check(is_equal_approx(ui.effect.intensities[1],0.36) and not cycle.is_visible_in_tree(),"a directional accent uses its own percentage and has no cycle speed")
+ power.value=initial
+ var frosting:AetherglassSlider=ui.get_node("%Frosting")
+ frosting.value=0
+ check(ui.shared.glass_style.frosting==0 and ui.get_node("%FrostDrift").disabled,"clear glass disables ineffective frost drift")
+ frosting.value=1
+ ui.sidebar.toggle()
+ check(not frosting.is_visible_in_tree() and not ui.get_node("%FrostDrift").disabled,"collapse hides the entire authored settings area and preserves available controls")
+ ui.sidebar.toggle()
 
 func check_state_changes() -> void:
  var slider := AetherglassSlider.new()

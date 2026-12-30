@@ -15,7 +15,7 @@ if /I "%~1"=="--editor" (
   start "" "%GODOT%" --path "%~dp0." %* res://demo/showcase/showcase.tscn
   exit /b
 )
-findstr /C:"AetherglassProgressBar" "%~dp0.godot\global_script_class_cache.cfg" >nul 2>&1
+findstr /C:"AetherglassLayout" "%~dp0.godot\global_script_class_cache.cfg" >nul 2>&1
 if not errorlevel 1 if exist "%~dp0.godot\imported\aetherglass.png-*.ctex" if exist "%~dp0.godot\imported\patterns.webp-*.ctex" goto play
 echo Importing Aetherglass for first use or upgrade...
 start "" /wait "%GODOT%" --headless --editor --path "%~dp0." --import --quit

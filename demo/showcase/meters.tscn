@@ -219,6 +219,8 @@ text = "Radial pulse"
 
 [node name="Health" type="ProgressBar" parent="Values/HealthMeter"]
 unique_name_in_owner = true
+mouse_filter = 1
+tooltip_text = "Take a hit to lower health. A warm edge warns when health reaches the danger threshold."
 custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 size_flags_vertical = 3
@@ -254,6 +256,8 @@ text = "Voronoi"
 
 [node name="Mana" type="ProgressBar" parent="Values/ManaMeter"]
 unique_name_in_owner = true
+mouse_filter = 1
+tooltip_text = "Cast a spell to spend mana. The Voronoi cells pulse as the fill changes."
 custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 size_flags_vertical = 3
@@ -289,6 +293,8 @@ text = "Tessellation"
 
 [node name="Shield" type="ProgressBar" parent="Values/ShieldMeter"]
 unique_name_in_owner = true
+mouse_filter = 1
+tooltip_text = "A hit breaks down the shield. Guard to recover the illuminated facets."
 custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 size_flags_vertical = 3
@@ -324,6 +330,8 @@ text = "Vortex"
 
 [node name="Combat" type="ProgressBar" parent="Values/CombatMeter"]
 unique_name_in_owner = true
+mouse_filter = 1
+tooltip_text = "Hits and spells speed up the vortex. Guard to reduce combat and slow it down."
 custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 size_flags_vertical = 3
@@ -344,7 +352,7 @@ theme_override_constants/separation = 8
 [node name="Hit" type="Button" parent="Actions"]
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "Lose health and shield. The rim glows at low health."
+tooltip_text = "Lose health and shield and raise combat. The rim glows at low health."
 text = "Take hit"
 
 [node name="Cast" type="Button" parent="Actions"]

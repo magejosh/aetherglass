@@ -10,6 +10,44 @@ Names in code blocks and tables use GDScript spelling. Inspector labels use titl
 | Display an amount | [Progress and fill slots](#aetherglassprogressbar) · [Capacity states](#aetherglasscapacity) |
 | React to a host or bus | [Visualizer](#aetherglassvisualizer) · [Input](#aetherglassvisualizerinput) · [Binding](#aetherglasseffectbinding) |
 | Configure stock glass | [Style](#aetherglassstyle) · [Effects](#aetherglasseffectstyle) · [Sidebar](#aetherglasssidebar) |
+| Use a saved layout | [Layout](#aetherglasslayout) · [Reaction](#aetherglassreaction) · [Warnings](#aetherglasswarningstack) · [Workbench](workbench.md) |
+
+## AetherglassLayout
+
+[layout/layout.gd](../addons/aetherglass/layout/layout.gd) extends `Control`. Instance [relay.tscn](../addons/aetherglass/examples/relay.tscn), or export a design from [Workbench](workbench.md). The root owns its registered controls. Each instance isolates materials used for state changes. Scenes contain ordinary nodes and Resources without the designer.
+
+| Member | Behavior |
+|---|---|
+| `initial_state: Dictionary[String, float] = {}` | Starting levels for linked channels. Assign before the layout enters the tree. |
+| `reactions: Array[AetherglassReaction] = []` | Connections resolved once on ready. Configure targets relative to this root. |
+| `set_state(channel: StringName, level: float) -> bool` | After ready, clamps finite input to 0–1. Unknown channels and nonfinite levels return false. An unchanged normalized level returns true without another update. |
+| `get_state(channel: StringName, fallback := 0.0) -> float` | Last accepted level, or the fallback if unset. |
+| `state_changed(channel: StringName, level: float)` | Signal after a level changes. The initial assignment happens in ready. Read `get_state` when connecting later. |
+| `action(control: StringName, value: Variant)` | User action from a control tagged with `design_kind`. Buttons send true, toggles send a boolean, dropdowns send their index, pickers send a Color and interactive ranges send the native amount. Text fields send submitted text, multiline inputs send changes. |
+| `designing: bool = false` | Workbench sets this before entering the tree to display authored values without runtime connections. Keep false in games. |
+
+## AetherglassReaction
+
+[layout/reaction.gd](../addons/aetherglass/layout/reaction.gd) is a Resource. Set `target: NodePath` to a child Control, `channel: StringName` (default `&"level"`), `response: Response` (default `VALUE`) and `threshold: float` (0–1, default 0.35). Choose the outer control for framed fields. For example, the relay's slider at `Console/Content/Power` publishes `power`. Its meter, button, status and rim consume the channel.
+
+| Response | Target and effect |
+|---|---|
+| `VALUE` | Range amount from minimum to maximum minus page, capacity fraction or check box at the threshold. Sends the level to any patterns on the surface. |
+| `PUBLISH` | Slider, number input or toggle drives the channel. Also follows incoming values without echoing an action. A publishing toggle stays off at zero even when the threshold is zero. |
+| `READOUT` | Label or status pill displays the rounded percentage. |
+| `ENABLE` | Enables a button or editable field at or above the threshold. |
+| `SHOW`, `WARN` | Visible at or above the threshold, or visible below it, respectively. |
+| `TINT`, `FROST` | Changes tint strength or live frosting from 0 to 1. Set the tint color or expose the backdrop first. Positive frost reactivates diffusion on the local copy. |
+| `EDGE_BELOW` | Lights a live edge below the threshold independently of hover. |
+| `PATTERN` | Sends a normalized scalar to all visualizer layers and pulses those mapped to Event. |
+
+For additional signal targets including named shader parameters, use [AetherglassEffectBinding](#aetherglasseffectbinding). Use a different property for each response on a control. A layout accepts one publishing channel per input.
+
+## AetherglassWarningStack
+
+[widgets/warning_stack.gd](../addons/aetherglass/widgets/warning_stack.gd) extends `VBoxContainer`. Set `limit: int` (1–12, default 3) to control visible rows. Higher priority appears first. Equal priority preserves insertion order. Overflow reappears when higher items are dismissed. The [row_scene](../addons/aetherglass/widgets/warning_row.tscn) property accepts a PackedScene with a Control root and a Label child named **Text**. The default `initial_messages: String` is empty. One message per line seeds keys `initial_0`, `initial_1` and so on.
+
+Call `set_warning(id: StringName, message: String, priority := 0) -> bool` to add or update by key. An empty message calls `dismiss(id: StringName) -> bool`. A missing key returns false on dismissal. No timer or polling runs.
 
 ## AetherglassBackdrop
 

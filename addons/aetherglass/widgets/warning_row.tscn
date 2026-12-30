@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/aetherglass/glass/material_panel.gd" id="panel"]
+[ext_resource type="Script" path="res://addons/aetherglass/glass/glass_material.gd" id="material"]
+
+[sub_resource type="Resource" id="Badge"]
+script = ExtResource("material")
+base_color = Color(0.52, 0.15, 0.065, 1)
+base_opacity = 0.62
+
+[node name="Warning" type="PanelContainer"]
+offset_right = 224.0
+offset_bottom = 38.0
+script = ExtResource("panel")
+content_padding = 8.0
+local_material = SubResource("Badge")
+
+[node name="Text" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.75, 1)
+theme_override_font_sizes/font_size = 15
+text = "Check supply"
+text_overrun_behavior = 3
+clip_text = true

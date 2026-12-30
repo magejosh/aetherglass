@@ -6,7 +6,7 @@
 
 Wrap ordinary Godot Controls in floating glass panels or give buttons, sliders and meters a shared glass material. Plain glass is the default. Your game supplies the values and signals that change the UI. Aetherglass has no built-in knowledge of your player, combat rules or weather system.
 
-[Install](INSTALL.md) · [Open the sample](addons/aetherglass/examples/first_meter.tscn) · [Inspector guide](docs/getting_started.md) · [API](docs/api.md) · [Compatibility](#compatibility)
+[Install](INSTALL.md) · [First meter](addons/aetherglass/examples/first_meter.tscn) · [Designer Workbench](docs/workbench.md) · [Agent skill](skills/aetherglass/SKILL.md) · [Inspector guide](docs/getting_started.md) · [API](docs/api.md)
 
 ## What the glass can tell the player
 
@@ -28,6 +28,7 @@ Open [project.godot](project.godot) in Godot 4.8 stable and press **F5**. On Win
 - **Visualizer Studio**. Browse 45 patterns across Originals, Signals and Worlds. Try Pulse Trace on a health bar, Hex Shield on an armor bar or Rain on a window. **Animate tiles** brings the visible page to life.
 - **Visualizer Studio → Layers → Load quiet mix**. Compare three faint patterns over a moving, frosted backdrop. The numbered buttons select a layer. **Restore previous** brings back your edits. [Use the same material in your game](docs/visualizers.md#mix-patterns).
 - **Visualizer Studio → Fill bar → Manual**. Drag **Preview fill**. Set **Base opacity** to 45% and move **Frosting** from clear to fully diffused. Set the base to 100% for solid color under Starfield and **Edge light**. Enable **+ Glass** to save the whole material.
+- **Designer Workbench → Preview layout**. Drag transmission power below 35%. The meter falls, a low-power rim appears and the transmitter disables. **Edit layout** returns to your design. Select a control and choose **Use Studio look** to copy the current glass and patterns. For a mix, use **Pattern → Edit layer** to tune one light. [Build a layout or reuse a component](docs/workbench.md).
 
 ![Starfield and live glass over an opaque green fill.](docs/assets/screenshots/material_fill.webp)
 
@@ -51,11 +52,22 @@ func set_shield(points: float) -> void:
 
 For an existing HUD, keep **world → shared BackBufferCopy → glass panels → content** in draw order. Use [flat mode](docs/getting_started.md#3-choose-a-glass-style) to skip screen reads. [Build a panel](demo/panel_demo.tscn) or [connect a game event](addons/aetherglass/README.md#material-fills).
 
+## Work with an agent
+
+Copy [skills/aetherglass](skills/aetherglass/SKILL.md) with its scripts into `$CODEX_HOME/skills/aetherglass` or `~/.codex/skills/aetherglass`. Start a fresh session and invoke `$aetherglass`. From the source project or unpacked ZIP, query this installation with Python 3.10+.
+
+```powershell
+python -B skills/aetherglass/scripts/aetherglass.py catalog --project . --class AetherglassLayout
+```
+
+In **Designer Workbench**, enable **Live edits** to let an agent inspect the current selection and apply a named change. Each edit checks the layout and revision. You can undo it on screen. Leaving the workspace closes access. See the [live workflow](docs/workbench.md#query-and-edit-from-an-agent) and [offline scene builder](docs/workbench.md#build-without-an-open-window).
+
 ## Developer map
 
 | Goal | Start here |
 |---|---|
 | Choose a widget, Theme or icon | [Catalog](docs/components.md) · [Scenes](docs/examples.md) · [Customization](docs/customizing.md) |
+| Reuse a whole layout | [Beacon relay](addons/aetherglass/examples/relay.tscn) · [Control kit](addons/aetherglass/examples/control_kit.tscn) · [State and actions](docs/api.md#aetherglasslayout) |
 | Reuse a material or isolate one widget | [Inspector setup](demo/showcase/inspector_setup.tscn) · [Widgets](docs/widgets.md) · [Sidebar](docs/sidebar.md) |
 | Use signals, audio or a custom shader | [Studio and all 45 patterns](docs/visualizers.md) · [Host examples](addons/aetherglass/README.md) · [Raw shaders](docs/shaders.md) |
 | Look up exact names, types and defaults | [API reference](docs/api.md) · [Machine-readable inventory](addons/aetherglass/components.json) |
@@ -64,7 +76,7 @@ For an existing HUD, keep **world → shared BackBufferCopy → glass panels →
 
 ## Compatibility
 
-**0.1.0-rc.5** has been [tested on Windows x64](docs/release_readiness.md#godot-48-stable) with Godot 4.8 stable (standard) and 4.8.dev7 Mono, using Compatibility OpenGL 3.3 on Intel Iris Plus. Other renderers, platforms and exported games have not been verified. Aetherglass uses the [MIT license](LICENSE).
+The Workbench build carries `feature_id: workbench-v1` in [components.json](addons/aetherglass/components.json). It retains the 0.1.0-rc.5 runtime version. Current checks target standard Godot 4.8 stable on Windows x64 with Compatibility OpenGL 3.3 on Intel Iris Plus. The [earlier RC5 results](docs/release_readiness.md#godot-48-stable) also cover 4.8.dev7 Mono. Other renderers, platforms and exported game executables remain unverified. Aetherglass uses the [MIT license](LICENSE).
 
 ## Credits & Inspiration
 

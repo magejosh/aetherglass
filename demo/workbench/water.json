@@ -1,0 +1,7 @@
+[
+  {"op":"canvas","width":400,"height":148},
+  {"op":"add","kind":"panel","id":"Plate","props":{"x":0,"y":0,"width":400,"height":148,"anchor":"stretch","base_color":"#123052","base_opacity":0.36,"response":"edge_below","channel":"reserves","threshold":0.25,"initial":0.65}},
+  {"op":"add","kind":"label","id":"Caption","props":{"parent":"Plate","text":"Water reserves","x":24,"y":18,"width":234,"height":36,"font_size":20}},
+  {"op":"add","kind":"readout","id":"Amount","props":{"parent":"Plate","x":286,"y":18,"width":88,"height":36,"anchor":"top_right","response":"readout","channel":"reserves","text":"65%"}},
+  {"op":"add","kind":"progress","id":"Water","props":{"parent":"Plate","x":24,"y":72,"width":352,"height":46,"anchor":"wide_bottom","response":"value","channel":"reserves","value":65,"pattern":2,"intensity":0.14,"base_color":"#167C90","base_opacity":0.9}}
+]

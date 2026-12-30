@@ -4,6 +4,7 @@ import hashlib, json, re, subprocess, zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 ADDON = "addons/aetherglass"
+FEATURE_ID = "workbench-v1"
 
 # Portable inventory is independent of the checkout contents and the catalog under test.
 COMPONENTS = (
@@ -11,11 +12,12 @@ COMPONENTS = (
     "capacity/capacity_indicator.gd", "sidebar/sidebar.gd", "sidebar/material_sidebar.gd",
     "widgets/glass_button.gd", "widgets/glass_check_box.gd",
     "widgets/glass_scroll_bar.gd", "widgets/glass_slider.gd", "widgets/glass_progress_bar.gd",
+    "layout/layout.gd", "widgets/warning_stack.gd",
 )
 SOURCES = COMPONENTS + (
     "capacity/capacity_icons.gd", "glass/glass_backdrop.gd", "glass/glass_style.gd",
     "glass/effect_style.gd", "glass/glass_material.gd", "glass/effect_binding.gd",
-    "widgets/check_mark.gd",
+    "widgets/check_mark.gd", "layout/reaction.gd",
     "widgets/material_binding.gd", "widgets/widget_skin.gd",
     "glass/glass.gdshader", "glass/effect_glass.gdshader", "glass/flat_glass.gdshader",
     "visualizers/visualizer.gd", "visualizers/visualizer_input.gd",
@@ -25,9 +27,13 @@ ASSETS = (
     "LICENSE", "PROVENANCE.md", "README.md", "components.json", "icons/PROVENANCE.md",
     "icons/aetherglass.png", "icons/capacity.svg", "icons/warning.svg", "icons/full.svg", "icons/over_capacity.svg",
     "examples/first_meter.tscn", "examples/quiet_glass.tres",
+    "examples/relay.tscn", "examples/control_kit.tscn", "widgets/warning_row.tscn", "themes/layout.tres",
     "icons/default_icons.tres", "themes/default_theme.tres", "themes/frost.tres", "themes/ember.tres",
 )
-PORTABLE = {"LICENSE", "INSTALL.md", "CHANGELOG.md", "VERSION"}
+PORTABLE = {
+    "LICENSE", "INSTALL.md", "CHANGELOG.md", "VERSION",
+    "skills/aetherglass/SKILL.md", "skills/aetherglass/scripts/aetherglass.py",
+}
 PORTABLE.update(f"{ADDON}/{path}" for path in ASSETS + SOURCES)
 PORTABLE.update(f"{ADDON}/{path}.uid" for path in SOURCES)
 
@@ -35,7 +41,14 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 def payload():
-    return {name: (ROOT / name).read_bytes() for name in sorted(PORTABLE)}
+    # Match the repository's LF text policy even in older Windows checkouts.
+    files = {}
+    for name in sorted(PORTABLE):
+        data = (ROOT / name).read_bytes()
+        if name.endswith((".gd", ".gdshader", ".uid", ".tscn", ".tres", ".json", ".md", ".py", ".svg", "LICENSE", "VERSION")):
+            data = data.replace(b"\r\n", b"\n")
+        files[name] = data
+    return files
 
 def validate(files):
     errors = []
@@ -50,6 +63,8 @@ def validate(files):
     records = catalog.get("components") if isinstance(catalog, dict) else None
     if not isinstance(records, list) or len(records) != len(COMPONENTS):
         raise RuntimeError(f"components.json must list exactly {len(COMPONENTS)} components")
+    if catalog.get("feature_id") != FEATURE_ID or catalog.get("version") != files["VERSION"].decode().strip():
+        errors.append("Installed feature or version marker differs from the package")
     seen = set()
     for index, entry in enumerate(records):
         path = entry.get("script") if isinstance(entry, dict) else None
@@ -106,10 +121,12 @@ def build():
     version = files["VERSION"].decode().strip()
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     dirty = bool(subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=normal"], cwd=ROOT, text=True).strip())
-    manifest = {"name": "Aetherglass", "version": version, "source_commit": commit, "local_changes": dirty, "published": False,
+    manifest = {"name": "Aetherglass", "version": version, "feature_id": FEATURE_ID,
+                "source_commit": commit, "local_changes": dirty, "published": False,
                 "files": {name: digest(data) for name, data in sorted(files.items())}}
     files["PACKAGE.json"] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
-    out = ROOT / "dist" / ("aetherglass-addon-" + version + ".zip")
+    # Earlier RC5 builds have the same VERSION and must stay independently identifiable.
+    out = ROOT / "dist" / "Workbench.zip"
     out.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(out, "w") as archive:
         for name, data in sorted(files.items()):

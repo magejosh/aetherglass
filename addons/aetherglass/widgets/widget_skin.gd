@@ -28,8 +28,9 @@ static func apply(button: BaseButton, padding := 10.0, focus_alpha := 0.95) -> v
         for side in [SIDE_LEFT,SIDE_RIGHT,SIDE_TOP,SIDE_BOTTOM]:skin.set_content_margin(side,padding)
         button.add_theme_stylebox_override(state,skin)
     button.add_theme_stylebox_override("focus", focus_outline(focus_alpha))
-    for key in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:button.add_theme_color_override(key,Color(0.95,0.98,1))
-    button.add_theme_color_override("font_disabled_color",Color(0.65,0.7,0.75))
+    for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]:
+        if not button.has_theme_color_override(key):
+            button.add_theme_color_override(key, Color(0.65, 0.7, 0.75) if key == "font_disabled_color" else Color(0.95, 0.98, 1))
     button.focus_mode=Control.FOCUS_ALL
 static func empty_icon(size:int=1) -> Texture2D:
     var image:=Image.create(size,size,false,Image.FORMAT_RGBA8)

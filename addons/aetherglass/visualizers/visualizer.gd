@@ -18,6 +18,13 @@ enum Quality { FULL, ECONOMY, STILL }
 enum Blend { ADD, NORMAL, SCREEN, MULTIPLY }
 enum GradientMode { UNIFORM, LINEAR, RADIAL, DRIFT }
 
+## These patterns always use normalized panel coordinates, even on a long bar.
+const FULL_WIDTH := [
+    Pattern.AURORA, Pattern.WAVEFORM, Pattern.TESLA_COIL,
+    Pattern.EQUALIZER, Pattern.PULSE_TRACE, Pattern.LIGHT_CHASE,
+    Pattern.TWIN_HELIX, Pattern.FLAME, Pattern.SURF, Pattern.DUNES, Pattern.WILD_GRASS,
+]
+
 # Preset name, shadows, midtones, highlights, speed, scale, intensity.
 const PRESETS := {
     Pattern.AURORA: ["Polar silk", "3731ac", "16c5ab", "bfffea", 0.72, 1.0, 0.66],

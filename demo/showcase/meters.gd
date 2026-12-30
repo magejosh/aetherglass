@@ -26,8 +26,12 @@ func _ready() -> void:
         _base_speed = combat_speed.target.speed
     for bar: AetherglassProgressBar in [health, mana, shield, combat]:
         _initial[bar] = bar.value
+        for label: Label in bar.get_node("../Legend").get_children():
+            label.mouse_filter = Control.MOUSE_FILTER_PASS
+            label.tooltip_text = bar.tooltip_text
         bar.value_changed.connect(_respond.bind(bar))
         _respond(bar.value, bar, false)
+    _sync_actions()
 
 func _respond(_value: float, bar: AetherglassProgressBar, pulse := true) -> void:
     if bar.fill_material != null and bar.fill_material.visualizer != null:
@@ -39,6 +43,15 @@ func _respond(_value: float, bar: AetherglassProgressBar, pulse := true) -> void
         low_health_light.apply(health.ratio <= danger_ratio)
     elif bar == combat and combat_speed != null:
         combat_speed.apply(_base_speed + combat.ratio * extra_speed)
+    if pulse:
+        _sync_actions()
+
+func _sync_actions() -> void:
+    # Even an empty resource can still show combat rising or falling.
+    $Actions/Hit.disabled = health.value == health.min_value and shield.value == shield.min_value and combat.value == combat.max_value
+    $Actions/Cast.disabled = mana.value == mana.min_value and combat.value == combat.max_value
+    $Actions/Guard.disabled = shield.value == shield.max_value and combat.value == combat.min_value
+    $Actions/Reset.disabled = health.value == _initial[health] and mana.value == _initial[mana] and shield.value == _initial[shield] and combat.value == _initial[combat]
 
 func _hit() -> void:
     health.value -= damage

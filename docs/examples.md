@@ -9,6 +9,9 @@ Open the repository's `project.godot` and let import finish. Run the project (F5
 | Scene | What to inspect |
 |---|---|
 | [addons/aetherglass/examples/first_meter.tscn](../addons/aetherglass/examples/first_meter.tscn) | [One editable card and progress bar](getting_started.md#open-a-complete-panel-and-bar), also in the portable ZIP |
+| [addons/aetherglass/examples/relay.tscn](../addons/aetherglass/examples/relay.tscn) | A shared signal drives the fill, safety switch, status and edge light. Try the slider below 35% |
+| [addons/aetherglass/examples/control_kit.tscn](../addons/aetherglass/examples/control_kit.tscn) | Native controls, input frames, a scroll pair, warning stack and the palette templates |
+| [demo/workbench/workbench.tscn](../demo/workbench/workbench.tscn) | [Design and export layouts](workbench.md) or [create them from a script](workbench.md#build-without-an-open-window) |
 | [demo/showcase/showcase.tscn](../demo/showcase/showcase.tscn) | Shared tint, controls, native scrolling and a nested local warning |
 | [demo/showcase/meters.tscn](../demo/showcase/meters.tscn) | [Four material fills](widgets.md#material-fills), editable starting values, button actions and event bindings |
 | [demo/showcase/inspector_setup.tscn](../demo/showcase/inspector_setup.tscn) | Inspector-authored shared and local materials |

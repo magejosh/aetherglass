@@ -1,7 +1,10 @@
 {
   "name": "Aetherglass",
   "stage": "private-release-candidate",
-  "engine_test_target": "4.8.dev7.mono.official.c971f93e7",
+  "version": "0.1.0-rc.5",
+  "feature_id": "workbench-v1",
+  "engine_test_target": "4.8.stable.official.6b1d9928d",
+  "previous_engine_test_targets": ["4.8.dev7.mono.official.c971f93e7"],
   "project_renderer": "gl_compatibility",
   "editor_plugin_required": false,
   "runtime_dependencies": [],
@@ -128,6 +131,27 @@
       "configuration": "AetherglassMaterial",
       "fill": "fill_material",
       "host_update": "value, min_value, max_value or ratio"
+    },
+    {
+      "class": "AetherglassLayout",
+      "base": "Control",
+      "script": "layout/layout.gd",
+      "demo": "res://addons/aetherglass/examples/relay.tscn",
+      "test": "res://tests/package_smoke.gd",
+      "configuration": "AetherglassReaction",
+      "host_update": "set_state(channel: StringName, level: float) -> bool",
+      "signal": "state_changed(channel: StringName, level: float)",
+      "action": "action(control: StringName, value: Variant)"
+    },
+    {
+      "class": "AetherglassWarningStack",
+      "base": "VBoxContainer",
+      "script": "widgets/warning_stack.gd",
+      "demo": "res://addons/aetherglass/examples/control_kit.tscn",
+      "test": "res://tests/package_smoke.gd",
+      "configuration": "row_scene, limit, initial_messages",
+      "host_update": "set_warning(id: StringName, message: String, priority := 0) -> bool",
+      "dismiss": "dismiss(id: StringName) -> bool"
     }
   ],
   "helpers": [
@@ -136,6 +160,7 @@
     "AetherglassCapacityIcons",
     "AetherglassEffectStyle",
     "AetherglassEffectBinding",
+    "AetherglassReaction",
     "AetherglassMaterial",
     "AetherglassVisualizer",
     "AetherglassVisualizerInput"
@@ -180,6 +205,7 @@
     "shaders": "docs/shaders.md",
     "api": "docs/api.md",
     "widgets": "docs/widgets.md",
-    "visualizers": "docs/visualizers.md"
+    "visualizers": "docs/visualizers.md",
+    "workbench": "docs/workbench.md"
   }
 }

@@ -254,6 +254,27 @@ func check_visualizers() -> void:
     root.add_child(gallery)
     await frames()
     check(gallery.source._viewers == 1 and gallery._atlas.render_target_update_mode == SubViewport.UPDATE_DISABLED and gallery.get_node("%Reference").texture.get_width() > 0, "the first Studio frame needs only one live effect and a real reference sheet")
+    var missing_help := PackedStringArray()
+    for control: Control in gallery.get_node("Frame").find_children("*", "Control", true, true):
+        var caption := control is Label and (control.name.ends_with("Label") or control.name.ends_with("Value"))
+        if caption or control is BaseButton or control is HSlider or control is LineEdit:
+            if control.tooltip_text.is_empty() or control.mouse_filter == Control.MOUSE_FILTER_IGNORE:
+                missing_help.append(control.name)
+    check(missing_help.is_empty() and not gallery.get_node("%Speed").tooltip_text.is_empty(), "Studio controls and setting names need hover help. Missing " + ", ".join(missing_help))
+    gallery.quality.select(AetherglassVisualizer.Quality.STILL)
+    gallery.quality.item_selected.emit(gallery.quality.selected)
+    check(gallery.source._viewers == 0 and gallery.mapping.disabled and not gallery.get_node("%Speed").editable and not gallery.get_node("%Sensitivity").editable, "Still detaches the input and marks inactive controls")
+    gallery.quality.select(AetherglassVisualizer.Quality.FULL)
+    gallery.quality.item_selected.emit(gallery.quality.selected)
+    gallery.mapping.select(AetherglassVisualizer.Mapping.EVENT)
+    gallery.mapping.item_selected.emit(gallery.mapping.selected)
+    gallery.preview.grab_focus()
+    send_key(KEY_SPACE)
+    await frames(2)
+    var event_drive: Vector4 = gallery.preview._visual_layer.material.get_shader_parameter("drive")
+    check(not gallery.mapping.disabled and event_drive.w > 0.0 and event_drive.x == 0.0, "a focused preview sends a real event to the selected Events only shader")
+    gallery.mapping.select(AetherglassVisualizer.Mapping.ALL)
+    gallery.mapping.item_selected.emit(gallery.mapping.selected)
     var ids := {}
     var opening_program: Shader = gallery.preview._visual_layer.material.shader
     for page in gallery._pages:
@@ -299,12 +320,30 @@ func check_visualizers() -> void:
     manual.value = 0.18
     var game: AetherglassMaterial = gallery.preview.shared_material
     check(manual.is_visible_in_tree() and is_equal_approx(game.custom_effect.get_shader_parameter("charge"), 0.18) and game.effects.edge_light_enabled, "low health sets the host meter and stock edge light")
+    var snapshot: AetherglassMaterial = gallery.get_workbench_material()
+    check(snapshot.custom_effect == null and not snapshot.effects.edge_light_enabled and not snapshot.glass_style.live_backdrop and game.glass_style.live_backdrop and snapshot.base_opacity == 1.0, "Workbench gets the authored backing and glass without the temporary health demo")
+    gallery.get_node("%FillMode").button_pressed = true
+    check(is_equal_approx(bar.ratio, 0.18) and not game.custom_effect_enabled and not bar._fill._custom_layer.visible and game.effects.edge_light_enabled, "a warning keeps one actual 18% endpoint without another segmented fill inside it")
+    gallery.get_node("%PanelMode").button_pressed = true
     manual.value = 0.85
-    check(is_equal_approx(game.custom_effect.get_shader_parameter("charge"), 0.85) and not game.effects.edge_light_enabled, "healing clears the warning")
+    check(gallery.preview._custom_layer.visible and is_equal_approx(game.custom_effect.get_shader_parameter("charge"), 0.85) and not game.effects.edge_light_enabled, "returning to Panel restores segments and healing clears the warning")
     gallery._game.button_pressed = false
     gallery._game.pressed.emit()
     check(game.custom_effect == null and gallery.health_changed.get_connections().is_empty() and not game.glass_style.live_backdrop, "overlay removal detaches the host and restores flat glass")
     check(not manual.is_visible_in_tree() and AudioServer.bus_count == buses, "leaving the meter hides preview fill and Studio owns no audio bus")
+    var authored := ShaderMaterial.new()
+    authored.shader = preload("res://demo/visualizers/charge.gdshader")
+    authored.set_shader_parameter("charge", 0.47)
+    game.custom_effect = authored
+    game.custom_effect_enabled = false
+    gallery._game.button_pressed = true
+    gallery._game.pressed.emit()
+    snapshot = gallery.get_workbench_material()
+    gallery._game.button_pressed = false
+    gallery._game.pressed.emit()
+    check(game.custom_effect == authored and not game.custom_effect_enabled and snapshot.custom_effect != null and snapshot.custom_effect != authored and not snapshot.custom_effect_enabled and is_equal_approx(snapshot.custom_effect.get_shader_parameter("charge"), 0.47), "leaving the demo and taking a snapshot both preserve a host shader, its uniforms and its disabled state")
+    game.custom_effect = null
+    game.custom_effect_enabled = true
     # The public driver must still accept an analyzer supplied by a game.
     AudioServer.add_bus()
     var bus := StringName("Aetherglass test %d" % gallery.get_instance_id())
@@ -327,9 +366,22 @@ func check_visualizers() -> void:
     gallery.tiles[14].pressed.emit()
     check(game.overlays[0].pattern == AetherglassVisualizer.Pattern.JULIA_REEF and gallery.current.blend == AetherglassVisualizer.Blend.NORMAL and gallery.preview._visual_layer.material.get_shader_parameter("b_blend") == 1, "choosing the last tile preserves the selected mix across shader groups")
     check(gallery.preview._visual_layer.material.shader == opening_program and gallery.preview._visual_layer.material.get_shader_parameter("layer_count") == 2, "mixing groups uses the same precompiled Studio program")
+    gallery.get_node("%Gradient").item_selected.emit(AetherglassVisualizer.GradientMode.LINEAR)
+    gallery.get_node("%Depth").value = 0.37
+    gallery.get_node("%PatternTab").button_pressed = true
+    gallery.get_node("%PatternTab").pressed.emit()
+    gallery.get_node("%Reset").pressed.emit()
+    check(gallery.current.blend == AetherglassVisualizer.Blend.NORMAL and gallery.current.gradient == AetherglassVisualizer.GradientMode.LINEAR and is_equal_approx(gallery.current.gradient_strength, 0.37), "Pattern reset leaves the edited blend and gradient intact")
+    gallery.get_node("%LayersTab").button_pressed = true
+    gallery.get_node("%LayersTab").pressed.emit()
+    gallery.get_node("%Signals").pressed.emit()
     gallery.get_node("%Quiet").pressed.emit()
     var quiet: AetherglassMaterial = gallery.preview.shared_material
     check(quiet.base_opacity == 0 and quiet.overlays.size() == 2 and quiet.effects.edge_on_interaction and quiet.effects.drift_amount == 1.0 and quiet.glass_style.live_backdrop, "the authored quiet stack retains a transparent live backing")
+    snapshot = gallery.get_workbench_material()
+    snapshot.overlays[0].intensity = 0.28
+    snapshot.effects.edge_light_enabled = false
+    check(quiet.effects.edge_light_enabled and is_equal_approx(quiet.overlays[0].intensity, 0.03) and snapshot.visualizer.input != gallery.source and snapshot.visualizer.input == snapshot.overlays[0].input and not snapshot.visualizer.input._preview_all_patterns, "Workbench can edit its own lights with a fresh shared driver independent of Studio")
     gallery.get_node("%FillMode").button_pressed = true
     check(bar.fill_material == quiet and bar._fill._visual_layer.material.get_shader_parameter("c_algorithm") == AetherglassVisualizer.Pattern.LIQUID_INTERFERENCE, "the third pattern reaches the actual progress fill")
     gallery.hide()
@@ -339,7 +391,7 @@ func check_visualizers() -> void:
     check(gallery.source._viewers == 18 and gallery.current == quiet.overlays[0] and bar.fill_material == quiet, "Studio resumes the selected quiet overlay with no duplicate viewers")
     check(gallery.get_node("%Variant").text.contains("Voronoi 3%") and gallery.get_node("%Quiet").text == "Restore previous", "the quiet comparison shows its actual mix and a return action")
     gallery.get_node("%Quiet").pressed.emit()
-    check(gallery.preview.shared_material == game and gallery.current == game.overlays[0] and bar.fill_material == game and gallery._page == 2, "restore returns the exact edited material, selected layer, page and visible meter")
+    check(gallery.preview.shared_material == game and gallery.current == game.overlays[0] and gallery.current.pattern == AetherglassVisualizer.Pattern.JULIA_REEF and bar.fill_material == game and gallery._page == 1, "restore returns the Worlds layer and the independently browsed Signals page on the real meter")
     gallery.live.button_pressed = false
     gallery.live.pressed.emit()
     await frames()
@@ -347,6 +399,18 @@ func check_visualizers() -> void:
     gallery.get_node("%RemoveLayer").pressed.emit()
     check(bar._fill._visual_layer.material.get_shader_parameter("layer_count") == 1 and menu.selected == -1, "going back to one layer removes both overlay uniforms from the active draw")
     gallery.queue_free()
+    await frames()
+    var layered: Control = load("res://demo/visualizers/gallery.tscn").instantiate()
+    var original: AetherglassMaterial = layered.quiet_glass.make_local()
+    original.effects.motion_enabled = false
+    layered.get_node("%Preview").shared_material = original
+    root.add_child(layered)
+    await frames()
+    check(layered.current.pattern == original.visualizer.pattern and layered.current != original.visualizer and layered.preview.shared_material.overlays.size() == 2 and layered.current.input == layered.source, "An Inspector-assigned Studio stack opens intact on an isolated preview driver")
+    check(not layered.get_node("%Drift").button_pressed and not layered.get_node("%FrostSpeed").editable, "Saved reduced motion hides inactive drift settings")
+    layered.get_node("%Drift").button_pressed = true
+    check(layered.get_node("%FrostSpeed").editable and layered.preview.shared_material.effects.motion_enabled and not original.effects.motion_enabled, "Explicitly resuming frost only changes the preview")
+    layered.queue_free()
     await frames()
     check(AudioServer.get_bus_index(bus) == buses and AudioServer.get_bus_effect_count(buses) == 1, "disconnect and scene teardown preserve the host audio bus")
     AudioServer.remove_bus(buses)

@@ -4,7 +4,7 @@ const COMPONENTS := [
     "AetherglassPanel", "AetherglassCapacity", "AetherglassEffectPanel",
     "AetherglassMaterialPanel", "AetherglassSidebar", "AetherglassMaterialSidebar",
     "AetherglassButton", "AetherglassCheckBox", "AetherglassScrollBar", "AetherglassSlider",
-    "AetherglassProgressBar",
+    "AetherglassProgressBar", "AetherglassLayout", "AetherglassWarningStack",
 ]
 
 var checks := 0
@@ -28,6 +28,7 @@ func run() -> void:
     host.add_child(backdrop)
     check(backdrop.copy_mode == BackBufferCopy.COPY_MODE_VIEWPORT, "backdrop copies the viewport")
     var catalog = JSON.parse_string(FileAccess.get_file_as_string("res://addons/aetherglass/components.json"))
+    check(catalog is Dictionary and catalog.get("feature_id") == "workbench-v1", "installed catalog distinguishes the Workbench feature set from earlier RC5 builds")
     var entries = catalog.get("components") if catalog is Dictionary else null
     var remaining := COMPONENTS.duplicate()
     if entries is Array:
@@ -180,8 +181,105 @@ func run() -> void:
     check(sidebar.get_content_container() is VBoxContainer, "sidebar host content")
     host.queue_free()
     await process_frame
+    await check_relay()
+    await check_control_kit()
     print("PACKAGE SMOKE: ", checks, " checks, ", failures, " failures")
     quit(1 if failures else 0)
+
+func press_key(control: Control, key: Key) -> void:
+    control.grab_focus()
+    for down in [true, false]:
+        var event := InputEventKey.new()
+        event.keycode = key
+        event.pressed = down
+        root.push_input(event, true)
+
+func check_relay() -> void:
+    var scene := load("res://addons/aetherglass/examples/relay.tscn") as PackedScene
+    var relay := scene.instantiate() as AetherglassLayout
+    var other := scene.instantiate() as AetherglassLayout
+    other.hide()
+    root.add_child(other)
+    root.add_child(relay)
+    await process_frame
+    var console: AetherglassMaterialPanel = relay.get_node("Console")
+    var content := console.get_node("Content")
+    var power: AetherglassSlider = content.get_node("Power")
+    var charge: AetherglassProgressBar = content.get_node("Charge")
+    var transmit: AetherglassButton = content.get_node("Transmit")
+    var online: Control = content.get_node("Online")
+    var offline: Label = content.get_node("Offline")
+    var actions := []
+    var changes := []
+    relay.action.connect(func(id: StringName, value: Variant): actions.append([id, value]))
+    relay.state_changed.connect(func(channel: StringName, level: float): changes.append([channel, level]))
+    var width := charge._fill.size.x
+    check(is_equal_approx(relay.get_state(&"power"), 0.72) and charge.value == 72 and power.value == 72 and width > 0 and online.visible and not offline.visible, "Relay loads its authored power and visible status")
+    var point := Vector2i(charge.get_global_transform_with_canvas() * (charge.size * Vector2(0.62, 0.5)))
+    var charged: Color
+    if DisplayServer.get_name() != "headless":
+        await RenderingServer.frame_post_draw
+        charged = root.get_texture().get_image().get_pixelv(point)
+    check(not relay.set_state(&"missing", 0.9) and not relay.set_state(&"power", NAN) and changes.is_empty(), "invalid host data is ignored")
+    relay.set_state(&"power", 0.2)
+    relay.set_state(&"power", 0.2)
+    check(changes == [[&"power", 0.2]] and actions.is_empty() and power.value == 20 and charge.value == 20 and charge._fill.size.x < width and offline.visible and not online.visible and transmit.disabled and console.local_material.effects.edge_light_enabled, "one host update shrinks the fill, warns and disables Transmit without echoing an action")
+    if DisplayServer.get_name() != "headless":
+        await RenderingServer.frame_post_draw
+        var drained := root.get_texture().get_image().get_pixelv(point)
+        check(charged.g + charged.b - drained.g - drained.b > 0.2, "the installed Relay actually removes the cyan fill past its new endpoint")
+    var peer: AetherglassProgressBar = other.get_node("Console/Content/Charge")
+    check(peer.value == 72 and peer.fill_material.visualizer.input != charge.fill_material.visualizer.input and not other.get_node("Console").local_material.effects.edge_light_enabled, "two Relay instances keep separate power, light and visualizer input")
+    press_key(power, KEY_RIGHT)
+    var amount := power.value
+    check(amount > 20 and charge.value == amount and is_equal_approx(relay.get_state(&"power"), power.ratio) and actions == [[&"Power", amount]], "native slider publishes a normalized channel and a single raw action")
+    relay.set_state(&"power", 0.35)
+    check(online.visible and not offline.visible and not transmit.disabled and not console.local_material.effects.edge_light_enabled and actions.size() == 1, "threshold recovery restores the interactive Relay")
+    press_key(content.get_node("Repeat"), KEY_ENTER)
+    press_key(transmit, KEY_ENTER)
+    check(actions == [[&"Power", amount], [&"Repeat", true], [&"Transmit", true]], "native toggle and button send their own named actions")
+    relay.queue_free()
+    other.queue_free()
+    await process_frame
+
+func warning_labels(stack: AetherglassWarningStack) -> Array:
+    var visible := []
+    for row in stack.get_children(true):
+        var label := row.get_node_or_null("Text") as Label
+        if label != null and label.is_visible_in_tree(): visible.append(label.text)
+    return visible
+
+func check_control_kit() -> void:
+    var kit: AetherglassLayout = load("res://addons/aetherglass/examples/control_kit.tscn").instantiate()
+    root.add_child(kit)
+    await process_frame
+    await process_frame
+    var bar: AetherglassScrollBar = kit.get_node("ScrollBar")
+    var scroll: ScrollContainer = kit.get_node("Scroll")
+    bar.value = 96
+    await process_frame
+    check(bar.scroll_target == scroll and scroll.scroll_vertical == 96 and scroll.get_node("Content").position.y < 0, "Control Kit ships with a working linked glass scrollbar")
+    scroll.scroll_vertical = 48
+    await process_frame
+    check(bar.value == 48 and bar.page > 0 and bar.max_value > bar.page, "the native scroll view updates the glass thumb")
+    var actions := []
+    kit.action.connect(func(id: StringName, value: Variant): actions.append([id, value]))
+    var input: LineEdit = kit.get_node("Input/Field")
+    input.text = "Harbor"
+    press_key(input, KEY_ENTER)
+    check(actions == [[&"Input", "Harbor"]], "a framed native field reports the outer control ID")
+    var warnings: AetherglassWarningStack = kit.get_node("Warnings")
+    warnings.initial_messages = ""
+    warnings.limit = 2
+    warnings.set_warning(&"wind", "Wind", 1)
+    warnings.set_warning(&"rain", "Rain", 1)
+    warnings.set_warning(&"fog", "Fog", 5)
+    check(warning_labels(warnings) == ["Fog", "Wind"], "priority wins and equal-priority overflow retains insertion order")
+    warnings.set_warning(&"rain", "Storm", 6)
+    check(warning_labels(warnings) == ["Storm", "Fog"], "updating a hidden key changes its text and priority in place")
+    check(warnings.dismiss(&"rain") and warning_labels(warnings) == ["Fog", "Wind"] and warnings.get_child_count(true) == 2, "dismissal restores hidden alerts without a duplicate")
+    kit.queue_free()
+    await process_frame
 
 func check_stack_pixels(bar: AetherglassProgressBar) -> void:
     # A single-color Economy pattern makes the light order measurable on any GPU.

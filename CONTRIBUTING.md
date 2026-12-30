@@ -12,12 +12,16 @@ Document types/defaults, state boundaries, invalid inputs, Theme keys, event sem
 |---|---|
 | [addons/aetherglass/](addons/aetherglass/README.md) | Portable scripts, shaders, Themes, icons, [API inventory](addons/aetherglass/components.json) and [first meter](addons/aetherglass/examples/first_meter.tscn) |
 | [demo/showcase/](demo/showcase/showcase.tscn) and [demo/visualizers/](demo/visualizers/gallery.tscn) | Source-project examples and host code. Keep demo dependencies out of the add-on |
+| [demo/workbench/](demo/workbench/workbench.tscn) | Scene composer, shared [operations](demo/workbench/document.gd) and [property definitions](demo/workbench/fields.gd) |
+| [skills/aetherglass/](skills/aetherglass/SKILL.md) | First-party instructions and Python client for actual installations and opt-in local editing |
 | [docs/](docs/examples.md) | Inspector guides, [API](docs/api.md), examples, screenshots and [review history](docs/release_readiness.md) |
 | [tests/](tests/package_smoke.gd) | Godot regression scripts and portable ZIP consumer |
 | [tools/](tools/verify_release.py) | [Package inventory](tools/package_addon.py), verification and capture tools |
 | `dist/` and `evidence/release/` | Local package and check results. Generated files stay out of source control |
 
 ## Working in the project
+
+For a design edit, read the [live and offline workflows](docs/workbench.md#query-and-edit-from-an-agent). Preserve the current selection and inspect the revision before applying edits. Keep operations on the same validation path for UI, live requests and [offline creation](tools/design.gd). When adding a palette type, author the template in [Control kit](addons/aetherglass/examples/control_kit.tscn), describe its fields and exercise the actual export in [the Workbench suite](tests/workbench_regression.gd).
 
 1. Start with [the scene](docs/examples.md), its assigned resources and the [public contract](docs/api.md). Prefer Inspector-editable nodes and saved resources for authored settings. For integration work in a game, keep host scripts, presets and custom shaders in the game.
 2. Trace users through scenes, resources, the catalog and packaged files. Preserve standalone shader inputs. If the portable inventory changes, update [package_addon.py](tools/package_addon.py). Extend the nearest regression script for changed behavior. Keep expected assertion counts in [verify_release.py](tools/verify_release.py) in sync with the checks actually executed.

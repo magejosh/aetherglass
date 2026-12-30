@@ -6,13 +6,11 @@ var fps: Label
 var status: Label
 var fields: Array[LineEdit] = []
 var toggles: Array[CheckBox] = []
-var _appearance: AetherglassMaterial
 var _valid_message: String
 var _last_fps := -1
 
 func setup(appearance: AetherglassMaterial = null) -> void:
  if appearance:
-  _appearance = appearance
   effect = appearance.effects
   scenery = %Scenery
   fps = %FPS
@@ -68,35 +66,52 @@ func palette_editor(v: VBoxContainer, message: String = "") -> OptionButton:
   var row := HBoxContainer.new()
   v.add_child(row)
   var field := LineEdit.new()
-  field.text = "#" + effect.palette[i].to_html(false).to_upper()
   field.custom_minimum_size.x = 130
-  fields.append(field)
   row.add_child(field)
-  var color_index: int = i
-  field.text_changed.connect(func(text: String):
-   if is_valid_hex(text):
-    var palette := effect.palette.duplicate()
-    palette[color_index] = Color(text)
-    effect.palette = palette
-   refresh_palette_validation()
-  )
   var spin := SpinBox.new()
   spin.min_value = 0
   spin.max_value = 1
   spin.allow_greater = true
   spin.step = 0.05
-  spin.value = effect.intensities[i]
   spin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-  spin.value_changed.connect(func(value: float):
-   var powers := effect.intensities.duplicate()
-   powers[color_index] = value
-   effect.intensities = powers
-  )
   row.add_child(spin)
+  bind_palette_entry(i, field, spin)
  _valid_message = message
  status = title(v, message, 12)
  status.visible = not message.is_empty()
  return modes
+
+func bind_palette_entry(index: int, field: LineEdit, spin: SpinBox, picker: ColorPickerButton = null, units := 1.0) -> void:
+ var initial := effect.palette[index] if index < effect.palette.size() else Color.WHITE
+ fields.append(field)
+ field.text = "#" + initial.to_html(false).to_upper()
+ spin.value = (effect.intensities[index] if index < effect.intensities.size() else 1.0) * units
+ field.text_changed.connect(func(text: String):
+  if is_valid_hex(text):
+   var rgb := Color(text)
+   _write_accent(index, rgb)
+   if picker: picker.color = rgb
+  refresh_palette_validation()
+ )
+ if picker:
+  picker.color = initial
+  picker.color_changed.connect(func(color: Color):
+   _write_accent(index, color)
+   field.text = "#" + color.to_html(false).to_upper()
+   refresh_palette_validation()
+  )
+ spin.value_changed.connect(func(value: float):
+  var powers := effect.intensities.duplicate()
+  while powers.size() <= index: powers.append(1.0)
+  powers[index] = value / units
+  effect.intensities = powers
+ )
+
+func _write_accent(index: int, color: Color) -> void:
+ var palette := effect.palette.duplicate()
+ while palette.size() <= index: palette.append(Color.WHITE)
+ palette[index] = color
+ effect.palette = palette
 
 static func is_valid_hex(text: String) -> bool:
  return text.length() == 7 and text.begins_with("#") and Color.html_is_valid(text)
@@ -105,9 +120,9 @@ func refresh_palette_validation() -> void:
  for i in range(fields.size()):
   var valid: bool = is_valid_hex(fields[i].text)
   fields[i].modulate = Color.WHITE if valid else Color("#FFB6A6")
-  if not valid:
+  if not valid and fields[i].get_parent().visible:
    invalid_rows.append(str(i + 1))
- status.text = _valid_message if invalid_rows.is_empty() else "Invalid row(s): %s. Use #RRGGBB; last valid kept." % ", ".join(invalid_rows)
+ status.text = _valid_message if invalid_rows.is_empty() else "Invalid row %s. Use #RRGGBB. Last valid color kept." % ", ".join(invalid_rows)
  status.visible = not status.text.is_empty()
 
 func title(parent: Node, text: String, font_size: int) -> Label:
@@ -121,9 +136,7 @@ func label_at(text: String, at: Vector2, font_size: int) -> void:
  label.position = at
 
 func toggle(parent: Node, text: String, initial: bool, callback: Callable) -> void:
- var control: CheckBox = AetherglassCheckBox.new() if _appearance else CheckBox.new()
- if control is AetherglassCheckBox:
-  control.shared_material = _appearance
+ var control := CheckBox.new()
  control.text = text
  control.button_pressed = initial
  toggles.append(control)
@@ -137,9 +150,7 @@ func slider(parent: Node, text: String, minimum: float, maximum: float, step: fl
  label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
  var percent: bool = text.begins_with("Frost variation")
  var readout := title(row, ("%.1f%%" % (initial * 100.0)) if percent else str(initial), 13)
- var control: HSlider = AetherglassSlider.new() if _appearance else HSlider.new()
- if control is AetherglassSlider:
-  control.shared_material = _appearance
+ var control := HSlider.new()
  control.min_value = minimum
  control.max_value = maximum
  control.allow_greater = true

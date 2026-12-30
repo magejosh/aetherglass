@@ -1,6 +1,7 @@
 extends Control
 ## Studio controls edit the same resources a host would assign in the Inspector.
 signal back_requested
+signal workbench_requested
 signal health_changed(fraction: float)
 
 const VIS = preload("res://addons/aetherglass/visualizers/visualizer.gd")
@@ -72,26 +73,38 @@ var _looks: Dictionary[int, AetherglassVisualizer] = {}
 var _previous: AetherglassMaterial
 var _previous_looks: Dictionary[int, AetherglassVisualizer] = {}
 var _previous_slot := 0
+var _previous_page := 0
 var _previous_game := false
 var _previous_whole := false
 var _slot := 0
 var _charge: AetherglassEffectBinding
 var _warning: AetherglassEffectBinding
 var _base_light: AetherglassEffectStyle
+var _base_shader: ShaderMaterial
+var _base_shader_enabled := true
+var _base_live := true
 var _health := 0.0
 var _simulation_time := 0.0
 var _meter_time := 0.0
 
 func _ready() -> void:
     source._preview_all_patterns = true
+    var show_game := _game.button_pressed
+    _game.button_pressed = false
+    _game.disabled = game_shader == null or warning_light == null
+    if _game.disabled: _game.tooltip_text = "Assign Game Shader and Warning Light on VisualizerStudio first."
     preview.interaction_target = preview
+    preview.gui_input.connect(_preview_input)
+    bar.gui_input.connect(_preview_input)
+    _share_help()
     _library()
     %Blend.item_selected.connect(_set_blend)
     %Gradient.item_selected.connect(_set_gradient)
     %LayerIntensity.value_changed.connect(_edit_parameter.bind(0))
     %Depth.value_changed.connect(func(value: float):
         current.gradient_strength = value
-        %DepthValue.text = _percent(value))
+        %DepthValue.text = _percent(value)
+        _sync_gradient())
     %Angle.value_changed.connect(func(value: float):
         current.gradient_angle = value
         %AngleValue.text = "%d°" % roundi(value))
@@ -101,7 +114,8 @@ func _ready() -> void:
         _mix_hint())
     %Variation.value_changed.connect(func(value: float):
         preview.shared_material.effects.drift_amount = value
-        %VariationValue.text = "%.1f%%" % (value * 100.0))
+        %VariationValue.text = "%.1f%%" % (value * 100.0)
+        _sync_frost_hint())
     %FrostSpeed.value_changed.connect(func(value: float):
         preview.shared_material.effects.drift_speed = value
         %FrostSpeedValue.text = "%.2f×" % value)
@@ -112,8 +126,12 @@ func _ready() -> void:
     preview_fill.value_changed.connect(_edit_fill)
     %BaseColor.color_changed.connect(_edit_base)
     %BaseOpacity.value_changed.connect(_set_base_opacity)
-    quality.item_selected.connect(func(i: int): current.quality = i as VIS.Quality)
-    mapping.item_selected.connect(func(i: int): current.mapping = i as VIS.Mapping)
+    quality.item_selected.connect(func(i: int):
+        current.quality = i as VIS.Quality
+        _sync_pattern_controls())
+    mapping.item_selected.connect(func(i: int):
+        current.mapping = i as VIS.Mapping
+        _sync_input_ui())
     name_field.text_submitted.connect(func(_text: String): _save_preset())
     %Tint.color_changed.connect(_edit_tint)
     %TintStrength.value_changed.connect(_set_tint_strength)
@@ -122,18 +140,70 @@ func _ready() -> void:
     %Rim.value_changed.connect(_set_rim)
     %Aspect.value_changed.connect(_set_aspect)
     _reload_list()
-    _select(ORDER.find(starting_pattern))
+    var authored := preview.shared_material.get_visualizers()
+    if authored.is_empty():
+        _select(ORDER.find(starting_pattern))
+    else:
+        # Retain an Inspector-authored mix. Studio edits and the preview driver
+        # belong to this session, even when the material comes from a .tres.
+        preview.shared_material = _original.make_local()
+        _set_layers(preview.shared_material.get_visualizers(), 0)
     _set_tab()
     _set_fill(%FillMode.button_pressed)
     _set_mode(manual.button_pressed)
-    if _game.button_pressed: _toggle_game()
+    if show_game and not _game.disabled:
+        _game.button_pressed = true
+        _toggle_game()
     visibility_changed.connect(_sync_playback)
+
+func _share_help() -> void:
+    # Author each setting's help once, on its editor. The name and readout
+    # are equally useful hover targets, including when the editor is disabled.
+    for section in [%Pattern, %Glass, %Layers, %Solid, %Inputs]:
+        for field in section.get_children():
+            if field is Slider or field is OptionButton:
+                _field_help(field, field.tooltip_text)
+
+func _field_help(field: Control, message: String) -> void:
+    field.tooltip_text = message
+    for suffix in ["Label", "Value"]:
+        var label := field.get_parent().get_node_or_null(String(field.name) + suffix) as Label
+        if label:
+            label.mouse_filter = Control.MOUSE_FILTER_PASS
+            label.tooltip_text = message
 
 func _show_widgets() -> void:
     if back_requested.has_connections():
         back_requested.emit()
     else:
         get_tree().change_scene_to_file("res://demo/showcase/showcase.tscn")
+
+func _show_workbench() -> void:
+    if workbench_requested.has_connections():
+        workbench_requested.emit()
+        return
+    # F6 opens Studio on its own, without the surrounding workspace switcher.
+    var tree := get_tree()
+    var snapshot := get_workbench_material()
+    if tree.change_scene_to_file("res://demo/showcase/showcase.tscn") == OK:
+        tree.scene_changed.connect(_open_workbench.bind(tree, snapshot), CONNECT_ONE_SHOT)
+
+static func _open_workbench(tree: SceneTree, snapshot: AetherglassMaterial) -> void:
+    tree.current_scene.call("show_workbench", snapshot)
+
+## A portable snapshot. No demo warning, running simulation or paused clock.
+func get_workbench_material() -> AetherglassMaterial:
+    var appearance := preview.shared_material.make_local()
+    appearance.resource_name = preview.shared_material.resource_name
+    if _game.button_pressed:
+        appearance.custom_effect = _base_shader.duplicate() if _base_shader != null else null
+        appearance.custom_effect_enabled = _base_shader_enabled
+        appearance.effects = _base_light.duplicate()
+        appearance.glass_style.live_backdrop = _base_live
+    var independent := AetherglassVisualizerInput.new()
+    for look in appearance.get_visualizers():
+        look.input = independent
+    return appearance
 
 func _sync_playback() -> void:
     source.paused = pause.button_pressed or not is_visible_in_tree()
@@ -142,6 +212,9 @@ func _sync_playback() -> void:
     bar.process_mode = preview.process_mode
     _toggle_previews()
     pause.text = "Resume" if pause.button_pressed else "Pause"
+    live.disabled = pause.button_pressed
+    live.tooltip_text = "Resume the preview to animate tiles." if live.disabled else "Switch the visible page between reference images and 15 live samples."
+    _sync_input_ui()
     set_process(not source.paused and not manual.button_pressed)
 
 func _preset(pattern: VIS.Pattern) -> AetherglassVisualizer:
@@ -194,7 +267,7 @@ func _show_page(page: int) -> void:
         var label := _pattern_name(id)
         var tile := tiles[i]
         tile.accessibility_name = label
-        tile.tooltip_text = label + "  /  " + VIS.PRESETS[id][0]
+        tile.tooltip_text = "Use %s on the selected layer. Starts with %s." % [label, VIS.PRESETS[id][0]]
         tile.get_node("Caption").text = label
         tile.set_pressed_no_signal(current != null and current.pattern == id)
         thumbnails[i].hide()
@@ -238,13 +311,15 @@ func _select(index: int) -> void:
         if layers.size() > 1: look.intensity = current.intensity
     elif layers.has(look):
         look = look.duplicate()
-    # Auditioning a different texture must not reset the layer's mix.
-    if current != null and layers.size() > 1:
-        look.blend = current.blend
-        look.gradient = current.gradient
-        look.gradient_angle = current.gradient_angle
-        look.gradient_strength = current.gradient_strength
+    # Solo tiles recall their own preset. In a stack, the slot owns the mix.
+    if current != null and layers.size() > 1: _keep_mix(look)
     _replace(look)
+
+func _keep_mix(look: AetherglassVisualizer) -> void:
+    look.blend = current.blend
+    look.gradient = current.gradient
+    look.gradient_angle = current.gradient_angle
+    look.gradient_strength = current.gradient_strength
 
 func _replace(look: AetherglassVisualizer) -> void:
     var layers := preview.shared_material.get_visualizers()
@@ -271,7 +346,7 @@ func _pick_layer(slot: int) -> void:
         var button := _slots[i]
         button.visible = i < layers.size()
         if button.visible:
-            button.tooltip_text = "Layer %d  ·  %s" % [i + 1, _pattern_name(layers[i].pattern)]
+            button.tooltip_text = "Edit layer %d  ·  %s" % [i + 1, _pattern_name(layers[i].pattern)]
             button.accessibility_name = button.tooltip_text
     _slots[_slot].button_pressed = true
     %AddLayer.visible = layers.size() < _slots.size()
@@ -288,12 +363,24 @@ func _pick_layer(slot: int) -> void:
         _values[i].text = _format(i, parameters[i].value)
     quality.select(current.quality)
     mapping.select(current.mapping)
-    name_field.clear()
     saved.select(0)
     %Enabled.set_pressed_no_signal(current.enabled)
     _set_enabled(current.enabled)
+    _sync_pattern_controls()
     _sync_glass_controls()
     _save_hint()
+
+func _sync_pattern_controls() -> void:
+    var still := current.quality == VIS.Quality.STILL
+    %Speed.editable = not still
+    %Sensitivity.editable = not still
+    mapping.disabled = still
+    %Aspect.editable = current.quality != VIS.Quality.ECONOMY and not VIS.FULL_WIDTH.has(current.pattern)
+    _set_aspect_readout()
+    _sync_input_ui()
+
+func _set_aspect_readout() -> void:
+    %AspectValue.text = _percent(current.aspect_correction) if %Aspect.editable else "Auto"
 
 func _show_variant() -> void:
     var layers := preview.shared_material.get_visualizers()
@@ -343,6 +430,7 @@ func _quiet() -> void:
         _looks = _previous_looks
         _previous_looks = {}
         _load_material(restored, _previous_slot)
+        _show_page(_previous_page)
         %WholeMaterial.button_pressed = _previous_whole
         if _previous_game:
             _game.button_pressed = true
@@ -352,6 +440,7 @@ func _quiet() -> void:
         return
     _previous = preview.shared_material
     _previous_slot = _slot
+    _previous_page = _page
     _previous_whole = %WholeMaterial.button_pressed
     _previous_game = _game.button_pressed
     _previous_looks = _looks
@@ -367,12 +456,12 @@ func _sync_blend() -> void:
         %BlendLabel.text = "Add layer with"
         menu.select(-1)
         menu.text = "Choose blend…"
-        menu.tooltip_text = "Choose a blend to add a second layer. Layer 1 is the base light."
+        _field_help(menu, "Choose a blend to add a second layer. Layer 1 is the base light.")
     else:
         var target := maxi(_slot, 1)
         %BlendLabel.text = "Blend 2 over 1" if target == 1 else "Blend 3 over 1 + 2"
         menu.select(layers[target].blend)
-        menu.tooltip_text = "Layer 1 is the base. Changing this blend selects layer 2." if _slot == 0 else "Combine this light with the layers beneath it."
+        _field_help(menu, "Layer 1 is the base. Changing this blend selects layer 2." if _slot == 0 else "Combine this light with the layers beneath it.")
 
 func _set_blend(mode: int) -> void:
     var layers := preview.shared_material.get_visualizers()
@@ -389,7 +478,7 @@ func _set_gradient(mode: int) -> void:
 
 func _sync_gradient() -> void:
     %Depth.editable = current.gradient != VIS.GradientMode.UNIFORM
-    %Angle.editable = current.gradient in [VIS.GradientMode.LINEAR, VIS.GradientMode.DRIFT]
+    %Angle.editable = current.gradient_strength > 0.0 and current.gradient in [VIS.GradientMode.LINEAR, VIS.GradientMode.DRIFT]
 
 func _mix_hint() -> void:
     _show_variant()
@@ -397,27 +486,26 @@ func _mix_hint() -> void:
     if layers.size() == 1:
         %MixHint.text = "Choose a blend to add a second light."
         return
-    if _slot == 0:
-        %MixHint.text = "Base light  ·  Blend edits layer 2."
-        return
     var total := 0.0
     for look in layers:
         if look.enabled: total += look.intensity
     var limit := preview.shared_material.stack_limit
-    %MixHint.text = "%d layers  ·  %s total intensity" % [layers.size(), _percent(total)]
-    if total > limit: %MixHint.text += " scaled to " + _percent(limit)
+    var target := "Blend edits layer 2" if _slot == 0 else "%d layers" % layers.size()
+    %MixHint.text = "%s  ·  %s total" % [target, _percent(total)]
+    if total > limit: %MixHint.text += " → " + _percent(limit)
 
 func _set_tab() -> void:
     %Glass.visible = %GlassTab.button_pressed
     %Pattern.visible = %PatternTab.button_pressed
     %Layers.visible = %LayersTab.button_pressed
     %Solid.visible = not %Layers.visible
+    %MaterialDivider.visible = %Solid.visible
     if %Layers.visible:
-        %Reset.tooltip_text = "Reset the selected blend, gradient and combined light limit."
+        %Reset.tooltip_text = "Reset the displayed blend, this layer’s gradient and the combined light limit."
     elif %Glass.visible:
         %Reset.tooltip_text = "Reset the glass, base, edge light and frost settings."
     else:
-        %Reset.tooltip_text = "Restore the selected pattern and its original settings."
+        %Reset.tooltip_text = "Restore the selected pattern. Keep its blend, gradient and the other layers."
 
 func _set_fill(fill: bool) -> void:
     preview.visible = not fill
@@ -425,6 +513,9 @@ func _set_fill(fill: bool) -> void:
     bar.visible = fill
     bar.fill_material = preview.shared_material if fill else null
     if fill: bar.ratio = _health
+    if _charge != null:
+        if not fill: _charge.apply(_health)
+        preview.shared_material.custom_effect_enabled = not fill
     _sync_input_ui()
 
 func _set_enabled(enabled: bool) -> void:
@@ -436,10 +527,17 @@ func _reset() -> void:
     var preset := _preset(current.pattern)
     if %GlassTab.button_pressed:
         var reset := _original.make_local()
-        reset.set_visualizers(preview.shared_material.get_visualizers())
-        reset.stack_limit = preview.shared_material.stack_limit
-        _apply_glass(reset)
-        current.aspect_correction = preset.aspect_correction
+        var appearance := preview.shared_material
+        appearance.glass_style = reset.glass_style
+        appearance.base_color = reset.base_color
+        appearance.base_opacity = reset.base_opacity
+        appearance.tint_color = reset.tint_color
+        appearance.tint_strength = reset.tint_strength
+        if _game.button_pressed:
+            _base_light = reset.effects
+            _base_live = reset.glass_style.live_backdrop
+        else:
+            appearance.effects = reset.effects
         _sync_glass_controls()
     elif %LayersTab.button_pressed:
         current.gradient = preset.gradient
@@ -451,6 +549,7 @@ func _reset() -> void:
         preview.shared_material.stack_limit = _original.stack_limit
         _sync_glass_controls()
     else:
+        _keep_mix(preset)
         _replace(preset)
 
 func _load_material(appearance: AetherglassMaterial, selected := 0) -> void:
@@ -480,12 +579,11 @@ func _sync_glass_controls() -> void:
     %AngleValue.text = "%d°" % roundi(current.gradient_angle)
     %Limit.set_value_no_signal(appearance.stack_limit)
     %LimitValue.text = _percent(appearance.stack_limit)
-    %Drift.set_pressed_no_signal(light.frost_drift_enabled)
+    %Drift.set_pressed_no_signal(light.frost_drift_enabled and light.motion_enabled)
     %Variation.set_value_no_signal(light.drift_amount)
     %VariationValue.text = "%.1f%%" % (light.drift_amount * 100.0)
     %FrostSpeed.set_value_no_signal(light.drift_speed)
     %FrostSpeedValue.text = "%.2f×" % light.drift_speed
-    %Edge.tooltip_text = "Hover or focus the preview to see its directional lighting." if light.edge_on_interaction else "This preset uses continuous edge lighting. Toggle to switch to hover lighting."
     _sync_gradient()
     _mix_hint()
     %BaseColor.color = appearance.base_color
@@ -494,9 +592,8 @@ func _sync_glass_controls() -> void:
     %BaseOpacityValue.text = _percent(appearance.base_opacity)
     %Tint.color = appearance.tint_color
     _tint_swatch(%Tint)
-    if not _game.button_pressed:
-        %LiveGlass.set_pressed_no_signal(glass.live_backdrop)
-        %Edge.set_pressed_no_signal(appearance.effects.edge_light_enabled)
+    %LiveGlass.set_pressed_no_signal(glass.live_backdrop or _game.button_pressed)
+    %Edge.set_pressed_no_signal(appearance.effects.edge_light_enabled)
     %TintStrength.set_value_no_signal(appearance.tint_strength)
     %Frosting.set_value_no_signal(glass.frosting if glass.diffusion_enabled else 0.0)
     %Rim.set_value_no_signal(glass.rim_strength)
@@ -505,7 +602,7 @@ func _sync_glass_controls() -> void:
     %TintStrengthValue.text = _percent(appearance.tint_strength)
     %RimValue.text = _percent(glass.rim_strength)
     %RadiusValue.text = "%d px" % roundi(glass.corner_radius)
-    %AspectValue.text = _percent(current.aspect_correction)
+    _set_aspect_readout()
     _sync_capture()
 
 func _sync_capture() -> void:
@@ -514,6 +611,14 @@ func _sync_capture() -> void:
     %Scene.visible = active
     %Edge.disabled = _game.button_pressed or not active
     %LiveGlass.disabled = _game.button_pressed
+    if _game.button_pressed:
+        %Edge.tooltip_text = "Game overlay lights the edge below 35% fill. Turn the overlay off to edit lighting."
+    elif not active:
+        %Edge.tooltip_text = "Enable Live glass to light the preview’s edges."
+    elif preview.shared_material.effects.edge_on_interaction:
+        %Edge.tooltip_text = "Hover or focus the preview to see its directional lighting."
+    else:
+        %Edge.tooltip_text = "This preset uses continuous edge lighting. Toggle to switch to hover lighting."
     if preview.shared_material.glass_style.live_backdrop != active:
         preview.shared_material.glass_style.live_backdrop = active
     %Frosting.editable = active
@@ -528,18 +633,24 @@ func _set_drift(on: bool) -> void:
 func _sync_frost_hint() -> void:
     %Drift.disabled = _game.button_pressed or not %Frosting.editable or %Frosting.value == 0.0 or %BaseOpacity.value >= 1.0
     %Variation.editable = %Drift.button_pressed and not %Drift.disabled
-    %FrostSpeed.editable = %Variation.editable
-    if not %Frosting.editable:
-        %FrostingValue.text = "Flat"
-        %Hint.text = "Enable Live glass to adjust frosting."
+    %FrostSpeed.editable = %Variation.editable and %Variation.value > 0.0
+    %FrostingValue.text = _percent(%Frosting.value) if %Frosting.editable else "Flat"
+    if _game.button_pressed:
+        %Hint.text = "Game overlay sets lighting"
+    elif not %Frosting.editable:
+        %Hint.text = "Enable Live glass for frost"
+    elif %BaseOpacity.value >= 1.0:
+        %Hint.text = "Lower base to see frost"
+    elif %Frosting.value == 0.0:
+        %Hint.text = "Raise Frosting to add drift"
+    elif not preview.shared_material.effects.motion_enabled:
+        %Hint.text = "Enable drift to resume motion"
+    elif %Drift.button_pressed and %Variation.value == 0.0:
+        %Hint.text = "Raise Variation for drift"
+    elif %Edge.button_pressed:
+        %Hint.text = "Hover to light the edges" if preview.shared_material.effects.edge_on_interaction else "Continuous edge light"
     else:
-        %FrostingValue.text = _percent(%Frosting.value)
-        if %Edge.button_pressed and not _game.button_pressed:
-            %Hint.text = "Hover or focus the preview to light its edges." if preview.shared_material.effects.edge_on_interaction else "This preset uses continuous edge lighting."
-        elif %BaseOpacity.value >= 1.0:
-            %Hint.text = "Lower Base opacity to see the scene behind it."
-        else:
-            %Hint.text = "Frosting softens the scene behind the glass."
+        %Hint.text = "Vary blur across the glass"
 
 func _set_edge(on: bool) -> void:
     preview.shared_material.effects.edge_on_interaction = true
@@ -581,7 +692,7 @@ func _set_rim(value: float) -> void:
 
 func _set_aspect(value: float) -> void:
     current.aspect_correction = value
-    %AspectValue.text = _percent(value)
+    _set_aspect_readout()
 
 func _percent(value: float) -> String:
     return "%d%%" % roundi(value * 100.0)
@@ -617,17 +728,31 @@ func _format(index: int, value: float) -> String:
 func _set_mode(by_hand: bool) -> void:
     if by_hand: _edit_fill(preview_fill.value)
     else: _simulate()
-    _sync_input_ui()
     _sync_playback()
+
+func _preview_input(event: InputEvent) -> void:
+    if source.paused or current.quality == VIS.Quality.STILL or current.mapping != VIS.Mapping.EVENT: return
+    if event.is_action_pressed(&"ui_accept") or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed):
+        source.pulse()
+        get_viewport().set_input_as_handled()
 
 func _sync_input_ui() -> void:
     var meter := bar.visible or _game.button_pressed
     %Inputs.visible = manual.button_pressed and meter
     %SourceHint.visible = not %Inputs.visible
-    if manual.button_pressed:
-        %SourceHint.text = "Choose Fill bar or Game overlay to set a value."
+    var events := current.quality != VIS.Quality.STILL and current.mapping == VIS.Mapping.EVENT
+    preview.tooltip_text = "Click or press Space here to send a pulse to the shared input." if events and not pause.button_pressed else ""
+    bar.tooltip_text = preview.tooltip_text
+    if pause.button_pressed:
+        %SourceHint.text = "Resume to animate the preview."
+    elif events:
+        %SourceHint.text = "Click the preview to send an event."
+    elif manual.button_pressed:
+        %SourceHint.text = "Input held at %s. Edit it on Fill bar." % _percent(_health)
     elif meter:
         %SourceHint.text = "The preview sweeps from 12% to 95%."
+    elif current.quality == VIS.Quality.STILL:
+        %SourceHint.text = "Still freezes this pattern."
     else:
         %SourceHint.text = "The pattern follows simulated input."
 
@@ -648,28 +773,39 @@ func _toggle_game() -> void:
     _meter.visible = _game.button_pressed
     if _game.button_pressed:
         _base_light = appearance.effects
+        _base_shader = appearance.custom_effect
+        _base_shader_enabled = appearance.custom_effect_enabled
+        _base_live = appearance.glass_style.live_backdrop
         appearance.custom_effect = game_shader
+        # A segmented fraction inside an already clipped fill would show value².
+        appearance.custom_effect_enabled = not bar.visible
         appearance.effects = warning_light
         _charge = AetherglassEffectBinding.new(game_shader, &"charge")
         _warning = AetherglassEffectBinding.new(warning_light, &"edge_light_enabled")
-        health_changed.connect(_charge.apply)
         health_changed.connect(_health_warning)
         health_changed.emit(_health)
     else:
-        health_changed.disconnect(_charge.apply)
         health_changed.disconnect(_health_warning)
         appearance.effects = _base_light
-        appearance.custom_effect = null
+        appearance.custom_effect = _base_shader
+        appearance.custom_effect_enabled = _base_shader_enabled
+        appearance.glass_style.live_backdrop = _base_live
+        _base_shader = null
+        _base_light = null
         _charge = null
         _warning = null
-    _sync_capture()
+    _sync_glass_controls()
     _sync_input_ui()
 
 func _health_warning(fraction: float) -> void:
+    if not bar.visible: _charge.apply(fraction)
     var low := fraction < 0.35
     _warning.apply(low)
+    %Edge.set_pressed_no_signal(low)
     _meter.text = ("LOW HEALTH" if low else "HEALTH") + "   %d%%" % roundi(fraction * 100.0)
-    _meter.add_theme_color_override("font_color", Color("ffd9bf") if low else MINT)
+    var color := Color("ffd9bf") if low else MINT
+    if _meter.get_theme_color("font_color") != color:
+        _meter.add_theme_color_override("font_color", color)
 
 func _process(delta: float) -> void:
     _simulation_time += delta
@@ -687,7 +823,7 @@ func _simulate() -> void:
 
 func _save_hint() -> void:
     status.text = "Glass + all layers  ·  .tres" if %WholeMaterial.button_pressed else "Pattern only  ·  .tres"
-    status.tooltip_text = ""
+    status.tooltip_text = "Save an editable Godot resource. Preview signals and the game overlay stay in Studio."
 
 func _open_folder() -> void:
     if DirAccess.make_dir_recursive_absolute(preset_dir) != OK or OS.shell_open(ProjectSettings.globalize_path(preset_dir)) != OK:
@@ -702,6 +838,7 @@ func _reload_list() -> void:
                 saved.add_item(file.get_basename().trim_prefix("ag_"))
                 saved.set_item_metadata(saved.item_count - 1, preset_dir.path_join(file))
     saved.disabled = saved.item_count == 1
+    if saved.disabled: saved.set_item_text(0, "No saved presets")
 
 func _save_preset() -> void:
     var stem := name_field.text.strip_edges().validate_filename()
@@ -719,12 +856,7 @@ func _save_preset() -> void:
         path = preset_dir.path_join("ag_" + title + ".tres")
     var copy: Resource
     if %WholeMaterial.button_pressed:
-        var material := preview.shared_material.make_local()
-        if _game.button_pressed:
-            material.custom_effect = null
-            material.effects = _base_light.duplicate()
-            material.glass_style.live_backdrop = %LiveGlass.button_pressed
-        copy = material
+        copy = get_workbench_material()
     else:
         copy = current.duplicate()
     copy.resource_name = title

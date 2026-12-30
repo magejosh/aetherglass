@@ -19,6 +19,32 @@ For a HUD you already have, keep the background and put the glass after it. Each
 
 When every surface is flat, omit the backdrop. Live glass samples the captured world. Controls on top of the glass stay sharp.
 
+## Use a Workbench layout
+
+The `workbench-v1` build includes two editable layouts. Open [relay.tscn](examples/relay.tscn) and press **F6**. Move the power slider below 35% to see the warning, dim the button and change the meter. Open [control_kit.tscn](examples/control_kit.tscn) for a status pill, icon button, text and numeric inputs, keyed warnings and a linked scroll area. The [layout theme](themes/layout.tres) also styles Godot's native tooltips.
+
+Designer Workbench runs in the Aetherglass source project. Export a layout or one component, copy its `.tscn` into your game and instance it. A newly created layout includes a shared Backdrop. A component uses the host's capture. To change the appearance, select a control and edit **Local Material** or **Fill Material**. Open **Reactions** on the layout root for channel names, targets and thresholds.
+
+With the beacon scene instanced as **Relay**, this parent script drives every control linked to `power`. Connected values are normalized. Your game decides whether a requested action is allowed.
+
+```gdscript
+extends Control
+
+@onready var relay: AetherglassLayout = $Relay
+
+func _ready() -> void:
+    relay.action.connect(_on_action)
+    relay.set_state(&"power", 0.24)
+
+func _on_action(control: StringName, value: Variant) -> void:
+    if control == &"Transmit" and value == true:
+        print("Transmission requested")
+```
+
+`set_state(channel, level)` clamps finite input to 0–1, rejects unknown channels and suppresses unchanged updates. Listen to `state_changed(channel, level)` for accepted changes. A publishing slider or number input sends its normalized ratio, while `action` reports the native value. A button sends `true`, a check box sends its state and a field uses the outer control's name. For an alert stack, call `set_warning(&"heat", "Overheating", 5)` and `dismiss(&"heat")`. Higher priorities appear first.
+
+For agent discovery, the ZIP also includes `skills/aetherglass` beside the add-on. From the unpacked directory run `python -B skills/aetherglass/scripts/aetherglass.py catalog --project .`. This works without the sample project or a running editor. The portable add-on opens no live session.
+
 ## Shared material widgets
 
 Use [material_panel.gd](glass/material_panel.gd) on PanelContainer, [glass_button.gd](widgets/glass_button.gd) on Button, [glass_check_box.gd](widgets/glass_check_box.gd) on CheckBox, [glass_scroll_bar.gd](widgets/glass_scroll_bar.gd) on VScrollBar, or [glass_slider.gd](widgets/glass_slider.gd) on HSlider. Assign the same AetherglassMaterial resource to Shared Material for consistent styling. Native Godot signals and focus remain available.

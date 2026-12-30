@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://addons/aetherglass/widgets/glass_button.gd" id="Button"]
 [ext_resource type="Script" path="res://addons/aetherglass/widgets/glass_check_box.gd" id="Check"]
 [ext_resource type="Script" path="res://addons/aetherglass/widgets/glass_scroll_bar.gd" id="Scroll"]
+[ext_resource type="Script" path="res://addons/aetherglass/widgets/glass_slider.gd" id="Slider"]
 
 [sub_resource type="Resource" id="Glass"]
 resource_local_to_scene = true
@@ -64,17 +65,33 @@ tint_color = Color(0.031373, 0.498039, 0.356863, 1)
 tint_strength = 0.35
 
 [sub_resource type="ButtonGroup" id="View"]
-
+resource_local_to_scene = true
 
 [node name="AetherglassShowcase" type="Control"]
 layout_mode = 3
 anchors_preset = 15
-anchor_right = 1
-anchor_bottom = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("Showcase")
 low_energy_material = ExtResource("Warning")
+tint_samples = Dictionary[String, Color]({
+"Harbor blue": Color(0.45098, 0.701961, 0.901961, 1),
+"Lagoon": Color(0.152941, 0.847059, 0.733333, 1),
+"Sunstone": Color(0.968627, 0.682353, 0.364706, 1),
+"Berry": Color(0.929412, 0.427451, 0.619608, 1),
+"Iris": Color(0.72549, 0.627451, 0.968627, 1),
+"Jade": Color(0.286275, 0.788235, 0.564706, 1),
+"Indigo": Color(0.486275, 0.54902, 0.968627, 1),
+"Coral": Color(0.956863, 0.517647, 0.466667, 1),
+"Ice": Color(0.592157, 0.901961, 0.94902, 1),
+"Citrine": Color(0.94902, 0.843137, 0.458824, 1),
+"Orchid": Color(0.823529, 0.572549, 0.92549, 1),
+"Moss": Color(0.603922, 0.756863, 0.435294, 1),
+"Slate": Color(0.517647, 0.611765, 0.74902, 1),
+"Copper": Color(0.796078, 0.470588, 0.298039, 1)
+})
 
 [node name="VisualizerStudio" parent="." instance=ExtResource("Studio")]
 visible = false
@@ -85,8 +102,8 @@ layout_mode = 1
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
-anchor_right = 1
-anchor_bottom = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -99,255 +116,846 @@ script = ExtResource("Capture")
 [node name="Frame" type="Control" parent="."]
 layout_mode = 0
 offset_left = 0
-offset_top = 20
+offset_top = 14
 offset_right = 1280
-offset_bottom = 820
+offset_bottom = 830
 scale = Vector2(0.75, 0.75)
+theme = ExtResource("Interface")
 script = ExtResource("Fit")
 
 [node name="HorizonRing" type="TextureRect" parent="Frame"]
 layout_mode = 0
-offset_left = 40
-offset_top = 18
-offset_right = 84
-offset_bottom = 62
+offset_left = 28
+offset_top = 12
+offset_right = 72
+offset_bottom = 56
 mouse_filter = 2
 texture = ExtResource("Logo")
 expand_mode = 1
 stretch_mode = 5
 
+[node name="Wordmark" type="Label" parent="Frame"]
+layout_mode = 0
+offset_left = 78
+offset_top = 16
+offset_right = 203
+offset_bottom = 52
+theme_override_colors/font_color = Color(0.509804, 0.933333, 0.843137, 1)
+theme_override_font_sizes/font_size = 17
+vertical_alignment = 1
+clip_text = true
+text = "AETHERGLASS"
+
+[node name="Divider" type="ColorRect" parent="Frame"]
+layout_mode = 0
+offset_left = 204
+offset_top = 21
+offset_right = 205
+offset_bottom = 48
+mouse_filter = 2
+color = Color(0.152941, 0.207843, 0.290196, 1)
+
 [node name="Title" type="Label" parent="Frame"]
 layout_mode = 0
-offset_left = 94
-offset_top = 22
-offset_right = 521
-offset_bottom = 64
+offset_left = 225
+offset_top = 12
+offset_right = 465
+offset_bottom = 56
 theme_override_font_sizes/font_size = 24
-text = "AETHERGLASS / WIDGET SHOWCASE"
+vertical_alignment = 1
+text = "Widget Showcase"
+
+[node name="FPS" type="Label" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 697
+offset_top = 15
+offset_right = 807
+offset_bottom = 53
+mouse_filter = 1
+theme_type_variation = &"Muted"
+horizontal_alignment = 2
+vertical_alignment = 1
+text = "FPS —"
+tooltip_text = "Frames rendered per second in the running showcase."
 
 [node name="VisualizerGallery" type="Button" parent="Frame"]
 layout_mode = 0
-offset_left = 530
-offset_top = 18
-offset_right = 762
-offset_bottom = 64
-theme = ExtResource("Interface")
+offset_left = 852
+offset_top = 13
+offset_right = 1036
+offset_bottom = 55
+text = "Visualizer Studio"
+tooltip_text = "Create and save a material on a panel or fill bar. Your widget settings stay here."
+
+[node name="DesignerWorkbench" type="Button" parent="Frame"]
+layout_mode = 0
+offset_left = 1044
+offset_top = 13
+offset_right = 1248
+offset_bottom = 55
 theme_type_variation = &"Navigate"
-text = "Visualizer Studio   →"
+text = "Designer Workbench"
+tooltip_text = "Arrange controls, try live states and export your layout as a Godot scene."
+
+[node name="HeaderLine" type="ColorRect" parent="Frame"]
+layout_mode = 0
+offset_left = 32
+offset_top = 65
+offset_right = 1248
+offset_bottom = 66
+mouse_filter = 2
+color = Color(0.152941, 0.207843, 0.290196, 1)
 
 [node name="PreviewTitle" type="Label" parent="Frame"]
 layout_mode = 0
-offset_left = 44
-offset_top = 88
-offset_right = 294
-offset_bottom = 116
-theme_override_font_sizes/font_size = 17
-text = "Material preview"
+offset_left = 36
+offset_top = 82
+offset_right = 320
+offset_bottom = 120
+theme_type_variation = &"OnGlass"
+mouse_filter = 1
+theme_override_font_sizes/font_size = 20
+vertical_alignment = 1
+text = "Game state"
+tooltip_text = "Compare a button that responds to low energy with four interactive game meters."
 
 [node name="View" type="HBoxContainer" parent="Frame"]
 layout_mode = 0
-offset_left = 505
-offset_top = 76
-offset_right = 762
-offset_bottom = 112
-theme = ExtResource("Interface")
+offset_left = 508
+offset_top = 80
+offset_right = 776
+offset_bottom = 118
 theme_override_constants/separation = 6
 
 [node name="Energy" type="Button" parent="Frame/View"]
-unique_name_in_owner = true
 layout_mode = 2
+unique_name_in_owner = true
 size_flags_horizontal = 3
 toggle_mode = true
-button_pressed = true
 button_group = SubResource("View")
+button_pressed = true
 text = "Energy"
+tooltip_text = "Simulate low energy to see a local style override on the button."
 
 [node name="GameMeters" type="Button" parent="Frame/View"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(139, 0)
 layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(142, 0)
 toggle_mode = true
 button_group = SubResource("View")
 text = "Game meters"
+tooltip_text = "Take a hit, cast or guard to drive four independent fill materials."
 
 [node name="Preview" type="PanelContainer" parent="Frame"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 42
-offset_top = 120
-offset_right = 762
-offset_bottom = 310
+offset_left = 32
+offset_top = 130
+offset_right = 776
+offset_bottom = 350
 script = ExtResource("Panel")
 shared_material = SubResource("Shared")
 
-[node name="EnergyBody" type="VBoxContainer" parent="Frame/Preview"]
-unique_name_in_owner = true
+[node name="EnergyBody" type="HBoxContainer" parent="Frame/Preview"]
 layout_mode = 2
+unique_name_in_owner = true
+theme_override_constants/separation = 22
 
 [node name="Capacity" type="HBoxContainer" parent="Frame/Preview/EnergyBody"]
-unique_name_in_owner = true
 layout_mode = 2
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 1
+tooltip_text = "The number, gauge and status all use the same capacity value."
 script = ExtResource("Capacity")
 current_amount = 72
 caption = "Energy"
+gauge_height = 24
+
+[node name="NestedPanel" type="PanelContainer" parent="Frame/Preview/EnergyBody"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(277, 134)
+size_flags_vertical = 3
+script = ExtResource("Panel")
+shared_material = SubResource("Shared")
+
+[node name="Local" type="VBoxContainer" parent="Frame/Preview/EnergyBody/NestedPanel"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="Condition" type="Label" parent="Frame/Preview/EnergyBody/NestedPanel/Local"]
+layout_mode = 2
+theme_type_variation = &"OnGlass"
+mouse_filter = 1
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 1
+text = "Energy: normal"
+tooltip_text = "The button has its own material. Lower energy to switch to a persistent warm warning."
+
+[node name="LocalButton" type="Button" parent="Frame/Preview/EnergyBody/NestedPanel/Local"]
+layout_mode = 2
+unique_name_in_owner = true
+text = "Simulate low energy"
+tooltip_text = "Lower the gauge and light this button without changing the shared material."
+script = ExtResource("Button")
+shared_material = SubResource("Shared")
+local_material = SubResource("Normal")
 
 [node name="Meters" parent="Frame/Preview" instance=ExtResource("Meters")]
+layout_mode = 2
 unique_name_in_owner = true
 visible = false
-layout_mode = 2
-
-[node name="WidgetTitle" type="Label" parent="Frame"]
-layout_mode = 0
-offset_left = 44
-offset_top = 335
-offset_right = 299
-offset_bottom = 363
-theme_override_font_sizes/font_size = 17
-text = "Widgets"
 
 [node name="WidgetPanel" type="PanelContainer" parent="Frame"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 42
-offset_top = 365
-offset_right = 762
-offset_bottom = 730
+offset_left = 32
+offset_top = 370
+offset_right = 776
+offset_bottom = 792
 script = ExtResource("Panel")
 shared_material = SubResource("Shared")
 
 [node name="Widgets" type="VBoxContainer" parent="Frame/WidgetPanel"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 16
 
 [node name="Actions" type="HBoxContainer" parent="Frame/WidgetPanel/Widgets"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Activate" type="Button" parent="Frame/WidgetPanel/Widgets/Actions"]
-unique_name_in_owner = true
+[node name="EnableActions" type="CheckBox" parent="Frame/WidgetPanel/Widgets/Actions"]
 layout_mode = 2
+unique_name_in_owner = true
+button_pressed = true
+text = "Enable actions"
+tooltip_text = "Enable or disable both counter buttons without clearing the total."
+script = ExtResource("Check")
+shared_material = SubResource("Shared")
+
+[node name="Activate" type="Button" parent="Frame/WidgetPanel/Widgets/Actions"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(113, 40)
 text = "Activate"
+tooltip_text = "Add one to the activation count."
 script = ExtResource("Button")
 shared_material = SubResource("Shared")
 
 [node name="Reset" type="Button" parent="Frame/WidgetPanel/Widgets/Actions"]
-unique_name_in_owner = true
 layout_mode = 2
-text = "Reset"
+unique_name_in_owner = true
+custom_minimum_size = Vector2(137, 40)
+text = "Reset count"
+tooltip_text = "Set the activation count to zero."
 script = ExtResource("Button")
 shared_material = SubResource("Shared")
 
 [node name="Readout" type="Label" parent="Frame/WidgetPanel/Widgets/Actions"]
-unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"OnGlass"
+mouse_filter = 1
+unique_name_in_owner = true
 theme_override_font_sizes/font_size = 16
+size_flags_horizontal = 3
+horizontal_alignment = 2
+vertical_alignment = 1
 text = "Activations: 0"
+tooltip_text = "The counter changes only when you activate or reset it."
 
-[node name="EnableActions" type="CheckBox" parent="Frame/WidgetPanel/Widgets"]
-unique_name_in_owner = true
+[node name="Divider" type="HSeparator" parent="Frame/WidgetPanel/Widgets"]
 layout_mode = 2
-button_pressed = true
-text = "Enable actions"
-script = ExtResource("Check")
-shared_material = SubResource("Shared")
 
 [node name="Row" type="HBoxContainer" parent="Frame/WidgetPanel/Widgets"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 24
 size_flags_vertical = 3
 
-[node name="Loadouts" type="HBoxContainer" parent="Frame/WidgetPanel/Widgets/Row"]
+[node name="Samples" type="VBoxContainer" parent="Frame/WidgetPanel/Widgets/Row"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Frame/WidgetPanel/Widgets/Row/Samples"]
+layout_mode = 2
+theme_type_variation = &"OnGlass"
+mouse_filter = 1
+theme_override_font_sizes/font_size = 18
+text = "Tint samples"
+tooltip_text = "Scroll or use the arrow keys to browse. Choose a color to try it on all shared glass."
+
+[node name="Loadouts" type="HBoxContainer" parent="Frame/WidgetPanel/Widgets/Row/Samples"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+theme_override_constants/separation = 8
 
-[node name="Scroll" type="ScrollContainer" parent="Frame/WidgetPanel/Widgets/Row/Loadouts"]
-unique_name_in_owner = true
+[node name="Scroll" type="ScrollContainer" parent="Frame/WidgetPanel/Widgets/Row/Samples/Loadouts"]
 layout_mode = 2
+unique_name_in_owner = true
 size_flags_horizontal = 3
 size_flags_vertical = 3
 follow_focus = true
 horizontal_scroll_mode = 0
 
-[node name="Items" type="VBoxContainer" parent="Frame/WidgetPanel/Widgets/Row/Loadouts/Scroll"]
-unique_name_in_owner = true
+[node name="Items" type="VBoxContainer" parent="Frame/WidgetPanel/Widgets/Row/Samples/Loadouts/Scroll"]
 layout_mode = 2
-theme_override_constants/separation = 8
+unique_name_in_owner = true
 size_flags_horizontal = 3
+theme_override_constants/separation = 6
 
-[node name="Loadout" type="Button" parent="Frame/WidgetPanel/Widgets/Row/Loadouts/Scroll/Items"]
-unique_name_in_owner = true
+[node name="Loadout" type="Button" parent="Frame/WidgetPanel/Widgets/Row/Samples/Loadouts/Scroll/Items"]
 layout_mode = 2
-text = "Loadout"
+unique_name_in_owner = true
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 40)
+alignment = 0
+text = "Harbor blue"
+tooltip_text = "Apply this tint to the shared glass."
 script = ExtResource("Button")
 shared_material = SubResource("Shared")
-size_flags_horizontal = 3
 
-[node name="ScrollBar" type="VScrollBar" parent="Frame/WidgetPanel/Widgets/Row/Loadouts" node_paths=PackedStringArray("scroll_target")]
-unique_name_in_owner = true
+[node name="Color" type="ColorRect" parent="Frame/WidgetPanel/Widgets/Row/Samples/Loadouts/Scroll/Items/Loadout"]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -60
+offset_top = -10
+offset_right = -16
+offset_bottom = 10
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.45098, 0.701961, 0.901961, 1)
+
+[node name="ScrollBar" type="VScrollBar" parent="Frame/WidgetPanel/Widgets/Row/Samples/Loadouts" node_paths=PackedStringArray("scroll_target")]
 layout_mode = 2
+unique_name_in_owner = true
 size_flags_vertical = 3
+tooltip_text = "Drag the thumb or use the arrow keys to scroll through tint samples."
 script = ExtResource("Scroll")
 shared_material = SubResource("Shared")
 scroll_target = NodePath("../Scroll")
 
-[node name="NestedPanel" type="PanelContainer" parent="Frame/WidgetPanel/Widgets/Row"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(270, 0)
+[node name="Tint" type="VBoxContainer" parent="Frame/WidgetPanel/Widgets/Row"]
 layout_mode = 2
-size_flags_vertical = 3
-script = ExtResource("Panel")
-shared_material = SubResource("Shared")
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 18
 
-[node name="Local" type="VBoxContainer" parent="Frame/WidgetPanel/Widgets/Row/NestedPanel"]
+[node name="TintTitle" type="HBoxContainer" parent="Frame/WidgetPanel/Widgets/Row/Tint"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="Frame/WidgetPanel/Widgets/Row/NestedPanel/Local"]
+[node name="WindowTintLabel" type="Label" parent="Frame/WidgetPanel/Widgets/Row/Tint/TintTitle"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
-text = "Local material override"
-
-[node name="LocalButton" type="Button" parent="Frame/WidgetPanel/Widgets/Row/NestedPanel/Local"]
+theme_type_variation = &"OnGlass"
+mouse_filter = 1
 unique_name_in_owner = true
+theme_override_font_sizes/font_size = 18
+size_flags_horizontal = 3
+vertical_alignment = 1
+text = "Shared tint"
+
+[node name="TintHex" type="Label" parent="Frame/WidgetPanel/Widgets/Row/Tint/TintTitle"]
 layout_mode = 2
-text = "Simulate low energy"
+theme_type_variation = &"OnGlass"
+mouse_filter = 1
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 15
+vertical_alignment = 1
+text = "#73B3E6"
+
+[node name="WindowTint" type="ColorPickerButton" parent="Frame/WidgetPanel/Widgets/Row/Tint"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+tooltip_text = "Choose a custom color. If tint is off, picking a new color applies a light tint."
+edit_alpha = false
+color = Color(0.45098, 0.701961, 0.901961, 1)
+
+[node name="TintStrengthRow" type="HBoxContainer" parent="Frame/WidgetPanel/Widgets/Row/Tint"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="Frame/WidgetPanel/Widgets/Row/Tint/TintStrengthRow"]
+layout_mode = 2
+theme_type_variation = &"OnGlass"
+mouse_filter = 1
+custom_minimum_size = Vector2(100, 0)
+theme_override_font_sizes/font_size = 15
+vertical_alignment = 1
+text = "Tint strength"
+
+[node name="TintStrength" type="HSlider" parent="Frame/WidgetPanel/Widgets/Row/Tint/TintStrengthRow"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(60, 36)
+tooltip_text = "Blend the shared color into the glass. Zero restores neutral glass and keeps your selected color."
+min_value = 0
+max_value = 1
+step = 0.01
+value = 0
+script = ExtResource("Slider")
+shared_material = SubResource("Shared")
+
+[node name="Value" type="Label" parent="Frame/WidgetPanel/Widgets/Row/Tint/TintStrengthRow"]
+layout_mode = 2
+theme_type_variation = &"OnGlass"
+mouse_filter = 1
+custom_minimum_size = Vector2(64, 0)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 2
+vertical_alignment = 1
+text = "0%"
+
+[node name="ClearTint" type="Button" parent="Frame/WidgetPanel/Widgets/Row/Tint"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+disabled = true
+text = "Clear tint"
+tooltip_text = "Return to neutral glass. Increase tint strength to reuse this color."
 script = ExtResource("Button")
 shared_material = SubResource("Shared")
-local_material = SubResource("Normal")
-
-[node name="Condition" type="Label" parent="Frame/WidgetPanel/Widgets/Row/NestedPanel/Local"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 16
-text = "Energy: normal"
 
 [node name="Sidebar" type="Control" parent="Frame"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 794
-offset_top = 20
-offset_right = 1254
-offset_bottom = 780
+offset_left = 798
+offset_top = 84
+offset_right = 1248
+offset_bottom = 792
 script = ExtResource("Sidebar")
-heading = "Material controls"
+heading = "Light & motion"
 toggle_effects = SubResource("CaretLight")
 shared_material = SubResource("Shared")
 
-[node name="FPS" type="Label" parent="Frame"]
+[node name="Settings" type="ScrollContainer" parent="Frame/Sidebar"]
 unique_name_in_owner = true
-layout_mode = 0
-offset_left = 1158
-offset_top = 0
-offset_right = 1258
-offset_bottom = 20
-theme_override_font_sizes/font_size = 14
-text = "FPS —"
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 18
+offset_top = 62
+offset_right = -18
+offset_bottom = -18
+follow_focus = true
+horizontal_scroll_mode = 0
 
-[connection signal="back_requested" from="VisualizerStudio" to="." method="_close_studio"]
-[connection signal="pressed" from="Frame/VisualizerGallery" to="." method="_open_studio"]
+[node name="Stack" type="VBoxContainer" parent="Frame/Sidebar/Settings"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="EdgeRow" type="HBoxContainer" parent="Frame/Sidebar/Settings/Stack"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="EdgeLight" type="CheckBox" parent="Frame/Sidebar/Settings/Stack/EdgeRow"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_horizontal = 3
+button_pressed = true
+text = "Edge light"
+tooltip_text = "Light the active control on hover or focus. Hold a button to see the glow brighten."
+script = ExtResource("Check")
+shared_material = SubResource("Shared")
+
+[node name="PaletteMode" type="OptionButton" parent="Frame/Sidebar/Settings/Stack/EdgeRow"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(190, 38)
+tooltip_text = "Use the first color alone, cycle between colors or place them around the rim."
+item_count = 3
+selected = 2
+popup/item_0/text = "Single color"
+popup/item_0/id = 0
+popup/item_0/tooltip = "Light the rim with the first color only."
+popup/item_1/text = "Smooth cycle"
+popup/item_1/id = 1
+popup/item_1/tooltip = "Blend between all colors at the chosen cycle speed."
+popup/item_2/text = "Directional colors"
+popup/item_2/id = 2
+popup/item_2/tooltip = "Show each color in a different part of the rim."
+
+[node name="Lights" type="PanelContainer" parent="Frame/Sidebar/Settings/Stack" node_paths=PackedStringArray("interaction_target")]
+layout_mode = 2
+unique_name_in_owner = true
+focus_mode = 2
+mouse_filter = 1
+tooltip_text = "Edit a color or slider to preview the light around this panel."
+script = ExtResource("Panel")
+shared_material = SubResource("Shared")
+content_padding = 12
+radius_override = 12
+interaction_target = NodePath(".")
+
+[node name="Editor" type="VBoxContainer" parent="Frame/Sidebar/Settings/Stack/Lights"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Head" type="HBoxContainer" parent="Frame/Sidebar/Settings/Stack/Lights/Editor"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Colors" type="Label" parent="Frame/Sidebar/Settings/Stack/Lights/Editor/Head"]
+layout_mode = 2
+theme_type_variation = &"OnGlass"
+mouse_filter = 1
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+text = "Edge colors"
+tooltip_text = "Pick a swatch or type a six-digit hex color. Only complete #RRGGBB codes update the light."
+
+[node name="Power" type="Label" parent="Frame/Sidebar/Settings/Stack/Lights/Editor/Head"]
+layout_mode = 2
+theme_type_variation = &"OnGlass"
+mouse_filter = 1
+theme_override_font_sizes/font_size = 15
+custom_minimum_size = Vector2(100, 0)
+horizontal_alignment = 1
+text = "Intensity"
+tooltip_text = "Adjust individual colors independently. Values above 100% boost an accent."
+
+[node name="Accents" type="VBoxContainer" parent="Frame/Sidebar/Settings/Stack/Lights/Editor"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_override_constants/separation = 8
+
+[node name="Accent" type="HBoxContainer" parent="Frame/Sidebar/Settings/Stack/Lights/Editor/Accents"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_override_constants/separation = 8
+
+[node name="Direction" type="Label" parent="Frame/Sidebar/Settings/Stack/Lights/Editor/Accents/Accent"]
+layout_mode = 2
+theme_type_variation = &"OnGlass"
+mouse_filter = 1
+custom_minimum_size = Vector2(80, 0)
+theme_override_font_sizes/font_size = 14
+size_flags_horizontal = 3
+vertical_alignment = 1
+text = "Upper left"
+
+[node name="Swatch" type="ColorPickerButton" parent="Frame/Sidebar/Settings/Stack/Lights/Editor/Accents/Accent"]
+layout_mode = 2
+custom_minimum_size = Vector2(46, 36)
+tooltip_text = "Choose this accent color for the active control. Intensity is set separately."
+edit_alpha = false
+color = Color(0.458824, 0.85098, 0.929412, 1)
+
+[node name="Hex" type="LineEdit" parent="Frame/Sidebar/Settings/Stack/Lights/Editor/Accents/Accent"]
+layout_mode = 2
+custom_minimum_size = Vector2(101, 36)
+tooltip_text = "Enter #RRGGBB. An incomplete code keeps the last valid light color."
+text = "#75D9ED"
+select_all_on_focus = true
+
+[node name="Power" type="SpinBox" parent="Frame/Sidebar/Settings/Stack/Lights/Editor/Accents/Accent"]
+layout_mode = 2
+custom_minimum_size = Vector2(100, 36)
+tooltip_text = "Set this color’s share of the light. Zero mutes this accent and 100% gives full strength."
+max_value = 100
+step = 1
+allow_greater = true
+value = 100
+suffix = "%"
+
+[node name="PaletteStatus" type="Label" parent="Frame/Sidebar/Settings/Stack/Lights/Editor"]
+layout_mode = 2
+theme_type_variation = &"OnGlass"
+mouse_filter = 1
+unique_name_in_owner = true
+visible = false
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 2
+theme_override_colors/font_color = Color(1, 0.788235, 0.721569, 1)
+text = ""
+
+[node name="BrightnessRow" type="HBoxContainer" parent="Frame/Sidebar/Settings/Stack/Lights/Editor"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="Frame/Sidebar/Settings/Stack/Lights/Editor/BrightnessRow"]
+layout_mode = 2
+theme_type_variation = &"OnGlass"
+mouse_filter = 1
+custom_minimum_size = Vector2(116, 0)
+theme_override_font_sizes/font_size = 15
+vertical_alignment = 1
+text = "Brightness"
+
+[node name="Brightness" type="HSlider" parent="Frame/Sidebar/Settings/Stack/Lights/Editor/BrightnessRow"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(60, 36)
+tooltip_text = "Scale the strength of all edge colors together. At zero, the light is invisible."
+min_value = 0
+max_value = 1
+step = 0.01
+allow_greater = true
+value = 0.28
+script = ExtResource("Slider")
+shared_material = SubResource("Shared")
+
+[node name="Value" type="Label" parent="Frame/Sidebar/Settings/Stack/Lights/Editor/BrightnessRow"]
+layout_mode = 2
+theme_type_variation = &"OnGlass"
+mouse_filter = 1
+custom_minimum_size = Vector2(64, 0)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 2
+vertical_alignment = 1
+text = "28%"
+
+[node name="SpreadRow" type="HBoxContainer" parent="Frame/Sidebar/Settings/Stack/Lights/Editor"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="Frame/Sidebar/Settings/Stack/Lights/Editor/SpreadRow"]
+layout_mode = 2
+theme_type_variation = &"OnGlass"
+mouse_filter = 1
+custom_minimum_size = Vector2(116, 0)
+theme_override_font_sizes/font_size = 15
+vertical_alignment = 1
+text = "Spread"
+
+[node name="Spread" type="HSlider" parent="Frame/Sidebar/Settings/Stack/Lights/Editor/SpreadRow"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(60, 36)
+tooltip_text = "Set how far the light reaches inward from each edge, in pixels."
+min_value = 1
+max_value = 180
+step = 1
+allow_greater = true
+value = 42
+script = ExtResource("Slider")
+shared_material = SubResource("Shared")
+
+[node name="Value" type="Label" parent="Frame/Sidebar/Settings/Stack/Lights/Editor/SpreadRow"]
+layout_mode = 2
+theme_type_variation = &"OnGlass"
+mouse_filter = 1
+custom_minimum_size = Vector2(64, 0)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 2
+vertical_alignment = 1
+text = "42 px"
+
+[node name="CycleSpeedRow" type="HBoxContainer" parent="Frame/Sidebar/Settings/Stack/Lights/Editor"]
+layout_mode = 2
+theme_override_constants/separation = 8
+visible = false
+
+[node name="Name" type="Label" parent="Frame/Sidebar/Settings/Stack/Lights/Editor/CycleSpeedRow"]
+layout_mode = 2
+theme_type_variation = &"OnGlass"
+mouse_filter = 1
+custom_minimum_size = Vector2(116, 0)
+theme_override_font_sizes/font_size = 15
+vertical_alignment = 1
+text = "Cycle speed"
+
+[node name="CycleSpeed" type="HSlider" parent="Frame/Sidebar/Settings/Stack/Lights/Editor/CycleSpeedRow"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(60, 36)
+tooltip_text = "Choose color transitions per second. Zero holds the first color."
+min_value = 0
+max_value = 1
+step = 0.01
+allow_greater = true
+value = 0.12
+script = ExtResource("Slider")
+shared_material = SubResource("Shared")
+
+[node name="Value" type="Label" parent="Frame/Sidebar/Settings/Stack/Lights/Editor/CycleSpeedRow"]
+layout_mode = 2
+theme_type_variation = &"OnGlass"
+mouse_filter = 1
+custom_minimum_size = Vector2(64, 0)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 2
+vertical_alignment = 1
+text = "0.12/s"
+
+[node name="SurfaceDivider" type="HSeparator" parent="Frame/Sidebar/Settings/Stack"]
+layout_mode = 2
+
+[node name="FrostingRow" type="HBoxContainer" parent="Frame/Sidebar/Settings/Stack"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="Frame/Sidebar/Settings/Stack/FrostingRow"]
+layout_mode = 2
+theme_type_variation = &"OnGlass"
+mouse_filter = 1
+custom_minimum_size = Vector2(116, 0)
+theme_override_font_sizes/font_size = 15
+vertical_alignment = 1
+text = "Frosting"
+
+[node name="Frosting" type="HSlider" parent="Frame/Sidebar/Settings/Stack/FrostingRow"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(60, 36)
+tooltip_text = "Blur the scene behind the shared glass. Zero keeps the backdrop clear and disables frost drift."
+min_value = 0
+max_value = 1
+step = 0.01
+value = 1
+script = ExtResource("Slider")
+shared_material = SubResource("Shared")
+
+[node name="Value" type="Label" parent="Frame/Sidebar/Settings/Stack/FrostingRow"]
+layout_mode = 2
+theme_type_variation = &"OnGlass"
+mouse_filter = 1
+custom_minimum_size = Vector2(64, 0)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 2
+vertical_alignment = 1
+text = "100%"
+
+[node name="FrostDrift" type="CheckBox" parent="Frame/Sidebar/Settings/Stack"]
+layout_mode = 2
+unique_name_in_owner = true
+text = "Frost drift"
+tooltip_text = "Vary the blur across each surface. Raise frosting above zero to enable it."
+script = ExtResource("Check")
+shared_material = SubResource("Shared")
+
+[node name="FrostVariationRow" type="HBoxContainer" parent="Frame/Sidebar/Settings/Stack"]
+layout_mode = 2
+theme_override_constants/separation = 8
+visible = false
+
+[node name="Name" type="Label" parent="Frame/Sidebar/Settings/Stack/FrostVariationRow"]
+layout_mode = 2
+theme_type_variation = &"OnGlass"
+mouse_filter = 1
+custom_minimum_size = Vector2(116, 0)
+theme_override_font_sizes/font_size = 15
+vertical_alignment = 1
+text = "Variation"
+
+[node name="FrostVariation" type="HSlider" parent="Frame/Sidebar/Settings/Stack/FrostVariationRow"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(60, 36)
+tooltip_text = "Set how unevenly frost spreads across the surface. A few percent gives subtle movement."
+min_value = 0
+max_value = 1
+step = 0.001
+allow_greater = true
+value = 0.035
+script = ExtResource("Slider")
+shared_material = SubResource("Shared")
+
+[node name="Value" type="Label" parent="Frame/Sidebar/Settings/Stack/FrostVariationRow"]
+layout_mode = 2
+theme_type_variation = &"OnGlass"
+mouse_filter = 1
+custom_minimum_size = Vector2(64, 0)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 2
+vertical_alignment = 1
+text = "3.5%"
+
+[node name="FrostSpeedRow" type="HBoxContainer" parent="Frame/Sidebar/Settings/Stack"]
+layout_mode = 2
+theme_override_constants/separation = 8
+visible = false
+
+[node name="Name" type="Label" parent="Frame/Sidebar/Settings/Stack/FrostSpeedRow"]
+layout_mode = 2
+theme_type_variation = &"OnGlass"
+mouse_filter = 1
+custom_minimum_size = Vector2(116, 0)
+theme_override_font_sizes/font_size = 15
+vertical_alignment = 1
+text = "Drift speed"
+
+[node name="FrostSpeed" type="HSlider" parent="Frame/Sidebar/Settings/Stack/FrostSpeedRow"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(60, 36)
+tooltip_text = "Change how quickly the variation moves. Zero shows a still frost pattern."
+min_value = 0
+max_value = 2
+step = 0.01
+allow_greater = true
+value = 0.16
+script = ExtResource("Slider")
+shared_material = SubResource("Shared")
+
+[node name="Value" type="Label" parent="Frame/Sidebar/Settings/Stack/FrostSpeedRow"]
+layout_mode = 2
+theme_type_variation = &"OnGlass"
+mouse_filter = 1
+custom_minimum_size = Vector2(64, 0)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 2
+vertical_alignment = 1
+text = "0.16×"
+
+[node name="MotionDivider" type="HSeparator" parent="Frame/Sidebar/Settings/Stack"]
+layout_mode = 2
+
+[node name="Motion" type="HBoxContainer" parent="Frame/Sidebar/Settings/Stack"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Animate" type="CheckBox" parent="Frame/Sidebar/Settings/Stack/Motion"]
+layout_mode = 2
+unique_name_in_owner = true
+visible = false
+size_flags_horizontal = 3
+button_pressed = true
+text = "Animate material"
+tooltip_text = "Pause or resume color cycling and frost drift together. This leaves the scenery and the four game meters alone."
+script = ExtResource("Check")
+shared_material = SubResource("Shared")
+
+[node name="MoveBackground" type="CheckBox" parent="Frame/Sidebar/Settings/Stack/Motion"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_horizontal = 3
+button_pressed = true
+text = "Move scenery"
+tooltip_text = "Pause or resume the stripes behind the glass to inspect the material on a still background."
+script = ExtResource("Check")
+shared_material = SubResource("Shared")
+
+[connection signal="back_requested" from="VisualizerStudio" to="." method="show_widgets"]
+[connection signal="workbench_requested" from="VisualizerStudio" to="." method="show_workbench"]
+[connection signal="pressed" from="Frame/VisualizerGallery" to="." method="show_studio"]
+[connection signal="pressed" from="Frame/DesignerWorkbench" to="." method="show_workbench"]
 [connection signal="toggled" from="Frame/View/GameMeters" to="." method="_show_meters"]
 [connection signal="pressed" from="Frame/WidgetPanel/Widgets/Actions/Activate" to="." method="_activate"]
 [connection signal="pressed" from="Frame/WidgetPanel/Widgets/Actions/Reset" to="." method="_reset"]
-[connection signal="toggled" from="Frame/WidgetPanel/Widgets/EnableActions" to="." method="_enable_actions"]
-[connection signal="pressed" from="Frame/WidgetPanel/Widgets/Row/NestedPanel/Local/LocalButton" to="." method="_toggle_warning"]
+[connection signal="toggled" from="Frame/WidgetPanel/Widgets/Actions/EnableActions" to="." method="_enable_actions"]
+[connection signal="pressed" from="Frame/Preview/EnergyBody/NestedPanel/Local/LocalButton" to="." method="_toggle_warning"]

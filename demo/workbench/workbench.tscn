@@ -1,0 +1,708 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://demo/workbench/workbench.gd" id="root"]
+[ext_resource type="Script" path="res://demo/fit_content.gd" id="fit"]
+[ext_resource type="Script" path="res://demo/workbench/canvas.gd" id="canvas"]
+[ext_resource type="Script" path="res://demo/workbench/palette_button.gd" id="add"]
+[ext_resource type="Script" path="res://addons/aetherglass/glass/material_panel.gd" id="panel"]
+[ext_resource type="Script" path="res://addons/aetherglass/glass/glass_material.gd" id="material"]
+[ext_resource type="Script" path="res://addons/aetherglass/glass/glass_style.gd" id="style"]
+[ext_resource type="Script" path="res://addons/aetherglass/widgets/glass_slider.gd" id="slider"]
+[ext_resource type="Script" path="res://addons/aetherglass/glass/glass_backdrop.gd" id="copy"]
+[ext_resource type="Shader" path="res://demo/workbench/horizon.gdshader" id="sky"]
+[ext_resource type="PackedScene" path="res://demo/workbench/inspector.tscn" id="inspector"]
+[ext_resource type="Theme" path="res://demo/interface.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://demo/aetherglass.png" id="brand"]
+
+[sub_resource type="Gradient" id="Night"]
+offsets = PackedFloat32Array(0, 0.32, 0.62, 1)
+colors = PackedColorArray(0.05, 0.13, 0.20, 1, 0.029, 0.067, 0.129, 1, 0.032, 0.056, 0.103, 1, 0.054, 0.102, 0.171, 1)
+
+[sub_resource type="GradientTexture2D" id="Ground"]
+gradient = SubResource("Night")
+width = 512
+height = 512
+fill_from = Vector2(0.04, 0.02)
+fill_to = Vector2(0.91, 1)
+
+[sub_resource type="ShaderMaterial" id="Horizon"]
+resource_local_to_scene = true
+shader = ExtResource("sky")
+
+[sub_resource type="Resource" id="FrameGlass"]
+script = ExtResource("style")
+corner_radius = 18.0
+rim_strength = 0.44
+frosting = 0.35
+diffusion_enabled = false
+
+[sub_resource type="Resource" id="Dock"]
+script = ExtResource("material")
+glass_style = SubResource("FrameGlass")
+base_color = Color(0.08, 0.16, 0.255, 1)
+base_opacity = 0.44
+
+[sub_resource type="StyleBoxFlat" id="Chalk"]
+bg_color = Color(0.012, 0.037, 0.076, 0.8)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 4.0
+content_margin_top = 6.0
+content_margin_right = 4.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="Selected"]
+bg_color = Color(0.09, 0.295, 0.36, 0.99)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[node name="DesignerWorkbench" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+script = ExtResource("root")
+
+[node name="Ground" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("Ground")
+expand_mode = 1
+
+[node name="Capture" type="BackBufferCopy" parent="."]
+copy_mode = 2
+script = ExtResource("copy")
+
+[node name="Frame" type="Control" parent="."]
+layout_mode = 0
+offset_right = 1280.0
+offset_bottom = 800.0
+script = ExtResource("fit")
+
+[node name="Mark" type="TextureRect" parent="Frame"]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 13.0
+offset_right = 66.0
+offset_bottom = 57.0
+texture = ExtResource("brand")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Frame"]
+layout_mode = 0
+offset_left = 77.0
+offset_top = 12.0
+offset_right = 467.0
+offset_bottom = 56.0
+text = "Designer Workbench"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 25
+
+[node name="Live" type="CheckButton" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 536.0
+offset_top = 14.0
+offset_right = 683.0
+offset_bottom = 56.0
+tooltip_text = "Let a local tool inspect and edit this layout until you leave Workbench. Off by default."
+text = "Live edits"
+
+[node name="Widgets" type="Button" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 867.0
+offset_top = 14.0
+offset_right = 1050.0
+offset_bottom = 56.0
+tooltip_text = "Explore the controls. Your open layout stays here."
+text = "Widget Showcase"
+
+[node name="Studio" type="Button" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1060.0
+offset_top = 14.0
+offset_right = 1258.0
+offset_bottom = 56.0
+tooltip_text = "Create a material. Return here from Studio and apply it to the selected control."
+text = "Visualizer Studio"
+
+[node name="ToolLine" type="HSeparator" parent="Frame"]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 63.0
+offset_right = 1258.0
+offset_bottom = 66.0
+modulate = Color(0.65, 0.84, 1, 0.35)
+
+[node name="New" type="Button" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 22.0
+offset_top = 78.0
+offset_right = 93.0
+offset_bottom = 118.0
+tooltip_text = "Start an empty design with a resizable canvas."
+text = "New"
+
+[node name="Open" type="MenuButton" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 101.0
+offset_top = 78.0
+offset_right = 208.0
+offset_bottom = 118.0
+tooltip_text = "Start from an example, saved layout or component."
+text = "Open  ▾"
+flat = false
+
+[node name="Filename" type="LineEdit" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 225.0
+offset_top = 78.0
+offset_right = 424.0
+offset_bottom = 118.0
+tooltip_text = "Name used for the next saved version. Existing files are kept."
+text = "Beacon relay"
+placeholder_text = "Layout name"
+max_length = 64
+
+[node name="Save" type="Button" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 432.0
+offset_top = 78.0
+offset_right = 513.0
+offset_bottom = 118.0
+tooltip_text = "Save a new editable version in the layouts folder. Ctrl+S."
+text = "Save"
+
+[node name="Export" type="MenuButton" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 521.0
+offset_top = 78.0
+offset_right = 635.0
+offset_bottom = 118.0
+tooltip_text = "Save the entire layout or the selection with its children as a Godot scene."
+text = "Export  ▾"
+flat = false
+
+[node name="Folder" type="Button" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 643.0
+offset_top = 78.0
+offset_right = 730.0
+offset_bottom = 118.0
+tooltip_text = "Open your saved layouts and exports."
+text = "Folder"
+
+[node name="Undo" type="Button" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 766.0
+offset_top = 78.0
+offset_right = 851.0
+offset_bottom = 118.0
+tooltip_text = "Undo a design edit. Ctrl+Z."
+text = "Undo"
+
+[node name="Redo" type="Button" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 859.0
+offset_top = 78.0
+offset_right = 944.0
+offset_bottom = 118.0
+tooltip_text = "Restore an undone design edit. Ctrl+Shift+Z."
+text = "Redo"
+
+[node name="Reuse" type="MenuButton" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 952.0
+offset_top = 78.0
+offset_right = 1038.0
+offset_bottom = 118.0
+tooltip_text = "Copy and paste between layouts or insert a component you exported earlier."
+text = "Reuse ▾"
+flat = false
+
+[node name="Preview" type="Button" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1046.0
+offset_top = 76.0
+offset_right = 1258.0
+offset_bottom = 120.0
+tooltip_text = "Run real controls and test their state links. Return to edit without changing saved values."
+text = "Preview layout"
+theme_type_variation = &"Navigate"
+toggle_mode = true
+
+[node name="Library" type="PanelContainer" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 22.0
+offset_top = 136.0
+offset_right = 247.0
+offset_bottom = 740.0
+script = ExtResource("panel")
+shared_material = SubResource("Dock")
+content_padding = 15.0
+
+[node name="Body" type="Control" parent="Frame/Library"]
+layout_mode = 2
+
+[node name="PaletteTitle" type="Label" parent="Frame/Library/Body"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 193.0
+offset_bottom = 29.0
+tooltip_text = "Click to add a control. Drag to place it directly inside a panel or scroll area."
+mouse_filter = 1
+text = "Add controls"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 18
+
+[node name="Add0" type="Button" parent="Frame/Library/Body"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0.0
+offset_top = 39.0
+offset_right = 94.0
+offset_bottom = 75.0
+tooltip_text = "Add a panel or drag it onto the canvas."
+text = "Panel"
+script = ExtResource("add")
+kind = "panel"
+
+[node name="Add1" type="Button" parent="Frame/Library/Body"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 100.0
+offset_top = 39.0
+offset_right = 194.0
+offset_bottom = 75.0
+tooltip_text = "Add a button or drag it onto the canvas."
+text = "Button"
+script = ExtResource("add")
+kind = "button"
+
+[node name="Add2" type="Button" parent="Frame/Library/Body"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0.0
+offset_top = 81.0
+offset_right = 94.0
+offset_bottom = 117.0
+tooltip_text = "Add a label or drag it onto the canvas."
+text = "Label"
+script = ExtResource("add")
+kind = "label"
+
+[node name="Add3" type="Button" parent="Frame/Library/Body"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 100.0
+offset_top = 81.0
+offset_right = 194.0
+offset_bottom = 117.0
+tooltip_text = "Add a progress or drag it onto the canvas."
+text = "Progress"
+script = ExtResource("add")
+kind = "progress"
+
+[node name="Add4" type="Button" parent="Frame/Library/Body"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0.0
+offset_top = 123.0
+offset_right = 94.0
+offset_bottom = 159.0
+tooltip_text = "Add a slider or drag it onto the canvas."
+text = "Slider"
+script = ExtResource("add")
+kind = "slider"
+
+[node name="Add5" type="Button" parent="Frame/Library/Body"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 100.0
+offset_top = 123.0
+offset_right = 194.0
+offset_bottom = 159.0
+tooltip_text = "Add a text field or drag it onto the canvas."
+text = "Text field"
+script = ExtResource("add")
+kind = "input"
+
+[node name="More" type="MenuButton" parent="Frame/Library/Body"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0.0
+offset_top = 166.0
+offset_right = 194.0
+offset_bottom = 204.0
+tooltip_text = "Choose inputs, status indicators, a scroll area and more."
+text = "More controls   ▾"
+flat = false
+
+[node name="LayerTitle" type="Label" parent="Frame/Library/Body"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0.0
+offset_top = 223.0
+offset_right = 194.0
+offset_bottom = 252.0
+tooltip_text = "Select a control. Indented items move with their parent. Later items draw in front."
+mouse_filter = 1
+text = "Layers"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 18
+
+[node name="Layers" type="Tree" parent="Frame/Library/Body"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0.0
+offset_top = 261.0
+offset_right = 194.0
+offset_bottom = 478.0
+tooltip_text = "Select the item to edit or reposition. Use Inside to move between groups."
+hide_root = true
+allow_reselect = true
+theme_override_colors/font_color = Color(0.83, 0.91, 0.97, 1)
+theme_override_colors/font_selected_color = Color(0.72, 1, 0.96, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_constants/v_separation = 7
+theme_override_constants/item_margin = 12
+theme_override_styles/panel = SubResource("Chalk")
+theme_override_styles/selected = SubResource("Selected")
+theme_override_styles/selected_focus = SubResource("Selected")
+
+[node name="Back" type="Button" parent="Frame/Library/Body"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0.0
+offset_top = 490.0
+offset_right = 94.0
+offset_bottom = 527.0
+tooltip_text = "Draw one place earlier, behind the previous sibling."
+text = "Back"
+
+[node name="Forward" type="Button" parent="Frame/Library/Body"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 100.0
+offset_top = 490.0
+offset_right = 194.0
+offset_bottom = 527.0
+tooltip_text = "Draw one place later, above the next sibling."
+text = "Forward"
+
+[node name="Duplicate" type="Button" parent="Frame/Library/Body"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0.0
+offset_top = 535.0
+offset_right = 94.0
+offset_bottom = 572.0
+tooltip_text = "Copy this branch with its state links. Ctrl+D."
+text = "Duplicate"
+
+[node name="Remove" type="Button" parent="Frame/Library/Body"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 100.0
+offset_top = 535.0
+offset_right = 194.0
+offset_bottom = 572.0
+tooltip_text = "Remove the selected branch. Restore it with Undo."
+text = "Remove"
+theme_override_colors/font_color = Color(1, 0.73, 0.66, 1)
+
+[node name="InspectorDock" type="PanelContainer" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 924.0
+offset_top = 136.0
+offset_right = 1258.0
+offset_bottom = 740.0
+script = ExtResource("panel")
+shared_material = SubResource("Dock")
+content_padding = 15.0
+
+[node name="Inspector" parent="Frame/InspectorDock" instance=ExtResource("inspector")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CanvasTitle" type="Label" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 265.0
+offset_top = 136.0
+offset_right = 336.0
+offset_bottom = 174.0
+tooltip_text = "Size in native Godot pixels. The surface fits this space automatically."
+mouse_filter = 1
+text = "Canvas"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 16
+
+[node name="CanvasWidth" type="SpinBox" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 337.0
+offset_top = 137.0
+offset_right = 427.0
+offset_bottom = 173.0
+tooltip_text = "Layout width. Enter a value between 64 and 8192."
+min_value = 64.0
+max_value = 8192.0
+custom_arrow_step = 8.0
+value = 672.0
+
+[node name="By" type="Label" parent="Frame"]
+layout_mode = 0
+offset_left = 431.0
+offset_top = 136.0
+offset_right = 452.0
+offset_bottom = 174.0
+text = "×"
+vertical_alignment = 1
+theme_type_variation = &"Muted"
+horizontal_alignment = 1
+
+[node name="CanvasHeight" type="SpinBox" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 455.0
+offset_top = 137.0
+offset_right = 545.0
+offset_bottom = 173.0
+tooltip_text = "Layout height. Enter a value between 64 and 8192."
+min_value = 64.0
+max_value = 8192.0
+custom_arrow_step = 8.0
+value = 448.0
+
+[node name="Fit" type="Label" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 552.0
+offset_top = 136.0
+offset_right = 630.0
+offset_bottom = 174.0
+tooltip_text = "Current display scale. Export uses native pixels."
+mouse_filter = 1
+text = "Fit"
+vertical_alignment = 1
+theme_type_variation = &"Muted"
+horizontal_alignment = 1
+
+[node name="Snap" type="CheckButton" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 644.0
+offset_top = 135.0
+offset_right = 778.0
+offset_bottom = 175.0
+tooltip_text = "Snap placement and resizing to 8 pixels. Hold Alt for free movement."
+text = "Snap 8"
+button_pressed = true
+
+[node name="Align" type="MenuButton" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 797.0
+offset_top = 136.0
+offset_right = 907.0
+offset_bottom = 174.0
+tooltip_text = "Align the selection to its parent or canvas."
+text = "Align  ▾"
+flat = false
+
+[node name="Stage" type="Panel" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 264.0
+offset_top = 187.0
+offset_right = 907.0
+offset_bottom = 631.0
+theme_override_styles/panel = SubResource("Chalk")
+clip_contents = true
+
+[node name="Paper" type="Control" parent="Frame/Stage"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 672.0
+offset_bottom = 448.0
+clip_contents = true
+mouse_filter = 2
+
+[node name="Landscape" type="ColorRect" parent="Frame/Stage/Paper"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+material = SubResource("Horizon")
+mouse_filter = 2
+
+[node name="Canvas" type="Control" parent="Frame/Stage"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 2
+script = ExtResource("canvas")
+
+[node name="Guidance" type="Label" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 264.0
+offset_top = 640.0
+offset_right = 907.0
+offset_bottom = 668.0
+text = "Drag to move  ·  Drag the corner to resize  ·  Arrow keys to nudge"
+vertical_alignment = 1
+theme_type_variation = &"Muted"
+horizontal_alignment = 1
+clip_text = true
+
+[node name="TestDock" type="PanelContainer" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 264.0
+offset_top = 679.0
+offset_right = 907.0
+offset_bottom = 740.0
+script = ExtResource("panel")
+shared_material = SubResource("Dock")
+content_padding = 10.0
+
+[node name="Body" type="Control" parent="Frame/TestDock"]
+layout_mode = 2
+
+[node name="Drive" type="Label" parent="Frame/TestDock/Body"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 6.0
+offset_top = 0.0
+offset_right = 105.0
+offset_bottom = 41.0
+tooltip_text = "Adjust a channel to start Preview and see the connected controls respond."
+mouse_filter = 1
+text = "Test state"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 16
+
+[node name="Channel" type="OptionButton" parent="Frame/TestDock/Body"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 111.0
+offset_top = 1.0
+offset_right = 297.0
+offset_bottom = 40.0
+tooltip_text = "Choose the named input to test."
+fit_to_longest_item = false
+text_overrun_behavior = 3
+
+[node name="Level" type="HSlider" parent="Frame/TestDock/Body"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 313.0
+offset_top = 0.0
+offset_right = 548.0
+offset_bottom = 41.0
+tooltip_text = "Set a temporary level. Leave Preview to restore the design."
+min_value = 0.0
+max_value = 1.0
+step = 0.01
+value = 0.72
+script = ExtResource("slider")
+
+[node name="Percent" type="Label" parent="Frame/TestDock/Body"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 552.0
+offset_top = 0.0
+offset_right = 614.0
+offset_bottom = 41.0
+tooltip_text = "Channel level as a share of its maximum."
+mouse_filter = 1
+text = "72%"
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.51, 0.93, 0.85, 1)
+horizontal_alignment = 2
+
+[node name="EmptyState" type="Label" parent="Frame/TestDock/Body"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 111.0
+offset_top = 0.0
+offset_right = 613.0
+offset_bottom = 41.0
+tooltip_text = "Add a link in the Inspector. Use the same channel on controls that react together."
+mouse_filter = 1
+text = "Choose a State response on a control to link its input."
+vertical_alignment = 1
+theme_type_variation = &"Muted"
+visible = false
+
+[node name="Status" type="Label" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 24.0
+offset_top = 750.0
+offset_right = 953.0
+offset_bottom = 787.0
+text = "Preview the beacon, then lower power below 35% to test its safety switch."
+vertical_alignment = 1
+text_overrun_behavior = 3
+theme_type_variation = &"Readout"
+
+[node name="Session" type="Label" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 954.0
+offset_top = 750.0
+offset_right = 1256.0
+offset_bottom = 787.0
+vertical_alignment = 1
+theme_type_variation = &"Muted"
+horizontal_alignment = 2
+mouse_filter = 1
+
+[node name="Discard" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+title = "Unsaved layout"
+size = Vector2i(460, 148)
+ok_button_text = "Continue"
+dialog_text = "Replace this unsaved design? Cancel to save a version first."
