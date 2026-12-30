@@ -1,51 +1,55 @@
-[gd_resource type="Theme" load_steps=4 format=3]
+[gd_resource type="Theme" format=3 uid="uid://1eyn8s7t8d61"]
+
+[sub_resource type="StyleBoxFlat" id="GaugeTrack"]
+bg_color = Color(0.08, 0.18, 0.23, 0.34)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.7, 0.9, 1, 0.18)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="GaugeFill"]
+bg_color = Color(0.45, 0.79, 0.96, 0.38)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.75, 0.94, 1, 0.45)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
 [sub_resource type="StyleBoxEmpty" id="Padding"]
 content_margin_left = 18.0
 content_margin_top = 18.0
 content_margin_right = 18.0
 content_margin_bottom = 18.0
-[sub_resource type="StyleBoxFlat" id="GaugeTrack"]
-bg_color=Color(0.08,0.18,0.23,0.34)
-border_width_left=1
-border_width_top=1
-border_width_right=1
-border_width_bottom=1
-border_color=Color(0.7,0.9,1,0.18)
-corner_radius_top_left=5
-corner_radius_top_right=5
-corner_radius_bottom_left=5
-corner_radius_bottom_right=5
-[sub_resource type="StyleBoxFlat" id="GaugeFill"]
-bg_color=Color(0.45,0.79,0.96,0.38)
-border_width_left=1
-border_width_top=1
-border_width_right=1
-border_width_bottom=1
-border_color=Color(0.75,0.94,1,0.45)
-corner_radius_top_left=5
-corner_radius_top_right=5
-corner_radius_bottom_left=5
-corner_radius_bottom_right=5
+
 [resource]
 default_font_size = 18
-AetherglassPanel/base_type = &"PanelContainer"
-AetherglassPanel/styles/panel = SubResource("Padding")
 AetherglassCapacity/base_type = &"HBoxContainer"
-AetherglassCapacity/colors/normal = Color(0.55, 0.82, 1, 1)
-AetherglassCapacity/colors/near_full = Color(1, 0.8, 0.35, 1)
 AetherglassCapacity/colors/full = Color(1, 0.6, 0.25, 1)
+AetherglassCapacity/colors/near_full = Color(1, 0.8, 0.35, 1)
+AetherglassCapacity/colors/normal = Color(0.55, 0.82, 1, 1)
 AetherglassCapacity/colors/over_capacity = Color(1, 0.35, 0.4, 1)
 AetherglassCapacity/colors/unavailable = Color(0.6, 0.6, 0.65, 1)
-AetherglassCapacity/styles/gauge_background=SubResource("GaugeTrack")
-AetherglassCapacity/styles/gauge_fill=SubResource("GaugeFill")
-AetherglassCheckBox/base_type=&"CheckBox"
-AetherglassCheckBox/colors/checkmark=Color(0.75,0.95,1,0.9)
-AetherglassSlider/base_type=&"HSlider"
-AetherglassSlider/colors/track_tint=Color(0.78,0.9,1,1)
-AetherglassSlider/colors/fill_tint=Color(0.85,0.96,1,1)
-AetherglassSlider/colors/thumb_tint=Color(0.9,0.97,1,1)
-AetherglassSlider/constants/track_opacity=30
-AetherglassSlider/constants/fill_opacity=55
-AetherglassSlider/constants/thumb_opacity=90
-AetherglassSlider/constants/track_height=6
-AetherglassSlider/colors/focus=Color(0.75,0.95,1,0.9)
+AetherglassCapacity/styles/gauge_background = SubResource("GaugeTrack")
+AetherglassCapacity/styles/gauge_fill = SubResource("GaugeFill")
+AetherglassCheckBox/base_type = &"CheckBox"
+AetherglassCheckBox/colors/checkmark = Color(0.75, 0.95, 1, 0.9)
+AetherglassPanel/base_type = &"PanelContainer"
+AetherglassPanel/styles/panel = SubResource("Padding")
+AetherglassSlider/base_type = &"HSlider"
+AetherglassSlider/colors/fill_tint = Color(0.85, 0.96, 1, 1)
+AetherglassSlider/colors/focus = Color(0.75, 0.95, 1, 0.9)
+AetherglassSlider/colors/thumb_tint = Color(0.9, 0.97, 1, 1)
+AetherglassSlider/colors/track_tint = Color(0.78, 0.9, 1, 1)
+AetherglassSlider/constants/fill_opacity = 55
+AetherglassSlider/constants/thumb_opacity = 90
+AetherglassSlider/constants/track_height = 6
+AetherglassSlider/constants/track_opacity = 30

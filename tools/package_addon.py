@@ -99,6 +99,17 @@ def validate(files):
         errors.append(f"Shaders missing from catalog: {sorted(shaders)}")
     if files.get("LICENSE") != files.get(ADDON + "/LICENSE"):
         errors.append("Root/add-on licenses differ")
+    # Saving an unrelated Label in the Inspector rewrites external Themes
+    # that lack a persistent ID. Keep both shipped Themes stable on install.
+    theme_ids = set()
+    for theme in ("default_theme", "layout"):
+        path = f"{ADDON}/themes/{theme}.tres"
+        header = files[path].partition(b"\n")[0]
+        uid = re.search(rb'\buid="uid://([a-z0-9]+)"', header)
+        if not uid or uid[1] in theme_ids:
+            errors.append("Missing or duplicate theme UID: " + path)
+        else:
+            theme_ids.add(uid[1])
     for name, data in files.items():
         if name.endswith((".gd", ".gdshader", ".tres", ".tscn")):
             for ref in re.findall(r'res://([^"\s]+)', data.decode("utf-8")):

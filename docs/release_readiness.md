@@ -8,6 +8,8 @@ On Windows x64, standard Godot 4.8 stable (`6b1d9928d`) passed 346 focused headl
 
 The Windows launcher ran with Compatibility OpenGL 3.3 on Intel Iris Plus. Pointer checks covered canvas movement and resizing, preview input, navigation, saved layouts and component reuse. An installed [skill](../skills/aetherglass/SKILL.md) queried the visible selection, edited one layer of a three-light mix and read back a manual edit to a different layer. The displayed shader and controls reflected the change. The live session also rejected an outdated revision and closed when leaving Workbench.
 
+The [rendered package check](../tests/package_smoke.gd) passed 67 checks in a clean project. These included backing color at full frost, layer order, clipping, linked scrolling and warning priority. A second project loaded an exported meter and the complete relay with only the add-on installed. Both showed 36 pixels at 9% and 208 pixels at 52% on a 400-pixel track. The player reopened a label edited through Godot's Inspector. Both shipped Themes have stable resource IDs to keep the first scene save from rewriting add-on files.
+
 These checks use simulated input and Dummy audio. They do not establish physical touch behavior, exported game performance or support for other operating systems or renderers.
 
 ## Studio 45 · Unreleased · 2026-12-29
