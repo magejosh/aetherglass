@@ -1,6 +1,6 @@
 # Contributing
 
-Private development repository, licensed under [MIT](LICENSE). Contributions intended for inclusion must be available under the same license. Preserve existing copyright and third-party notices, and document the rights basis for any new assets.
+Aetherglass is licensed under [MIT](LICENSE). Contributions intended for inclusion must be available under the same license. Preserve existing copyright and third-party notices, and document the rights basis for any new assets.
 
 Place reusable widgets under `addons/aetherglass/<feature>/` with typed Inspector exports, descriptive signals and explicit host inputs. Keep game managers, saves, inventory models, network services and calculations outside. Prefer composable Controls and saved Resources. Runtime widgets must work without an editor plugin.
 
@@ -38,7 +38,7 @@ python -B tools/verify_release.py --godot $godot --label local
 ```
 
 4. Open [the showcase](Try_Aetherglass_Showcase.cmd) or use **F5**. For Inspector changes, edit a copy, save and reopen it and run with **F6**. For visual changes, check the rendered result at the target viewport. Profile changes to captures, shader taps and animation.
-5. Report exact engine, renderer, commands, results and unverified configurations. Separate headless behavior from rendered performance. Keep review packages private. There is no third-party test dependency.
+5. Report the exact engine, renderer, commands, results and unverified configurations. Separate headless behavior from rendered performance. Keep local test artifacts out of the repository. There is no third-party test dependency.
 
 ## Refresh the Studio tiles
 

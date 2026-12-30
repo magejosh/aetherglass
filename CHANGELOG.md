@@ -1,13 +1,17 @@
 # Changelog
 
-## Unreleased · Designer Workbench
+## [Public alpha · 0.1.0-rc.5](https://github.com/magejosh/aetherglass/releases/tag/v0.1.0-rc.5)
+
+The first public build is [`workbench-v1`](https://github.com/magejosh/aetherglass/tree/df0b796214532d8a21355f07380485b1ed9a04c7). The [add-on](https://github.com/magejosh/aetherglass/releases/download/v0.1.0-rc.5/Aetherglass-0.1.0-rc.5-addon.zip) contains only `addons/aetherglass/`. The [developer kit](https://github.com/magejosh/aetherglass/releases/download/v0.1.0-rc.5/Aetherglass-0.1.0-rc.5-kit.zip) adds the installation guide and optional agent skill. For all three workspaces, use the [source project](https://github.com/magejosh/aetherglass/archive/refs/tags/v0.1.0-rc.5.zip).
+
+### Designer Workbench
 
 - Compose 19 kinds of native and glass controls. Test state links, undo edits and save editable Godot scenes. Export a full layout or a reusable branch. Copy a panel with its children and reactions between layouts.
 - Added [AetherglassLayout](addons/aetherglass/layout/layout.gd), [AetherglassReaction](addons/aetherglass/layout/reaction.gd), a keyed [warning stack](addons/aetherglass/widgets/warning_stack.gd) and two portable examples.
 - Added an [agent skill](skills/aetherglass/SKILL.md) with installation discovery and opt-in live edits. The source project also supports creating scenes offline.
 - Simplified Showcase and Studio settings, added contextual help and made the active workspace and effect controls clearer. A button's explicit font color survives startup.
 
-## Unreleased · Visualizer Studio
+### Visualizer Studio
 
 - Expanded the library from 15 to 45 procedural patterns. Signals and Worlds add 30 algorithms. The original pattern IDs and saved presets still work. Equalizer and Circular Spectrum share the host’s optional 12 audio bins.
 - The source project’s Visualizer Studio opens from the Widget Showcase with a live preview. Choose a page to see 15 reference samples, then use **Animate tiles** to run that page.

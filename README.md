@@ -2,6 +2,10 @@
 
 **Aetherglass is a liquid-glass UI library for Godot with built-in state-reactive controls that respond to player state, gameplay events and environmental conditions.**
 
+**[Free public alpha](https://github.com/magejosh/aetherglass/releases/tag/v0.1.0-rc.5)** · Godot 4.8 · [MIT](LICENSE)
+
+[Install the add-on](https://github.com/magejosh/aetherglass/releases/download/v0.1.0-rc.5/Aetherglass-0.1.0-rc.5-addon.zip) in an existing game. [Download the source project](https://github.com/magejosh/aetherglass/archive/refs/tags/v0.1.0-rc.5.zip) to open Widget Showcase, Visualizer Studio or Designer Workbench. For the add-on, offline instructions and first-party agent skill together, download the [developer kit](https://github.com/magejosh/aetherglass/releases/download/v0.1.0-rc.5/Aetherglass-0.1.0-rc.5-kit.zip).
+
 ![Aetherglass · Liquid Horizon Ring](docs/assets/brand/aetherglass.webp)
 
 Wrap ordinary Godot Controls in floating glass panels or give buttons, sliders and meters a shared glass material. Plain glass is the default. Your game supplies the values and signals that change the UI. Aetherglass has no built-in knowledge of your player, combat rules or weather system.
@@ -81,5 +85,7 @@ The Workbench build carries `feature_id: workbench-v1` in [components.json](addo
 ## Credits & Inspiration
 
 Thank you to rdev for [Liquid Glass React](https://github.com/rdev/liquid-glass-react). The way light catches the edges of its translucent controls inspired us to give Godot panels that same sense of depth above a game world.
+
+Special thanks to Matsynth.
 
 Aetherglass uses native Godot Controls and shaders and has no React dependency. See the [code and shader history](addons/aetherglass/PROVENANCE.md), [icon credits](addons/aetherglass/icons/PROVENANCE.md) and [Liquid Horizon Ring artwork](docs/assets/brand/liquid_horizon_ring.png).

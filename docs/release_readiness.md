@@ -1,6 +1,8 @@
 # Release readiness
 
-## Designer Workbench · Unreleased · 2026-12-30
+## Designer Workbench · [Public alpha](https://github.com/magejosh/aetherglass/releases/tag/v0.1.0-rc.5) · 2026-12-30
+
+The release tag [`v0.1.0-rc.5`](https://github.com/magejosh/aetherglass/tree/df0b796214532d8a21355f07380485b1ed9a04c7) points to the tested source `df0b796`. The developer kit is the original Workbench archive, with its build-time manifest and changelog. The add-on ZIP contains the same 80 files under `addons/aetherglass/` with no other project files. Compare either download to [SHA256SUMS.txt](https://github.com/magejosh/aetherglass/releases/download/v0.1.0-rc.5/SHA256SUMS.txt).
 
 Identify this build by `feature_id: workbench-v1` in [components.json](../addons/aetherglass/components.json). The runtime version remains `0.1.0-rc.5`. The [installer](../INSTALL.md) explains which files to put in a game. The source [launcher](../Try_Aetherglass_Showcase.cmd) opens all three workspaces.
 
@@ -12,7 +14,7 @@ The [rendered package check](../tests/package_smoke.gd) passed 67 checks in a cl
 
 These checks use simulated input and Dummy audio. They do not establish physical touch behavior, exported game performance or support for other operating systems or renderers.
 
-## Studio 45 · Unreleased · 2026-12-29
+## Studio 45 · Earlier build · 2026-12-29
 
 The [Studio guide](visualizers.md) describes the current 45 patterns and three-layer editor. The [earlier single-layer view](assets/screenshots/material_studio.webp) shows the separate Frosting control before the library expanded. Both builds still report `0.1.0-rc.5`. Check the package hash when identifying a build.
 
